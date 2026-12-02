@@ -677,8 +677,8 @@ type LogParamRequest struct {
 type LogParamResponse struct {
 }
 
-// A logged model message includes logged model attributes, tags, registration
-// info, params, and linked run metrics..
+// A logged model message includes logged model attributes, tags, params, and
+// linked run metrics..
 type LoggedModel struct {
 	// The logged model attributes such as model ID, status, tags, etc.
 	Info *LoggedModelInfo
@@ -694,8 +694,7 @@ type LoggedModelData struct {
 	Metrics []Metric
 }
 
-// A LoggedModelInfo includes logged model attributes, tags, and registration
-// info..
+// A LoggedModelInfo includes logged model attributes and tags..
 type LoggedModelInfo struct {
 	// The unique identifier for the logged model.
 	ModelId *string

@@ -1833,7 +1833,7 @@ func (c *internalClient) LogInputs(ctx context.Context, req LogInputsRequest, op
 // Logs params for a logged model. A param is a key-value pair (string key,
 // string value). Examples include hyperparameters used for ML model training. A
 // param can be logged only once for a logged model, and attempting to overwrite
-// an existing param with a different value will result in an error
+// an existing param with a different value will result in an error.
 func (c *internalClient) LogLoggedModelParams(ctx context.Context, req LogLoggedModelParamsRequest, opts ...call.Option) (*LogLoggedModelParamsResponse, error) {
 	wireReq, err := logLoggedModelParamsRequestToWire(&req)
 	if err != nil {

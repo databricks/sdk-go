@@ -1209,7 +1209,8 @@ type TelemetryConfig struct {
 	// Configuration for inference table payload logging, including sampling.
 	InferenceTableConfig *TelemetryInferenceTableConfig
 	// The telemetry signals to enable for this endpoint. If empty or omitted, all
-	// signals are enabled; otherwise only the listed signals are enabled.
+	// signals except opt-in ones are enabled; otherwise only the listed signals are
+	// enabled.
 	EnabledTelemetryFeatures []TelemetryFeature
 }
 

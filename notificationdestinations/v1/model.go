@@ -23,7 +23,76 @@ const (
 	// Notifications are sent to a Microsoft Teams channel through the Databricks
 	// Genie app for Microsoft Teams.
 	DestinationType_DatabricksAppTeams DestinationType = "DATABRICKS_APP_TEAMS"
+	// Notifications create a task or run a rule in Asana.
+	DestinationType_Asana DestinationType = "ASANA"
+	// Notifications are posted as records to a ServiceNow table.
+	DestinationType_ServiceNow DestinationType = "SERVICE_NOW"
 )
+
+// Scope of the ServiceNow table that a ServiceNow destination posts records to.
+type ServiceNowTableScope string
+
+const (
+	ServiceNowTableScope_Unspecified ServiceNowTableScope = ""
+	// The table belongs to a scoped application. Field names are sent unchanged.
+	ServiceNowTableScope_ServiceNowTableScopeApplication ServiceNowTableScope = "SERVICE_NOW_TABLE_SCOPE_APPLICATION"
+	// The table is in the global scope. Field names are prefixed with u_ to match
+	// its custom columns.
+	ServiceNowTableScope_ServiceNowTableScopeGlobal ServiceNowTableScope = "SERVICE_NOW_TABLE_SCOPE_GLOBAL"
+)
+
+// Configures an Asana destination. Each notification either creates a task in a
+// project or runs an Asana rule. Databricks authenticates with an Asana
+// personal access token, so the token's user needs access to the project, rule
+// and task..
+type AsanaConfig struct {
+	// [Input-Only] Asana personal access token used to authenticate notifications.
+	// Use a token from a dedicated Asana user that can access only the target
+	// project, rule and task.
+	PersonalAccessToken *string
+	// [Output-Only] Whether personal access token is set.
+	PersonalAccessTokenSet *bool
+	// What each notification does in Asana. Exactly one target is required.
+	Target isAsanaConfig_Target
+}
+
+type isAsanaConfig_Target interface {
+	isAsanaConfig_Target()
+}
+
+// AsanaConfig_Target_TaskCreation selects TaskCreation for AsanaConfig.Target.
+// Creates a task in an Asana project for each notification.
+type AsanaConfig_Target_TaskCreation struct {
+	TaskCreation AsanaTaskCreationTarget
+}
+
+func (*AsanaConfig_Target_TaskCreation) isAsanaConfig_Target() {}
+
+// AsanaConfig_Target_RuleTrigger selects RuleTrigger for AsanaConfig.Target.
+// Runs an existing Asana rule for each notification.
+type AsanaConfig_Target_RuleTrigger struct {
+	RuleTrigger AsanaRuleTriggerTarget
+}
+
+func (*AsanaConfig_Target_RuleTrigger) isAsanaConfig_Target() {}
+
+// Asana rule that an Asana destination runs for each notification. The rule
+// must have an incoming web request trigger. Retries can run the rule again, so
+// its actions should handle repeated notifications..
+type AsanaRuleTriggerTarget struct {
+	// Numeric ID of the rule's incoming web request trigger.
+	RuleTriggerGid *string
+	// Numeric ID of an existing task that the rule runs against. Asana requires one
+	// even when the rule's actions don't use it.
+	AnchorTaskGid *string
+}
+
+// Asana project that an Asana destination adds a task to for each notification.
+// The task's title and notes are derived from the notification..
+type AsanaTaskCreationTarget struct {
+	// Numeric ID of the Asana project.
+	ProjectGid *string
+}
 
 // Holds the destination-specific configuration. Exactly one of the nested
 // configs is set..
@@ -92,6 +161,22 @@ type Config_Config_DatabricksAppTeams struct {
 }
 
 func (*Config_Config_DatabricksAppTeams) isConfig_Config() {}
+
+// Config_Config_Asana selects Asana for Config.Config.
+// Configures an Asana destination.
+type Config_Config_Asana struct {
+	Asana AsanaConfig
+}
+
+func (*Config_Config_Asana) isConfig_Config() {}
+
+// Config_Config_ServiceNow selects ServiceNow for Config.Config.
+// Configures a ServiceNow destination.
+type Config_Config_ServiceNow struct {
+	ServiceNow ServiceNowConfig
+}
+
+func (*Config_Config_ServiceNow) isConfig_Config() {}
 
 type CreateNotificationDestinationRequest struct {
 	// The display name for the notification destination.
@@ -272,6 +357,33 @@ type PagerdutyConfig struct {
 	IntegrationKey *string
 	// [Output-Only] Whether integration key is set.
 	IntegrationKeySet *bool
+}
+
+// Configures a ServiceNow destination. Notifications are posted as records to
+// the table at url through the ServiceNow Table API. Databricks authenticates
+// with an access token that it obtains from oauth_token_url using the OAuth 2.0
+// client credentials grant..
+type ServiceNowConfig struct {
+	// [Input-Only] HTTPS Table API URL of the table that receives the records. Must
+	// not contain credentials.
+	Url *string
+	// [Output-Only] Whether URL is set.
+	UrlSet *bool
+	// [Input-Only] OAuth 2.0 client ID of the ServiceNow OAuth application.
+	OauthClientId *string
+	// [Output-Only] Whether OAuth client ID is set.
+	OauthClientIdSet *bool
+	// [Input-Only] OAuth 2.0 client secret of the ServiceNow OAuth application.
+	OauthClientSecret *string
+	// [Output-Only] Whether OAuth client secret is set.
+	OauthClientSecretSet *bool
+	// [Input-Only] HTTPS token endpoint of the ServiceNow OAuth application. Must
+	// not contain credentials.
+	OauthTokenUrl *string
+	// [Output-Only] Whether OAuth token URL is set.
+	OauthTokenUrlSet *bool
+	// Scope of the table at url. Unset means application-scoped.
+	TableScope ServiceNowTableScope
 }
 
 // Configures a Slack destination. Notifications are posted to the incoming

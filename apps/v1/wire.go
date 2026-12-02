@@ -4083,23 +4083,25 @@ func (v *Operation) UnmarshalJSON(data []byte) error {
 }
 
 type spaceWire struct {
-	Name                     *string           `json:"name,omitempty"`
-	Description              *string           `json:"description,omitempty"`
-	Status                   *spaceStatusWire  `json:"status,omitempty"`
-	Id                       *string           `json:"id,omitempty"`
-	CreateTime               *types.Time       `json:"create_time,omitempty"`
-	Creator                  *string           `json:"creator,omitempty"`
-	UpdateTime               *types.Time       `json:"update_time,omitempty"`
-	Updater                  *string           `json:"updater,omitempty"`
-	Resources                []appResourceWire `json:"resources,omitempty"`
-	UserApiScopes            []string          `json:"user_api_scopes,omitempty"`
-	EffectiveUserApiScopes   []string          `json:"effective_user_api_scopes,omitempty"`
-	ServicePrincipalId       *wireInt64        `json:"service_principal_id,omitempty"`
-	ServicePrincipalName     *string           `json:"service_principal_name,omitempty"`
-	ServicePrincipalClientId *string           `json:"service_principal_client_id,omitempty"`
-	UsagePolicyId            *string           `json:"usage_policy_id,omitempty"`
-	EffectiveUsagePolicyId   *string           `json:"effective_usage_policy_id,omitempty"`
-	AssumeGroupId            *string           `json:"assume_group_id,omitempty"`
+	Name                     *string            `json:"name,omitempty"`
+	Description              *string            `json:"description,omitempty"`
+	Status                   *spaceStatusWire   `json:"status,omitempty"`
+	Id                       *string            `json:"id,omitempty"`
+	CreateTime               *types.Time        `json:"create_time,omitempty"`
+	Creator                  *string            `json:"creator,omitempty"`
+	UpdateTime               *types.Time        `json:"update_time,omitempty"`
+	Updater                  *string            `json:"updater,omitempty"`
+	Resources                []appResourceWire  `json:"resources,omitempty"`
+	UserApiScopes            []string           `json:"user_api_scopes,omitempty"`
+	EffectiveUserApiScopes   []string           `json:"effective_user_api_scopes,omitempty"`
+	ServicePrincipalId       *wireInt64         `json:"service_principal_id,omitempty"`
+	ServicePrincipalName     *string            `json:"service_principal_name,omitempty"`
+	ServicePrincipalClientId *string            `json:"service_principal_client_id,omitempty"`
+	UsagePolicyId            *string            `json:"usage_policy_id,omitempty"`
+	EffectiveUsagePolicyId   *string            `json:"effective_usage_policy_id,omitempty"`
+	AssumeGroupId            *string            `json:"assume_group_id,omitempty"`
+	SharingPolicy            SpaceSharingPolicy `json:"sharing_policy,omitempty"`
+	SpaceType                SpaceType          `json:"space_type,omitempty"`
 }
 
 func spaceToWire(v *Space) (*spaceWire, error) {
@@ -4136,6 +4138,8 @@ func spaceToWire(v *Space) (*spaceWire, error) {
 		UsagePolicyId:            v.UsagePolicyId,
 		EffectiveUsagePolicyId:   v.EffectiveUsagePolicyId,
 		AssumeGroupId:            v.AssumeGroupId,
+		SharingPolicy:            v.SharingPolicy,
+		SpaceType:                v.SpaceType,
 	}, nil
 }
 
@@ -4173,6 +4177,8 @@ func spaceFromWire(w *spaceWire) (*Space, error) {
 		UsagePolicyId:            w.UsagePolicyId,
 		EffectiveUsagePolicyId:   w.EffectiveUsagePolicyId,
 		AssumeGroupId:            w.AssumeGroupId,
+		SharingPolicy:            w.SharingPolicy,
+		SpaceType:                w.SpaceType,
 	}, nil
 }
 
