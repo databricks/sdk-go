@@ -1471,12 +1471,16 @@ type FirstDistinctFunction struct {
 	Input *string `fieldmask:"input"`
 	// The number of distinct values to return.
 	N *int64 `fieldmask:"n"`
+	// When true, rows whose input is NULL are skipped.
+	IgnoreNulls *bool `fieldmask:"ignore_nulls"`
 }
 
 // Returns the first value..
 type FirstFunction struct {
 	// The input column from which the first value is returned.
 	Input *string `fieldmask:"input"`
+	// When true, rows whose input is NULL are skipped.
+	IgnoreNulls *bool `fieldmask:"ignore_nulls"`
 }
 
 // Returns the first N values, ordered by the feature's timeseries column..
@@ -1485,6 +1489,8 @@ type FirstNFunction struct {
 	Input *string `fieldmask:"input"`
 	// The number of values to return.
 	N *int64 `fieldmask:"n"`
+	// When true, rows whose input is NULL are skipped.
+	IgnoreNulls *bool `fieldmask:"ignore_nulls"`
 }
 
 // A flat (non-nested) schema for request-time fields, defined as an ordered
@@ -1893,12 +1899,16 @@ type LastDistinctFunction struct {
 	Input *string `fieldmask:"input"`
 	// The number of distinct values to return.
 	N *int64 `fieldmask:"n"`
+	// When true, rows whose input is NULL are skipped.
+	IgnoreNulls *bool `fieldmask:"ignore_nulls"`
 }
 
 // Returns the last value..
 type LastFunction struct {
 	// The input column from which the last value is returned.
 	Input *string `fieldmask:"input"`
+	// When true, rows whose input is NULL are skipped.
+	IgnoreNulls *bool `fieldmask:"ignore_nulls"`
 }
 
 // Returns the last N values, ordered by the feature's timeseries column..
@@ -1907,6 +1917,8 @@ type LastNFunction struct {
 	Input *string `fieldmask:"input"`
 	// The number of values to return.
 	N *int64 `fieldmask:"n"`
+	// When true, rows whose input is NULL are skipped.
+	IgnoreNulls *bool `fieldmask:"ignore_nulls"`
 }
 
 // Lineage context information for tracking where an API was invoked. This will
@@ -2030,19 +2042,6 @@ type MaterializationFailureNotification struct {
 	// PagerDuty, or a generic webhook) to notify. Not supported for streaming
 	// materialized features.
 	DestinationIds []string `fieldmask:"destination_ids"`
-	// If true, notify only when the final attempt of a run fails. If false or
-	// unset, notify on every failed attempt, including attempts that will be
-	// retried.
-	//
-	// Batch materialization does not retry failures that need a fix on your side,
-	// such as missing permissions or invalid configuration, so the first attempt is
-	// the final one. Other batch failures are retried up to twice.
-	//
-	// Streaming materialization restarts a failed update indefinitely unless the
-	// error cannot be retried. With this set, a streaming materialized feature
-	// notifies only on errors that cannot be retried, and never on failures that
-	// are restarted.
-	FinalAttemptOnly *bool `fieldmask:"final_attempt_only"`
 }
 
 // Notifications for the jobs and pipelines that materialize features, one field
@@ -2050,7 +2049,7 @@ type MaterializationFailureNotification struct {
 type MaterializationNotifications struct {
 	// Who to notify when a run succeeds.
 	OnSuccess *MaterializationSuccessNotification `fieldmask:"on_success"`
-	// Who to notify when a run fails, and on which attempts.
+	// Who to notify when a run fails.
 	OnFailure *MaterializationFailureNotification `fieldmask:"on_failure"`
 }
 
@@ -2135,7 +2134,9 @@ func (*MaterializationSetOperationMetadata_Progress_TriggerProgress) isMateriali
 }
 
 // Progress and outcomes of the runs requested by `TriggerMaterializationSet`.
-// Entries remain available after the operation finishes.
+// Run outcomes are read from Jobs, including after the operation finishes. If
+// Jobs no longer provides a run's status, reading the operation returns a
+// status-read error.
 //
 // Once all requested runs have finished, the operation fails if any run failed.
 // Otherwise, it is cancelled if any run was cancelled, and succeeds if all runs
@@ -2613,11 +2614,11 @@ type RollingWindow struct {
 // control plane can explicitly identify hybrid (sawtooth) features rather than
 // inferring hybrid behavior from window_duration..
 type SawtoothWindow struct {
-	// The duration of the window. Must be positive and span more than two days when
-	// set, so that both the batch (N-1 day) and stale-path (N-2 day) partial
-	// aggregates are well defined. The duration need not be a whole number of days
-	// (e.g. 3 days 15 minutes is allowed). Absent means lifetime (aggregate over
-	// the entity's entire history).
+	// The duration of the window. Must be positive and span more than twice the
+	// step (two days at the default 24h step) when set, so that both the batch (N-1
+	// day) and stale-path (N-2 day) partial aggregates are well defined. The
+	// duration need not be a whole number of days (e.g. 3 days 15 minutes is
+	// allowed). Absent means lifetime (aggregate over the entity's entire history).
 	WindowDuration *types.Duration `fieldmask:"window_duration"`
 	// Delay is not currently supported for Sawtooth windows.
 	Delay *types.Duration `fieldmask:"delay"`
@@ -3180,6 +3181,8 @@ type TriggerMaterializationSetRequest struct {
 	// Idempotency token in UUID format. Reusing it returns the original operation
 	// without starting additional runs, even if the request differs or the
 	// operation has finished. If omitted, each request triggers independently.
+	// Supply a token to recover an uncertain submission by retrying with the same
+	// request_id; requests without one cannot resume it.
 	RequestId *string
 }
 

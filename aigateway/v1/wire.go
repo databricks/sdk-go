@@ -913,6 +913,7 @@ func (v *GetSkillRequest) UnmarshalJSON(data []byte) error {
 type inferenceTableConfigWire struct {
 	Parent          *string `json:"parent,omitempty"`
 	TableNamePrefix *string `json:"table_name_prefix,omitempty"`
+	Disabled        *bool   `json:"disabled,omitempty"`
 	Table           *string `json:"table,omitempty"`
 	IsDeleted       *bool   `json:"is_deleted,omitempty"`
 }
@@ -924,6 +925,7 @@ func inferenceTableConfigToWire(v *InferenceTableConfig) (*inferenceTableConfigW
 	return &inferenceTableConfigWire{
 		Parent:          v.Parent,
 		TableNamePrefix: v.TableNamePrefix,
+		Disabled:        v.Disabled,
 		Table:           v.Table,
 		IsDeleted:       v.IsDeleted,
 	}, nil
@@ -936,6 +938,7 @@ func inferenceTableConfigFromWire(w *inferenceTableConfigWire) (*InferenceTableC
 	return &InferenceTableConfig{
 		Parent:          w.Parent,
 		TableNamePrefix: w.TableNamePrefix,
+		Disabled:        w.Disabled,
 		Table:           w.Table,
 		IsDeleted:       w.IsDeleted,
 	}, nil

@@ -1110,7 +1110,8 @@ type ResourceStatus struct {
 	// reports the outcome of the most recent run.
 	LifecycleState ResourceStatus_Lifecycle `fieldmask:"lifecycle_state"`
 	RunState       ResourceStatus_RunState  `fieldmask:"run_state"`
-	// Most recent error message, if any. Pairs with `run_state = FAILED`.
+	// Most recent error message or inactive event recovery capture diagnostic, if
+	// any. A capture diagnostic does not change the job or pipeline's `run_state`.
 	LastErrorMessage *string     `fieldmask:"last_error_message"`
 	CreateTime       *types.Time `fieldmask:"create_time"`
 	// When the most recent run started. Pairs with `run_state = RUNNING`.

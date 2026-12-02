@@ -52,6 +52,203 @@ func int64FromWire(v *wireInt64) (*int64, error) {
 	return &converted, nil
 }
 
+type asanaConfigWire struct {
+	PersonalAccessToken    *string                      `json:"personal_access_token,omitempty"`
+	PersonalAccessTokenSet *bool                        `json:"personal_access_token_set,omitempty"`
+	TaskCreation           *asanaTaskCreationTargetWire `json:"task_creation,omitempty"`
+	RuleTrigger            *asanaRuleTriggerTargetWire  `json:"rule_trigger,omitempty"`
+}
+
+func asanaConfigToWire(v *AsanaConfig) (*asanaConfigWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var targetTaskCreationWire *asanaTaskCreationTargetWire
+	var targetRuleTriggerWire *asanaRuleTriggerTargetWire
+	switch value := v.Target.(type) {
+	case nil:
+	case *AsanaConfig_Target_TaskCreation:
+		if value != nil {
+			targetTaskCreationConverted, err := asanaTaskCreationTargetToWire(&value.TaskCreation)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "AsanaConfig.Target.TaskCreation", err)
+			}
+			targetTaskCreationWire = targetTaskCreationConverted
+		}
+	case *AsanaConfig_Target_RuleTrigger:
+		if value != nil {
+			targetRuleTriggerConverted, err := asanaRuleTriggerTargetToWire(&value.RuleTrigger)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "AsanaConfig.Target.RuleTrigger", err)
+			}
+			targetRuleTriggerWire = targetRuleTriggerConverted
+		}
+	default:
+		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "AsanaConfig.Target", value)
+	}
+	return &asanaConfigWire{
+		PersonalAccessToken:    v.PersonalAccessToken,
+		PersonalAccessTokenSet: v.PersonalAccessTokenSet,
+		TaskCreation:           targetTaskCreationWire,
+		RuleTrigger:            targetRuleTriggerWire,
+	}, nil
+}
+
+func asanaConfigFromWire(w *asanaConfigWire) (*AsanaConfig, error) {
+	if w == nil {
+		return nil, nil
+	}
+	targetMembers := 0
+	if w.TaskCreation != nil {
+		targetMembers++
+	}
+	if w.RuleTrigger != nil {
+		targetMembers++
+	}
+	if targetMembers > 1 {
+		return nil, fmt.Errorf("%s: multiple oneof members set", "AsanaConfig.Target")
+	}
+	var targetSelection isAsanaConfig_Target
+	switch {
+	case w.TaskCreation != nil:
+		targetTaskCreationConverted, err := asanaTaskCreationTargetFromWire(w.TaskCreation)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "AsanaConfig.Target.TaskCreation", err)
+		}
+		targetSelection = &AsanaConfig_Target_TaskCreation{TaskCreation: *targetTaskCreationConverted}
+	case w.RuleTrigger != nil:
+		targetRuleTriggerConverted, err := asanaRuleTriggerTargetFromWire(w.RuleTrigger)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "AsanaConfig.Target.RuleTrigger", err)
+		}
+		targetSelection = &AsanaConfig_Target_RuleTrigger{RuleTrigger: *targetRuleTriggerConverted}
+	}
+	return &AsanaConfig{
+		PersonalAccessToken:    w.PersonalAccessToken,
+		PersonalAccessTokenSet: w.PersonalAccessTokenSet,
+		Target:                 targetSelection,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v AsanaConfig) MarshalJSON() ([]byte, error) {
+	w, err := asanaConfigToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *AsanaConfig) UnmarshalJSON(data []byte) error {
+	var w asanaConfigWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := asanaConfigFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type asanaRuleTriggerTargetWire struct {
+	RuleTriggerGid *string `json:"rule_trigger_gid,omitempty"`
+	AnchorTaskGid  *string `json:"anchor_task_gid,omitempty"`
+}
+
+func asanaRuleTriggerTargetToWire(v *AsanaRuleTriggerTarget) (*asanaRuleTriggerTargetWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &asanaRuleTriggerTargetWire{
+		RuleTriggerGid: v.RuleTriggerGid,
+		AnchorTaskGid:  v.AnchorTaskGid,
+	}, nil
+}
+
+func asanaRuleTriggerTargetFromWire(w *asanaRuleTriggerTargetWire) (*AsanaRuleTriggerTarget, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &AsanaRuleTriggerTarget{
+		RuleTriggerGid: w.RuleTriggerGid,
+		AnchorTaskGid:  w.AnchorTaskGid,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v AsanaRuleTriggerTarget) MarshalJSON() ([]byte, error) {
+	w, err := asanaRuleTriggerTargetToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *AsanaRuleTriggerTarget) UnmarshalJSON(data []byte) error {
+	var w asanaRuleTriggerTargetWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := asanaRuleTriggerTargetFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type asanaTaskCreationTargetWire struct {
+	ProjectGid *string `json:"project_gid,omitempty"`
+}
+
+func asanaTaskCreationTargetToWire(v *AsanaTaskCreationTarget) (*asanaTaskCreationTargetWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &asanaTaskCreationTargetWire{
+		ProjectGid: v.ProjectGid,
+	}, nil
+}
+
+func asanaTaskCreationTargetFromWire(w *asanaTaskCreationTargetWire) (*AsanaTaskCreationTarget, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &AsanaTaskCreationTarget{
+		ProjectGid: w.ProjectGid,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v AsanaTaskCreationTarget) MarshalJSON() ([]byte, error) {
+	w, err := asanaTaskCreationTargetToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *AsanaTaskCreationTarget) UnmarshalJSON(data []byte) error {
+	var w asanaTaskCreationTargetWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := asanaTaskCreationTargetFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type configWire struct {
 	Slack              *slackConfigWire              `json:"slack,omitempty"`
 	Email              *emailConfigWire              `json:"email,omitempty"`
@@ -60,6 +257,8 @@ type configWire struct {
 	MicrosoftTeams     *microsoftTeamsConfigWire     `json:"microsoft_teams,omitempty"`
 	DatabricksAppSlack *databricksAppSlackConfigWire `json:"databricks_app_slack,omitempty"`
 	DatabricksAppTeams *databricksAppTeamsConfigWire `json:"databricks_app_teams,omitempty"`
+	Asana              *asanaConfigWire              `json:"asana,omitempty"`
+	ServiceNow         *serviceNowConfigWire         `json:"service_now,omitempty"`
 }
 
 func configToWire(v *Config) (*configWire, error) {
@@ -73,6 +272,8 @@ func configToWire(v *Config) (*configWire, error) {
 	var configMicrosoftTeamsWire *microsoftTeamsConfigWire
 	var configDatabricksAppSlackWire *databricksAppSlackConfigWire
 	var configDatabricksAppTeamsWire *databricksAppTeamsConfigWire
+	var configAsanaWire *asanaConfigWire
+	var configServiceNowWire *serviceNowConfigWire
 	switch value := v.Config.(type) {
 	case nil:
 	case *Config_Config_Slack:
@@ -131,6 +332,22 @@ func configToWire(v *Config) (*configWire, error) {
 			}
 			configDatabricksAppTeamsWire = configDatabricksAppTeamsConverted
 		}
+	case *Config_Config_Asana:
+		if value != nil {
+			configAsanaConverted, err := asanaConfigToWire(&value.Asana)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "Config.Config.Asana", err)
+			}
+			configAsanaWire = configAsanaConverted
+		}
+	case *Config_Config_ServiceNow:
+		if value != nil {
+			configServiceNowConverted, err := serviceNowConfigToWire(&value.ServiceNow)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "Config.Config.ServiceNow", err)
+			}
+			configServiceNowWire = configServiceNowConverted
+		}
 	default:
 		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "Config.Config", value)
 	}
@@ -142,6 +359,8 @@ func configToWire(v *Config) (*configWire, error) {
 		MicrosoftTeams:     configMicrosoftTeamsWire,
 		DatabricksAppSlack: configDatabricksAppSlackWire,
 		DatabricksAppTeams: configDatabricksAppTeamsWire,
+		Asana:              configAsanaWire,
+		ServiceNow:         configServiceNowWire,
 	}, nil
 }
 
@@ -169,6 +388,12 @@ func configFromWire(w *configWire) (*Config, error) {
 		configMembers++
 	}
 	if w.DatabricksAppTeams != nil {
+		configMembers++
+	}
+	if w.Asana != nil {
+		configMembers++
+	}
+	if w.ServiceNow != nil {
 		configMembers++
 	}
 	if configMembers > 1 {
@@ -218,6 +443,18 @@ func configFromWire(w *configWire) (*Config, error) {
 			return nil, fmt.Errorf("%s: %w", "Config.Config.DatabricksAppTeams", err)
 		}
 		configSelection = &Config_Config_DatabricksAppTeams{DatabricksAppTeams: *configDatabricksAppTeamsConverted}
+	case w.Asana != nil:
+		configAsanaConverted, err := asanaConfigFromWire(w.Asana)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "Config.Config.Asana", err)
+		}
+		configSelection = &Config_Config_Asana{Asana: *configAsanaConverted}
+	case w.ServiceNow != nil:
+		configServiceNowConverted, err := serviceNowConfigFromWire(w.ServiceNow)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "Config.Config.ServiceNow", err)
+		}
+		configSelection = &Config_Config_ServiceNow{ServiceNow: *configServiceNowConverted}
 	}
 	return &Config{
 		Config: configSelection,
@@ -1016,6 +1253,76 @@ func (v *PagerdutyConfig) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := pagerdutyConfigFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type serviceNowConfigWire struct {
+	Url                  *string              `json:"url,omitempty"`
+	UrlSet               *bool                `json:"url_set,omitempty"`
+	OauthClientId        *string              `json:"oauth_client_id,omitempty"`
+	OauthClientIdSet     *bool                `json:"oauth_client_id_set,omitempty"`
+	OauthClientSecret    *string              `json:"oauth_client_secret,omitempty"`
+	OauthClientSecretSet *bool                `json:"oauth_client_secret_set,omitempty"`
+	OauthTokenUrl        *string              `json:"oauth_token_url,omitempty"`
+	OauthTokenUrlSet     *bool                `json:"oauth_token_url_set,omitempty"`
+	TableScope           ServiceNowTableScope `json:"table_scope,omitempty"`
+}
+
+func serviceNowConfigToWire(v *ServiceNowConfig) (*serviceNowConfigWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &serviceNowConfigWire{
+		Url:                  v.Url,
+		UrlSet:               v.UrlSet,
+		OauthClientId:        v.OauthClientId,
+		OauthClientIdSet:     v.OauthClientIdSet,
+		OauthClientSecret:    v.OauthClientSecret,
+		OauthClientSecretSet: v.OauthClientSecretSet,
+		OauthTokenUrl:        v.OauthTokenUrl,
+		OauthTokenUrlSet:     v.OauthTokenUrlSet,
+		TableScope:           v.TableScope,
+	}, nil
+}
+
+func serviceNowConfigFromWire(w *serviceNowConfigWire) (*ServiceNowConfig, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ServiceNowConfig{
+		Url:                  w.Url,
+		UrlSet:               w.UrlSet,
+		OauthClientId:        w.OauthClientId,
+		OauthClientIdSet:     w.OauthClientIdSet,
+		OauthClientSecret:    w.OauthClientSecret,
+		OauthClientSecretSet: w.OauthClientSecretSet,
+		OauthTokenUrl:        w.OauthTokenUrl,
+		OauthTokenUrlSet:     w.OauthTokenUrlSet,
+		TableScope:           w.TableScope,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ServiceNowConfig) MarshalJSON() ([]byte, error) {
+	w, err := serviceNowConfigToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ServiceNowConfig) UnmarshalJSON(data []byte) error {
+	var w serviceNowConfigWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := serviceNowConfigFromWire(&w)
 	if err != nil {
 		return err
 	}

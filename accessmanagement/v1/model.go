@@ -26,6 +26,8 @@ const (
 	PermissionLevel_CanCreate                   PermissionLevel = "CAN_CREATE"
 	PermissionLevel_CanMonitorOnly              PermissionLevel = "CAN_MONITOR_ONLY"
 	PermissionLevel_CanCreateApp                PermissionLevel = "CAN_CREATE_APP"
+	// Can use and manage an app but can't change who has access to it.
+	PermissionLevel_CanBuild PermissionLevel = "CAN_BUILD"
 )
 
 // Defines the identity to be used for authZ of the request on the server side.
@@ -159,10 +161,10 @@ type ConsistencyToken struct {
 	Value *string
 }
 
-// Request to add a workspace group to the workspace's restricted list..
+// Request to add a group to the workspace's restrict sharing list..
 type CreateRestrictedSharingGroupRequest struct {
-	// The id of the workspace group to restrict: the numeric id of an existing and
-	// non-system workspace group.
+	// The numeric id of the group to restrict. The group must belong to the
+	// caller's account and can't be a system group.
 	RestrictedSharingGroupId *string
 	// The restricted sharing group to create. It has no client-set fields; the
 	// group is identified by restricted_sharing_group_id.
@@ -303,7 +305,8 @@ type ListRestrictedSharingGroupsRequest struct {
 
 // A page of restricted sharing groups in the caller's workspace..
 type ListRestrictedSharingGroupsResponse struct {
-	// The restricted sharing groups in the workspace.
+	// The restricted sharing groups in the workspace. Only groups that still belong
+	// to the caller's account are returned.
 	RestrictedSharingGroups []RestrictedSharingGroup
 	// A token that can be sent as page_token to retrieve the next page. If this
 	// field is omitted, there are no subsequent pages.
@@ -441,18 +444,20 @@ type ResourceInfo struct {
 	LegacyAclPath *string
 }
 
-// A RestrictedSharingGroup is a workspace group whose members cannot grant or
-// revoke permissions on workspace assets while they have assumed the group or
-// one of its child groups. Users acting as themselves are not affected..
+// A RestrictedSharingGroup is a group on the workspace's restrict sharing list.
+// The group must belong to the caller's account. A user or service principal
+// acting as the group, or as a group nested under it, can't share workspace
+// assets owned by that group. Users and service principals acting as their own
+// identities aren't affected..
 type RestrictedSharingGroup struct {
 	// The resource name of the restricted sharing group. Format:
 	// `restricted-sharing-groups/{restricted_sharing_group_id}` Example:
 	// `restricted-sharing-groups/123`
 	Name *string
-	// The id of the restricted workspace group: the numeric id of an existing and
-	// non-system workspace group.
+	// The numeric id of the restricted group. The group must belong to the caller's
+	// account and can't be a system group.
 	RestrictedSharingGroupId *string
-	// The display name of the restricted workspace group.
+	// The display name of the restricted group.
 	GroupDisplayName *string
 }
 
