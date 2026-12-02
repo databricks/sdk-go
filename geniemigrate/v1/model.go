@@ -49,8 +49,6 @@ const (
 	DestinationKind_DestinationKindQuery DestinationKind = "DESTINATION_KIND_QUERY"
 	// A workspace file.
 	DestinationKind_DestinationKindFile DestinationKind = "DESTINATION_KIND_FILE"
-	// A Lakeflow Designer file.
-	DestinationKind_DestinationKindDesignerFile DestinationKind = "DESTINATION_KIND_DESIGNER_FILE"
 )
 
 // Error codes returned by Databricks APIs to indicate specific failure
@@ -486,14 +484,8 @@ const (
 	SourceDialect_SourceDialectRedshift SourceDialect = "SOURCE_DIALECT_REDSHIFT"
 	// Google BigQuery SQL.
 	SourceDialect_SourceDialectBigquery SourceDialect = "SOURCE_DIALECT_BIGQUERY"
-	// Informatica mapping XML and scripts.
-	SourceDialect_SourceDialectInformatica SourceDialect = "SOURCE_DIALECT_INFORMATICA"
 	// Oracle PL/SQL.
 	SourceDialect_SourceDialectOracle SourceDialect = "SOURCE_DIALECT_ORACLE"
-	// Microsoft SQL Server Integration Services (SSIS) packages.
-	SourceDialect_SourceDialectSsis SourceDialect = "SOURCE_DIALECT_SSIS"
-	// Alteryx Designer workflows, macros and apps.
-	SourceDialect_SourceDialectAlteryx SourceDialect = "SOURCE_DIALECT_ALTERYX"
 )
 
 // Output framework of the converted files in a migration project.
@@ -505,10 +497,6 @@ const (
 	TargetFramework_TargetFrameworkSql TargetFramework = "TARGET_FRAMEWORK_SQL"
 	// PySpark.
 	TargetFramework_TargetFrameworkPyspark TargetFramework = "TARGET_FRAMEWORK_PYSPARK"
-	// Lakeflow Spark Declarative Pipelines.
-	TargetFramework_TargetFrameworkSparkDeclarativePipelines TargetFramework = "TARGET_FRAMEWORK_SPARK_DECLARATIVE_PIPELINES"
-	// Lakeflow Designer files.
-	TargetFramework_TargetFrameworkDesigner TargetFramework = "TARGET_FRAMEWORK_DESIGNER"
 )
 
 // The request to add workspace files to a migration project..
@@ -785,7 +773,6 @@ type Project struct {
 	// `ListProjects`.
 	ProjectConfig *ProjectConfig `fieldmask:"project_config"`
 	// The display name of the project. Required on create, and can't be blank.
-	// Changing it renames the project.
 	DisplayName *string `fieldmask:"display_name"`
 	// The time the project was created, if available. Can be absent from
 	// `CreateProject` and `UpdateProject` responses.
