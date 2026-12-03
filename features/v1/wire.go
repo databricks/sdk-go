@@ -6993,21 +6993,27 @@ func (v *OfflineStoreConfig) UnmarshalJSON(data []byte) error {
 }
 
 type onlineStoreConfigWire struct {
-	CatalogName     *string `json:"catalog_name,omitempty"`
-	SchemaName      *string `json:"schema_name,omitempty"`
-	TableNamePrefix *string `json:"table_name_prefix,omitempty"`
-	OnlineStoreName *string `json:"online_store_name,omitempty"`
+	CatalogName          *string                                     `json:"catalog_name,omitempty"`
+	SchemaName           *string                                     `json:"schema_name,omitempty"`
+	TableNamePrefix      *string                                     `json:"table_name_prefix,omitempty"`
+	OnlineStoreName      *string                                     `json:"online_store_name,omitempty"`
+	ServingOptimizations *onlineStoreConfig_ServingOptimizationsWire `json:"serving_optimizations,omitempty"`
 }
 
 func onlineStoreConfigToWire(v *OnlineStoreConfig) (*onlineStoreConfigWire, error) {
 	if v == nil {
 		return nil, nil
 	}
+	servingOptimizationsWireValue, err := onlineStoreConfig_ServingOptimizationsToWire(v.ServingOptimizations)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "OnlineStoreConfig.ServingOptimizations", err)
+	}
 	return &onlineStoreConfigWire{
-		CatalogName:     v.CatalogName,
-		SchemaName:      v.SchemaName,
-		TableNamePrefix: v.TableNamePrefix,
-		OnlineStoreName: v.OnlineStoreName,
+		CatalogName:          v.CatalogName,
+		SchemaName:           v.SchemaName,
+		TableNamePrefix:      v.TableNamePrefix,
+		OnlineStoreName:      v.OnlineStoreName,
+		ServingOptimizations: servingOptimizationsWireValue,
 	}, nil
 }
 
@@ -7015,11 +7021,16 @@ func onlineStoreConfigFromWire(w *onlineStoreConfigWire) (*OnlineStoreConfig, er
 	if w == nil {
 		return nil, nil
 	}
+	servingOptimizationsPublicValue, err := onlineStoreConfig_ServingOptimizationsFromWire(w.ServingOptimizations)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "OnlineStoreConfig.ServingOptimizations", err)
+	}
 	return &OnlineStoreConfig{
-		CatalogName:     w.CatalogName,
-		SchemaName:      w.SchemaName,
-		TableNamePrefix: w.TableNamePrefix,
-		OnlineStoreName: w.OnlineStoreName,
+		CatalogName:          w.CatalogName,
+		SchemaName:           w.SchemaName,
+		TableNamePrefix:      w.TableNamePrefix,
+		OnlineStoreName:      w.OnlineStoreName,
+		ServingOptimizations: servingOptimizationsPublicValue,
 	}, nil
 }
 
@@ -7040,6 +7051,52 @@ func (v *OnlineStoreConfig) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := onlineStoreConfigFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type onlineStoreConfig_ServingOptimizationsWire struct {
+	SecondaryKeyIndex *bool `json:"secondary_key_index,omitempty"`
+}
+
+func onlineStoreConfig_ServingOptimizationsToWire(v *OnlineStoreConfig_ServingOptimizations) (*onlineStoreConfig_ServingOptimizationsWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &onlineStoreConfig_ServingOptimizationsWire{
+		SecondaryKeyIndex: v.SecondaryKeyIndex,
+	}, nil
+}
+
+func onlineStoreConfig_ServingOptimizationsFromWire(w *onlineStoreConfig_ServingOptimizationsWire) (*OnlineStoreConfig_ServingOptimizations, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &OnlineStoreConfig_ServingOptimizations{
+		SecondaryKeyIndex: w.SecondaryKeyIndex,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v OnlineStoreConfig_ServingOptimizations) MarshalJSON() ([]byte, error) {
+	w, err := onlineStoreConfig_ServingOptimizationsToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *OnlineStoreConfig_ServingOptimizations) UnmarshalJSON(data []byte) error {
+	var w onlineStoreConfig_ServingOptimizationsWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := onlineStoreConfig_ServingOptimizationsFromWire(&w)
 	if err != nil {
 		return err
 	}
@@ -7725,6 +7782,7 @@ func (v *RollingWindow) UnmarshalJSON(data []byte) error {
 type sawtoothWindowWire struct {
 	WindowDuration *types.Duration `json:"window_duration,omitempty"`
 	Delay          *types.Duration `json:"delay,omitempty"`
+	Step           *types.Duration `json:"step,omitempty"`
 }
 
 func sawtoothWindowToWire(v *SawtoothWindow) (*sawtoothWindowWire, error) {
@@ -7734,6 +7792,7 @@ func sawtoothWindowToWire(v *SawtoothWindow) (*sawtoothWindowWire, error) {
 	return &sawtoothWindowWire{
 		WindowDuration: v.WindowDuration,
 		Delay:          v.Delay,
+		Step:           v.Step,
 	}, nil
 }
 
@@ -7744,6 +7803,7 @@ func sawtoothWindowFromWire(w *sawtoothWindowWire) (*SawtoothWindow, error) {
 	return &SawtoothWindow{
 		WindowDuration: w.WindowDuration,
 		Delay:          w.Delay,
+		Step:           w.Step,
 	}, nil
 }
 

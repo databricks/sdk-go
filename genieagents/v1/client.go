@@ -382,7 +382,7 @@ func (c *internalClient) ListGenieAgentsIter(ctx context.Context, req ListGenieA
 	}
 }
 
-// Updates a Genie Agent. Only the fields named in update_mask are applied.
+// Updates a Genie Agent. Only the fields named in `update_mask` are applied.
 func (c *internalClient) UpdateGenieAgent(ctx context.Context, req UpdateGenieAgentRequest, opts ...call.Option) (*GenieAgent, error) {
 	wireReq, err := updateGenieAgentRequestToWire(&req)
 	if err != nil {

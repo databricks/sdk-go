@@ -787,8 +787,9 @@ type Project struct {
 
 // Conversion settings of a migration project..
 type ProjectConfig struct {
-	// The dialect of the project's source files. Can't be changed when
-	// `Project.changes_locked` is `true`.
+	// The dialect of the project's source files. Required on create, and can't be
+	// `SOURCE_DIALECT_UNSPECIFIED`. Can't be changed when `Project.changes_locked`
+	// is `true`.
 	SourceDialect SourceDialect `fieldmask:"source_dialect"`
 	// The framework that source files are converted to. Required on create, and
 	// can't be `TARGET_FRAMEWORK_UNSPECIFIED`. Can't be changed when

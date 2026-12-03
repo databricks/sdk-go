@@ -858,6 +858,7 @@ type policyInfoWire struct {
 	ColumnMask          *columnMaskOptionsWire     `json:"column_mask,omitempty"`
 	Deny                *denyOptionsWire           `json:"deny,omitempty"`
 	Grant               *grantOptionsWire          `json:"grant,omitempty"`
+	Service             *serviceOptionsWire        `json:"service,omitempty"`
 	MatchColumns        []matchColumnWire          `json:"match_columns,omitempty"`
 	CreatedAt           *wireInt64                 `json:"created_at,omitempty"`
 	CreatedBy           *string                    `json:"created_by,omitempty"`
@@ -890,6 +891,7 @@ func policyInfoToWire(v *PolicyInfo) (*policyInfoWire, error) {
 	var optionsColumnMaskWire *columnMaskOptionsWire
 	var optionsDenyWire *denyOptionsWire
 	var optionsGrantWire *grantOptionsWire
+	var optionsServiceWire *serviceOptionsWire
 	switch value := v.Options.(type) {
 	case nil:
 	case *PolicyInfo_Options_RowFilter:
@@ -924,6 +926,14 @@ func policyInfoToWire(v *PolicyInfo) (*policyInfoWire, error) {
 			}
 			optionsGrantWire = optionsGrantConverted
 		}
+	case *PolicyInfo_Options_Service:
+		if value != nil {
+			optionsServiceConverted, err := serviceOptionsToWire(&value.Service)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "PolicyInfo.Options.Service", err)
+			}
+			optionsServiceWire = optionsServiceConverted
+		}
 	default:
 		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "PolicyInfo.Options", value)
 	}
@@ -942,6 +952,7 @@ func policyInfoToWire(v *PolicyInfo) (*policyInfoWire, error) {
 		ColumnMask:          optionsColumnMaskWire,
 		Deny:                optionsDenyWire,
 		Grant:               optionsGrantWire,
+		Service:             optionsServiceWire,
 		MatchColumns:        matchColumnsWireValue,
 		CreatedAt:           createdAtWireValue,
 		CreatedBy:           v.CreatedBy,
@@ -966,6 +977,9 @@ func policyInfoFromWire(w *policyInfoWire) (*PolicyInfo, error) {
 		optionsMembers++
 	}
 	if w.Grant != nil {
+		optionsMembers++
+	}
+	if w.Service != nil {
 		optionsMembers++
 	}
 	if optionsMembers > 1 {
@@ -1013,6 +1027,12 @@ func policyInfoFromWire(w *policyInfoWire) (*PolicyInfo, error) {
 			return nil, fmt.Errorf("%s: %w", "PolicyInfo.Options.Grant", err)
 		}
 		optionsSelection = &PolicyInfo_Options_Grant{Grant: *optionsGrantConverted}
+	case w.Service != nil:
+		optionsServiceConverted, err := serviceOptionsFromWire(w.Service)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "PolicyInfo.Options.Service", err)
+		}
+		optionsSelection = &PolicyInfo_Options_Service{Service: *optionsServiceConverted}
 	}
 	return &PolicyInfo{
 		Id:                  w.Id,
@@ -1109,6 +1129,772 @@ func (v *RowFilterOptions) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := rowFilterOptionsFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type serviceOptionsWire struct {
+	Builtin            *serviceOptions_BuiltinWire            `json:"builtin,omitempty"`
+	Custom             *serviceOptions_CustomWire             `json:"custom,omitempty"`
+	External           *serviceOptions_ExternalWire           `json:"external,omitempty"`
+	Rank               *int                                   `json:"rank,omitempty"`
+	Phases             []ServiceOptions_ExecutionPhase        `json:"phases,omitempty"`
+	Mode               ServiceOptions_Mode                    `json:"mode,omitempty"`
+	ConversationWindow *serviceOptions_ConversationWindowWire `json:"conversation_window,omitempty"`
+	StreamMode         ServiceOptions_StreamMode              `json:"stream_mode,omitempty"`
+}
+
+func serviceOptionsToWire(v *ServiceOptions) (*serviceOptionsWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	conversationWindowWireValue, err := serviceOptions_ConversationWindowToWire(v.ConversationWindow)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ServiceOptions.ConversationWindow", err)
+	}
+	var policyBuiltinWire *serviceOptions_BuiltinWire
+	var policyCustomWire *serviceOptions_CustomWire
+	var policyExternalWire *serviceOptions_ExternalWire
+	switch value := v.Policy.(type) {
+	case nil:
+	case *ServiceOptions_Policy_Builtin:
+		if value != nil {
+			policyBuiltinConverted, err := serviceOptions_BuiltinToWire(&value.Builtin)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "ServiceOptions.Policy.Builtin", err)
+			}
+			policyBuiltinWire = policyBuiltinConverted
+		}
+	case *ServiceOptions_Policy_Custom:
+		if value != nil {
+			policyCustomConverted, err := serviceOptions_CustomToWire(&value.Custom)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "ServiceOptions.Policy.Custom", err)
+			}
+			policyCustomWire = policyCustomConverted
+		}
+	case *ServiceOptions_Policy_External:
+		if value != nil {
+			policyExternalConverted, err := serviceOptions_ExternalToWire(&value.External)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "ServiceOptions.Policy.External", err)
+			}
+			policyExternalWire = policyExternalConverted
+		}
+	default:
+		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "ServiceOptions.Policy", value)
+	}
+	return &serviceOptionsWire{
+		Builtin:            policyBuiltinWire,
+		Custom:             policyCustomWire,
+		External:           policyExternalWire,
+		Rank:               v.Rank,
+		Phases:             v.Phases,
+		Mode:               v.Mode,
+		ConversationWindow: conversationWindowWireValue,
+		StreamMode:         v.StreamMode,
+	}, nil
+}
+
+func serviceOptionsFromWire(w *serviceOptionsWire) (*ServiceOptions, error) {
+	if w == nil {
+		return nil, nil
+	}
+	policyMembers := 0
+	if w.Builtin != nil {
+		policyMembers++
+	}
+	if w.Custom != nil {
+		policyMembers++
+	}
+	if w.External != nil {
+		policyMembers++
+	}
+	if policyMembers > 1 {
+		return nil, fmt.Errorf("%s: multiple oneof members set", "ServiceOptions.Policy")
+	}
+	conversationWindowPublicValue, err := serviceOptions_ConversationWindowFromWire(w.ConversationWindow)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ServiceOptions.ConversationWindow", err)
+	}
+	var policySelection isServiceOptions_Policy
+	switch {
+	case w.Builtin != nil:
+		policyBuiltinConverted, err := serviceOptions_BuiltinFromWire(w.Builtin)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "ServiceOptions.Policy.Builtin", err)
+		}
+		policySelection = &ServiceOptions_Policy_Builtin{Builtin: *policyBuiltinConverted}
+	case w.Custom != nil:
+		policyCustomConverted, err := serviceOptions_CustomFromWire(w.Custom)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "ServiceOptions.Policy.Custom", err)
+		}
+		policySelection = &ServiceOptions_Policy_Custom{Custom: *policyCustomConverted}
+	case w.External != nil:
+		policyExternalConverted, err := serviceOptions_ExternalFromWire(w.External)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "ServiceOptions.Policy.External", err)
+		}
+		policySelection = &ServiceOptions_Policy_External{External: *policyExternalConverted}
+	}
+	return &ServiceOptions{
+		Rank:               w.Rank,
+		Phases:             w.Phases,
+		Mode:               w.Mode,
+		ConversationWindow: conversationWindowPublicValue,
+		StreamMode:         w.StreamMode,
+		Policy:             policySelection,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ServiceOptions) MarshalJSON() ([]byte, error) {
+	w, err := serviceOptionsToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ServiceOptions) UnmarshalJSON(data []byte) error {
+	var w serviceOptionsWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := serviceOptionsFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type serviceOptions_BuiltinWire struct {
+	LlmJudge      *serviceOptions_Builtin_LlmJudgeWire      `json:"llm_judge,omitempty"`
+	SensitiveData *serviceOptions_Builtin_SensitiveDataWire `json:"sensitive_data,omitempty"`
+}
+
+func serviceOptions_BuiltinToWire(v *ServiceOptions_Builtin) (*serviceOptions_BuiltinWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var optionsLlmJudgeWire *serviceOptions_Builtin_LlmJudgeWire
+	var optionsSensitiveDataWire *serviceOptions_Builtin_SensitiveDataWire
+	switch value := v.Options.(type) {
+	case nil:
+	case *ServiceOptions_Builtin_Options_LlmJudge:
+		if value != nil {
+			optionsLlmJudgeConverted, err := serviceOptions_Builtin_LlmJudgeToWire(&value.LlmJudge)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "ServiceOptions_Builtin.Options.LlmJudge", err)
+			}
+			optionsLlmJudgeWire = optionsLlmJudgeConverted
+		}
+	case *ServiceOptions_Builtin_Options_SensitiveData:
+		if value != nil {
+			optionsSensitiveDataConverted, err := serviceOptions_Builtin_SensitiveDataToWire(&value.SensitiveData)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "ServiceOptions_Builtin.Options.SensitiveData", err)
+			}
+			optionsSensitiveDataWire = optionsSensitiveDataConverted
+		}
+	default:
+		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "ServiceOptions_Builtin.Options", value)
+	}
+	return &serviceOptions_BuiltinWire{
+		LlmJudge:      optionsLlmJudgeWire,
+		SensitiveData: optionsSensitiveDataWire,
+	}, nil
+}
+
+func serviceOptions_BuiltinFromWire(w *serviceOptions_BuiltinWire) (*ServiceOptions_Builtin, error) {
+	if w == nil {
+		return nil, nil
+	}
+	optionsMembers := 0
+	if w.LlmJudge != nil {
+		optionsMembers++
+	}
+	if w.SensitiveData != nil {
+		optionsMembers++
+	}
+	if optionsMembers > 1 {
+		return nil, fmt.Errorf("%s: multiple oneof members set", "ServiceOptions_Builtin.Options")
+	}
+	var optionsSelection isServiceOptions_Builtin_Options
+	switch {
+	case w.LlmJudge != nil:
+		optionsLlmJudgeConverted, err := serviceOptions_Builtin_LlmJudgeFromWire(w.LlmJudge)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "ServiceOptions_Builtin.Options.LlmJudge", err)
+		}
+		optionsSelection = &ServiceOptions_Builtin_Options_LlmJudge{LlmJudge: *optionsLlmJudgeConverted}
+	case w.SensitiveData != nil:
+		optionsSensitiveDataConverted, err := serviceOptions_Builtin_SensitiveDataFromWire(w.SensitiveData)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "ServiceOptions_Builtin.Options.SensitiveData", err)
+		}
+		optionsSelection = &ServiceOptions_Builtin_Options_SensitiveData{SensitiveData: *optionsSensitiveDataConverted}
+	}
+	return &ServiceOptions_Builtin{
+		Options: optionsSelection,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ServiceOptions_Builtin) MarshalJSON() ([]byte, error) {
+	w, err := serviceOptions_BuiltinToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ServiceOptions_Builtin) UnmarshalJSON(data []byte) error {
+	var w serviceOptions_BuiltinWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := serviceOptions_BuiltinFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type serviceOptions_Builtin_LlmJudgeWire struct {
+	Guardrail        ServiceOptions_Builtin_LlmJudge_Guardrail `json:"guardrail,omitempty"`
+	ModelServiceName *string                                   `json:"model_service_name,omitempty"`
+	IsDeleted        *bool                                     `json:"is_deleted,omitempty"`
+}
+
+func serviceOptions_Builtin_LlmJudgeToWire(v *ServiceOptions_Builtin_LlmJudge) (*serviceOptions_Builtin_LlmJudgeWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &serviceOptions_Builtin_LlmJudgeWire{
+		Guardrail:        v.Guardrail,
+		ModelServiceName: v.ModelServiceName,
+		IsDeleted:        v.IsDeleted,
+	}, nil
+}
+
+func serviceOptions_Builtin_LlmJudgeFromWire(w *serviceOptions_Builtin_LlmJudgeWire) (*ServiceOptions_Builtin_LlmJudge, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ServiceOptions_Builtin_LlmJudge{
+		Guardrail:        w.Guardrail,
+		ModelServiceName: w.ModelServiceName,
+		IsDeleted:        w.IsDeleted,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ServiceOptions_Builtin_LlmJudge) MarshalJSON() ([]byte, error) {
+	w, err := serviceOptions_Builtin_LlmJudgeToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ServiceOptions_Builtin_LlmJudge) UnmarshalJSON(data []byte) error {
+	var w serviceOptions_Builtin_LlmJudgeWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := serviceOptions_Builtin_LlmJudgeFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type serviceOptions_Builtin_SensitiveDataWire struct {
+	Classifiers []serviceOptions_Builtin_SensitiveData_ClassifierWire `json:"classifiers,omitempty"`
+	Action      ServiceOptions_Action                                 `json:"action,omitempty"`
+}
+
+func serviceOptions_Builtin_SensitiveDataToWire(v *ServiceOptions_Builtin_SensitiveData) (*serviceOptions_Builtin_SensitiveDataWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	classifiersWireValue, err := convertSlice(v.Classifiers, serviceOptions_Builtin_SensitiveData_ClassifierToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ServiceOptions_Builtin_SensitiveData.Classifiers", err)
+	}
+	return &serviceOptions_Builtin_SensitiveDataWire{
+		Classifiers: classifiersWireValue,
+		Action:      v.Action,
+	}, nil
+}
+
+func serviceOptions_Builtin_SensitiveDataFromWire(w *serviceOptions_Builtin_SensitiveDataWire) (*ServiceOptions_Builtin_SensitiveData, error) {
+	if w == nil {
+		return nil, nil
+	}
+	classifiersPublicValue, err := convertSlice(w.Classifiers, serviceOptions_Builtin_SensitiveData_ClassifierFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ServiceOptions_Builtin_SensitiveData.Classifiers", err)
+	}
+	return &ServiceOptions_Builtin_SensitiveData{
+		Classifiers: classifiersPublicValue,
+		Action:      w.Action,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ServiceOptions_Builtin_SensitiveData) MarshalJSON() ([]byte, error) {
+	w, err := serviceOptions_Builtin_SensitiveDataToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ServiceOptions_Builtin_SensitiveData) UnmarshalJSON(data []byte) error {
+	var w serviceOptions_Builtin_SensitiveDataWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := serviceOptions_Builtin_SensitiveDataFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type serviceOptions_Builtin_SensitiveData_ClassifierWire struct {
+	ClassifierName *string `json:"classifier_name,omitempty"`
+}
+
+func serviceOptions_Builtin_SensitiveData_ClassifierToWire(v *ServiceOptions_Builtin_SensitiveData_Classifier) (*serviceOptions_Builtin_SensitiveData_ClassifierWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &serviceOptions_Builtin_SensitiveData_ClassifierWire{
+		ClassifierName: v.ClassifierName,
+	}, nil
+}
+
+func serviceOptions_Builtin_SensitiveData_ClassifierFromWire(w *serviceOptions_Builtin_SensitiveData_ClassifierWire) (*ServiceOptions_Builtin_SensitiveData_Classifier, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ServiceOptions_Builtin_SensitiveData_Classifier{
+		ClassifierName: w.ClassifierName,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ServiceOptions_Builtin_SensitiveData_Classifier) MarshalJSON() ([]byte, error) {
+	w, err := serviceOptions_Builtin_SensitiveData_ClassifierToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ServiceOptions_Builtin_SensitiveData_Classifier) UnmarshalJSON(data []byte) error {
+	var w serviceOptions_Builtin_SensitiveData_ClassifierWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := serviceOptions_Builtin_SensitiveData_ClassifierFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type serviceOptions_ConversationWindowWire struct {
+	MaxTurns *int `json:"max_turns,omitempty"`
+}
+
+func serviceOptions_ConversationWindowToWire(v *ServiceOptions_ConversationWindow) (*serviceOptions_ConversationWindowWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &serviceOptions_ConversationWindowWire{
+		MaxTurns: v.MaxTurns,
+	}, nil
+}
+
+func serviceOptions_ConversationWindowFromWire(w *serviceOptions_ConversationWindowWire) (*ServiceOptions_ConversationWindow, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ServiceOptions_ConversationWindow{
+		MaxTurns: w.MaxTurns,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ServiceOptions_ConversationWindow) MarshalJSON() ([]byte, error) {
+	w, err := serviceOptions_ConversationWindowToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ServiceOptions_ConversationWindow) UnmarshalJSON(data []byte) error {
+	var w serviceOptions_ConversationWindowWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := serviceOptions_ConversationWindowFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type serviceOptions_CustomWire struct {
+	LlmJudge       *serviceOptions_Custom_LlmJudgeWire       `json:"llm_judge,omitempty"`
+	SqlFunction    *serviceOptions_Custom_SqlFunctionWire    `json:"sql_function,omitempty"`
+	PythonFunction *serviceOptions_Custom_PythonFunctionWire `json:"python_function,omitempty"`
+}
+
+func serviceOptions_CustomToWire(v *ServiceOptions_Custom) (*serviceOptions_CustomWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var handlerLlmJudgeWire *serviceOptions_Custom_LlmJudgeWire
+	var handlerSqlFunctionWire *serviceOptions_Custom_SqlFunctionWire
+	var handlerPythonFunctionWire *serviceOptions_Custom_PythonFunctionWire
+	switch value := v.Handler.(type) {
+	case nil:
+	case *ServiceOptions_Custom_Handler_LlmJudge:
+		if value != nil {
+			handlerLlmJudgeConverted, err := serviceOptions_Custom_LlmJudgeToWire(&value.LlmJudge)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "ServiceOptions_Custom.Handler.LlmJudge", err)
+			}
+			handlerLlmJudgeWire = handlerLlmJudgeConverted
+		}
+	case *ServiceOptions_Custom_Handler_SqlFunction:
+		if value != nil {
+			handlerSqlFunctionConverted, err := serviceOptions_Custom_SqlFunctionToWire(&value.SqlFunction)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "ServiceOptions_Custom.Handler.SqlFunction", err)
+			}
+			handlerSqlFunctionWire = handlerSqlFunctionConverted
+		}
+	case *ServiceOptions_Custom_Handler_PythonFunction:
+		if value != nil {
+			handlerPythonFunctionConverted, err := serviceOptions_Custom_PythonFunctionToWire(&value.PythonFunction)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "ServiceOptions_Custom.Handler.PythonFunction", err)
+			}
+			handlerPythonFunctionWire = handlerPythonFunctionConverted
+		}
+	default:
+		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "ServiceOptions_Custom.Handler", value)
+	}
+	return &serviceOptions_CustomWire{
+		LlmJudge:       handlerLlmJudgeWire,
+		SqlFunction:    handlerSqlFunctionWire,
+		PythonFunction: handlerPythonFunctionWire,
+	}, nil
+}
+
+func serviceOptions_CustomFromWire(w *serviceOptions_CustomWire) (*ServiceOptions_Custom, error) {
+	if w == nil {
+		return nil, nil
+	}
+	handlerMembers := 0
+	if w.LlmJudge != nil {
+		handlerMembers++
+	}
+	if w.SqlFunction != nil {
+		handlerMembers++
+	}
+	if w.PythonFunction != nil {
+		handlerMembers++
+	}
+	if handlerMembers > 1 {
+		return nil, fmt.Errorf("%s: multiple oneof members set", "ServiceOptions_Custom.Handler")
+	}
+	var handlerSelection isServiceOptions_Custom_Handler
+	switch {
+	case w.LlmJudge != nil:
+		handlerLlmJudgeConverted, err := serviceOptions_Custom_LlmJudgeFromWire(w.LlmJudge)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "ServiceOptions_Custom.Handler.LlmJudge", err)
+		}
+		handlerSelection = &ServiceOptions_Custom_Handler_LlmJudge{LlmJudge: *handlerLlmJudgeConverted}
+	case w.SqlFunction != nil:
+		handlerSqlFunctionConverted, err := serviceOptions_Custom_SqlFunctionFromWire(w.SqlFunction)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "ServiceOptions_Custom.Handler.SqlFunction", err)
+		}
+		handlerSelection = &ServiceOptions_Custom_Handler_SqlFunction{SqlFunction: *handlerSqlFunctionConverted}
+	case w.PythonFunction != nil:
+		handlerPythonFunctionConverted, err := serviceOptions_Custom_PythonFunctionFromWire(w.PythonFunction)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "ServiceOptions_Custom.Handler.PythonFunction", err)
+		}
+		handlerSelection = &ServiceOptions_Custom_Handler_PythonFunction{PythonFunction: *handlerPythonFunctionConverted}
+	}
+	return &ServiceOptions_Custom{
+		Handler: handlerSelection,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ServiceOptions_Custom) MarshalJSON() ([]byte, error) {
+	w, err := serviceOptions_CustomToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ServiceOptions_Custom) UnmarshalJSON(data []byte) error {
+	var w serviceOptions_CustomWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := serviceOptions_CustomFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type serviceOptions_Custom_LlmJudgeWire struct {
+	ModelServiceName *string               `json:"model_service_name,omitempty"`
+	Prompt           *string               `json:"prompt,omitempty"`
+	Action           ServiceOptions_Action `json:"action,omitempty"`
+	IsDeleted        *bool                 `json:"is_deleted,omitempty"`
+}
+
+func serviceOptions_Custom_LlmJudgeToWire(v *ServiceOptions_Custom_LlmJudge) (*serviceOptions_Custom_LlmJudgeWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &serviceOptions_Custom_LlmJudgeWire{
+		ModelServiceName: v.ModelServiceName,
+		Prompt:           v.Prompt,
+		Action:           v.Action,
+		IsDeleted:        v.IsDeleted,
+	}, nil
+}
+
+func serviceOptions_Custom_LlmJudgeFromWire(w *serviceOptions_Custom_LlmJudgeWire) (*ServiceOptions_Custom_LlmJudge, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ServiceOptions_Custom_LlmJudge{
+		ModelServiceName: w.ModelServiceName,
+		Prompt:           w.Prompt,
+		Action:           w.Action,
+		IsDeleted:        w.IsDeleted,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ServiceOptions_Custom_LlmJudge) MarshalJSON() ([]byte, error) {
+	w, err := serviceOptions_Custom_LlmJudgeToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ServiceOptions_Custom_LlmJudge) UnmarshalJSON(data []byte) error {
+	var w serviceOptions_Custom_LlmJudgeWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := serviceOptions_Custom_LlmJudgeFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type serviceOptions_Custom_PythonFunctionWire struct {
+	FunctionName *string           `json:"function_name,omitempty"`
+	IsDeleted    *bool             `json:"is_deleted,omitempty"`
+	Config       map[string]string `json:"config,omitempty"`
+}
+
+func serviceOptions_Custom_PythonFunctionToWire(v *ServiceOptions_Custom_PythonFunction) (*serviceOptions_Custom_PythonFunctionWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &serviceOptions_Custom_PythonFunctionWire{
+		FunctionName: v.FunctionName,
+		IsDeleted:    v.IsDeleted,
+		Config:       v.Config,
+	}, nil
+}
+
+func serviceOptions_Custom_PythonFunctionFromWire(w *serviceOptions_Custom_PythonFunctionWire) (*ServiceOptions_Custom_PythonFunction, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ServiceOptions_Custom_PythonFunction{
+		FunctionName: w.FunctionName,
+		IsDeleted:    w.IsDeleted,
+		Config:       w.Config,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ServiceOptions_Custom_PythonFunction) MarshalJSON() ([]byte, error) {
+	w, err := serviceOptions_Custom_PythonFunctionToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ServiceOptions_Custom_PythonFunction) UnmarshalJSON(data []byte) error {
+	var w serviceOptions_Custom_PythonFunctionWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := serviceOptions_Custom_PythonFunctionFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type serviceOptions_Custom_SqlFunctionWire struct {
+	FunctionName *string `json:"function_name,omitempty"`
+	IsDeleted    *bool   `json:"is_deleted,omitempty"`
+}
+
+func serviceOptions_Custom_SqlFunctionToWire(v *ServiceOptions_Custom_SqlFunction) (*serviceOptions_Custom_SqlFunctionWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &serviceOptions_Custom_SqlFunctionWire{
+		FunctionName: v.FunctionName,
+		IsDeleted:    v.IsDeleted,
+	}, nil
+}
+
+func serviceOptions_Custom_SqlFunctionFromWire(w *serviceOptions_Custom_SqlFunctionWire) (*ServiceOptions_Custom_SqlFunction, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ServiceOptions_Custom_SqlFunction{
+		FunctionName: w.FunctionName,
+		IsDeleted:    w.IsDeleted,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ServiceOptions_Custom_SqlFunction) MarshalJSON() ([]byte, error) {
+	w, err := serviceOptions_Custom_SqlFunctionToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ServiceOptions_Custom_SqlFunction) UnmarshalJSON(data []byte) error {
+	var w serviceOptions_Custom_SqlFunctionWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := serviceOptions_Custom_SqlFunctionFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type serviceOptions_ExternalWire struct {
+	ConnectionName *string         `json:"connection_name,omitempty"`
+	PolicyConfig   *string         `json:"policy_config,omitempty"`
+	Path           *string         `json:"path,omitempty"`
+	Timeout        *types.Duration `json:"timeout,omitempty"`
+	IsDeleted      *bool           `json:"is_deleted,omitempty"`
+}
+
+func serviceOptions_ExternalToWire(v *ServiceOptions_External) (*serviceOptions_ExternalWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &serviceOptions_ExternalWire{
+		ConnectionName: v.ConnectionName,
+		PolicyConfig:   v.PolicyConfig,
+		Path:           v.Path,
+		Timeout:        v.Timeout,
+		IsDeleted:      v.IsDeleted,
+	}, nil
+}
+
+func serviceOptions_ExternalFromWire(w *serviceOptions_ExternalWire) (*ServiceOptions_External, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ServiceOptions_External{
+		ConnectionName: w.ConnectionName,
+		PolicyConfig:   w.PolicyConfig,
+		Path:           w.Path,
+		Timeout:        w.Timeout,
+		IsDeleted:      w.IsDeleted,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ServiceOptions_External) MarshalJSON() ([]byte, error) {
+	w, err := serviceOptions_ExternalToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ServiceOptions_External) UnmarshalJSON(data []byte) error {
+	var w serviceOptions_ExternalWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := serviceOptions_ExternalFromWire(&w)
 	if err != nil {
 		return err
 	}

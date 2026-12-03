@@ -14,6 +14,7 @@ const (
 	PolicyType_PolicyTypeColumnMask PolicyType = "POLICY_TYPE_COLUMN_MASK"
 	PolicyType_PolicyTypeDeny       PolicyType = "POLICY_TYPE_DENY"
 	PolicyType_PolicyTypeGrant      PolicyType = "POLICY_TYPE_GRANT"
+	PolicyType_PolicyTypeService    PolicyType = "POLICY_TYPE_SERVICE"
 )
 
 // The type of Unity Catalog securable.
@@ -48,6 +49,67 @@ const (
 	// A Feature Store feature in Unity Catalog. Three-level namespace
 	// catalog.schema.feature.
 	SecurableType_Feature SecurableType = "FEATURE"
+)
+
+// Action taken when a service policy detects a violation.
+type ServiceOptions_Action string
+
+const (
+	ServiceOptions_Action_Unspecified ServiceOptions_Action = ""
+	// Rejects the request or response.
+	ServiceOptions_Action_Block ServiceOptions_Action = "BLOCK"
+	// Asks the user to approve the MCP tool call before it runs.
+	ServiceOptions_Action_Ask ServiceOptions_Action = "ASK"
+	// Masks the detected data and lets the invocation continue.
+	ServiceOptions_Action_Mask ServiceOptions_Action = "MASK"
+)
+
+// Databricks-provided guardrails.
+type ServiceOptions_Builtin_LlmJudge_Guardrail string
+
+const (
+	ServiceOptions_Builtin_LlmJudge_Guardrail_Unspecified ServiceOptions_Builtin_LlmJudge_Guardrail = ""
+	// Detects unsafe or harmful content.
+	ServiceOptions_Builtin_LlmJudge_Guardrail_UnsafeContent ServiceOptions_Builtin_LlmJudge_Guardrail = "UNSAFE_CONTENT"
+	// Detects attempts to bypass safety instructions. On model services and model
+	// provider services, runs only in the PRE_CALL phase.
+	ServiceOptions_Builtin_LlmJudge_Guardrail_Jailbreak ServiceOptions_Builtin_LlmJudge_Guardrail = "JAILBREAK"
+	// Detects hallucinated content in responses. Runs only in the POST_CALL phase.
+	// Not supported for MCP services.
+	ServiceOptions_Builtin_LlmJudge_Guardrail_Hallucination ServiceOptions_Builtin_LlmJudge_Guardrail = "HALLUCINATION"
+)
+
+// Point in the service invocation at which the policy runs.
+type ServiceOptions_ExecutionPhase string
+
+const (
+	ServiceOptions_ExecutionPhase_Unspecified ServiceOptions_ExecutionPhase = ""
+	// Runs on the request before it is sent to the model or tool.
+	ServiceOptions_ExecutionPhase_PreCall ServiceOptions_ExecutionPhase = "PRE_CALL"
+	// Runs on the response before it is returned to the client.
+	ServiceOptions_ExecutionPhase_PostCall ServiceOptions_ExecutionPhase = "POST_CALL"
+)
+
+// Whether policy outcomes affect the invocation or are only recorded.
+type ServiceOptions_Mode string
+
+const (
+	ServiceOptions_Mode_Unspecified ServiceOptions_Mode = ""
+	// Applies the policy outcome to the invocation.
+	ServiceOptions_Mode_Enforce ServiceOptions_Mode = "ENFORCE"
+	// Evaluates the policy and records the outcome without applying it.
+	ServiceOptions_Mode_Log ServiceOptions_Mode = "LOG"
+)
+
+// Streaming evaluation modes for POST_CALL policies.
+type ServiceOptions_StreamMode string
+
+const (
+	ServiceOptions_StreamMode_Unspecified ServiceOptions_StreamMode = ""
+	// Evaluates and approves response windows before releasing them to the client.
+	ServiceOptions_StreamMode_WindowedSync ServiceOptions_StreamMode = "WINDOWED_SYNC"
+	// Waits for the complete response before evaluating POST_CALL policies.
+	ServiceOptions_StreamMode_FullyBuffered ServiceOptions_StreamMode = "FULLY_BUFFERED"
 )
 
 type ColumnMaskOptions struct {
@@ -305,11 +367,23 @@ type PolicyInfo_Options_Grant struct {
 
 func (*PolicyInfo_Options_Grant) isPolicyInfo_Options() {}
 
+// PolicyInfo_Options_Service selects Service for PolicyInfo.Options.
+// Options for service policies. Valid only if `policy_type` is
+// `POLICY_TYPE_SERVICE`. Required on create and optional on update. When
+// specified on update, the new options will replace the existing options as a
+// whole.
+type PolicyInfo_Options_Service struct {
+	Service ServiceOptions `fieldmask:"service"`
+}
+
+func (*PolicyInfo_Options_Service) isPolicyInfo_Options() {}
+
 type policyInfoOptionsFieldMaskMetadata struct {
 	*PolicyInfo_Options_RowFilter
 	*PolicyInfo_Options_ColumnMask
 	*PolicyInfo_Options_Deny
 	*PolicyInfo_Options_Grant
+	*PolicyInfo_Options_Service
 }
 
 type RowFilterOptions struct {
@@ -321,6 +395,248 @@ type RowFilterOptions struct {
 	// arguments to the row filter function. The type of each column should match
 	// the positional argument of the row filter function.
 	Using []FunctionArgument `fieldmask:"using"`
+}
+
+// LINT.IfChange(service_policy_limits) Configuration of a service policy, which
+// evaluates requests to and responses from model services, model provider
+// services, and MCP services. Exactly one of `builtin`, `custom`, or `external`
+// is required..
+type ServiceOptions struct {
+	Policy isServiceOptions_Policy
+	// Order in which policies that apply to the same invocation run, from 1 to 100.
+	// Lower ranks run first on the request and last on the response. If unset, the
+	// policy runs after all ranked policies on the request and before them on the
+	// response.
+	Rank *int `fieldmask:"rank"`
+	// Invocation phases in which the policy runs. SQL and Python function policies
+	// must specify both PRE_CALL and POST_CALL; the function distinguishes them
+	// with `event.type`.
+	Phases []ServiceOptions_ExecutionPhase `fieldmask:"phases"`
+	// Whether policy outcomes are enforced or only recorded.
+	Mode ServiceOptions_Mode `fieldmask:"mode"`
+	// Conversation history supplied to the policy evaluator. Supported only for
+	// policies on model services and model provider services, and requires the
+	// PRE_CALL phase unless the policy is external. Not supported for
+	// sensitive-data or HALLUCINATION policies. If unset, the entire conversation
+	// is supplied.
+	ConversationWindow *ServiceOptions_ConversationWindow `fieldmask:"conversation_window"`
+	// How POST_CALL policies are evaluated on streamed responses. If unset,
+	// responses use full response evaluation (FULLY_BUFFERED) and do not stream.
+	// Applies when the policy and request support streaming evaluation. Not
+	// supported for policies on MCP services.
+	StreamMode ServiceOptions_StreamMode                `fieldmask:"stream_mode"`
+	_          [0]serviceOptionsPolicyFieldMaskMetadata `fieldmask_oneof:"Policy"`
+}
+
+type isServiceOptions_Policy interface {
+	isServiceOptions_Policy()
+}
+
+// ServiceOptions_Policy_Builtin selects Builtin for ServiceOptions.Policy.
+// A Databricks-provided policy.
+type ServiceOptions_Policy_Builtin struct {
+	Builtin ServiceOptions_Builtin `fieldmask:"builtin"`
+}
+
+func (*ServiceOptions_Policy_Builtin) isServiceOptions_Policy() {}
+
+// ServiceOptions_Policy_Custom selects Custom for ServiceOptions.Policy.
+// A user-defined policy, such as a Unity Catalog function or an LLM judge with
+// your prompt.
+type ServiceOptions_Policy_Custom struct {
+	Custom ServiceOptions_Custom `fieldmask:"custom"`
+}
+
+func (*ServiceOptions_Policy_Custom) isServiceOptions_Policy() {}
+
+// ServiceOptions_Policy_External selects External for ServiceOptions.Policy.
+// A policy evaluated by a partner or another external provider.
+type ServiceOptions_Policy_External struct {
+	External ServiceOptions_External `fieldmask:"external"`
+}
+
+func (*ServiceOptions_Policy_External) isServiceOptions_Policy() {}
+
+type serviceOptionsPolicyFieldMaskMetadata struct {
+	*ServiceOptions_Policy_Builtin
+	*ServiceOptions_Policy_Custom
+	*ServiceOptions_Policy_External
+}
+
+// A Databricks-provided policy. Exactly one option is required..
+type ServiceOptions_Builtin struct {
+	Options isServiceOptions_Builtin_Options
+	_       [0]serviceOptions_BuiltinOptionsFieldMaskMetadata `fieldmask_oneof:"Options"`
+}
+
+type isServiceOptions_Builtin_Options interface {
+	isServiceOptions_Builtin_Options()
+}
+
+// ServiceOptions_Builtin_Options_LlmJudge selects LlmJudge for ServiceOptions_Builtin.Options.
+// A Databricks-provided LLM judge.
+type ServiceOptions_Builtin_Options_LlmJudge struct {
+	LlmJudge ServiceOptions_Builtin_LlmJudge `fieldmask:"llm_judge"`
+}
+
+func (*ServiceOptions_Builtin_Options_LlmJudge) isServiceOptions_Builtin_Options() {}
+
+// ServiceOptions_Builtin_Options_SensitiveData selects SensitiveData for ServiceOptions_Builtin.Options.
+// Deterministic sensitive-data detection.
+type ServiceOptions_Builtin_Options_SensitiveData struct {
+	SensitiveData ServiceOptions_Builtin_SensitiveData `fieldmask:"sensitive_data"`
+}
+
+func (*ServiceOptions_Builtin_Options_SensitiveData) isServiceOptions_Builtin_Options() {}
+
+type serviceOptions_BuiltinOptionsFieldMaskMetadata struct {
+	*ServiceOptions_Builtin_Options_LlmJudge
+	*ServiceOptions_Builtin_Options_SensitiveData
+}
+
+// A Databricks-provided LLM judge that checks requests or responses for a
+// guardrail..
+type ServiceOptions_Builtin_LlmJudge struct {
+	// Databricks-provided guardrail to run.
+	Guardrail ServiceOptions_Builtin_LlmJudge_Guardrail `fieldmask:"guardrail"`
+	// Resource name of the model service that evaluates the request or response, in
+	// the form `model-services/{catalog}.{schema}.{model_service}`.
+	ModelServiceName *string `fieldmask:"model_service_name"`
+	// Whether the referenced model service has been deleted or can no longer be
+	// found. If its name can no longer be determined, `model_service_name` is
+	// empty.
+	IsDeleted *bool `fieldmask:"is_deleted"`
+}
+
+// Detects selected categories of sensitive data in requests or responses..
+type ServiceOptions_Builtin_SensitiveData struct {
+	// One to 15 data classifiers to apply. Classifier names must be unique. A PATCH
+	// request that selects only `service.builtin.sensitive_data.action` in the
+	// update mask can omit this field. The policy keeps its stored classifiers.
+	Classifiers []ServiceOptions_Builtin_SensitiveData_Classifier `fieldmask:"classifiers"`
+	// Action taken when a selected data category is detected: BLOCK, MASK, or ASK.
+	// ASK is supported only for MCP services and only in the PRE_CALL phase.
+	Action ServiceOptions_Action `fieldmask:"action"`
+}
+
+// A data classifier that detects one category of sensitive data..
+type ServiceOptions_Builtin_SensitiveData_Classifier struct {
+	// Resource name of a built-in data classifier, in the form
+	// `classifiers/system.data_classification.{classifier}`, such as
+	// `classifiers/system.data_classification.us_ssn`. The classifier name must be
+	// lowercase.
+	ClassifierName *string
+}
+
+// Limits the conversation history supplied to the policy evaluator..
+type ServiceOptions_ConversationWindow struct {
+	// Maximum number of recent conversation turns made available to the evaluator,
+	// from 1 to 100. Unset means the entire conversation.
+	MaxTurns *int `fieldmask:"max_turns"`
+}
+
+// A user-defined policy. Exactly one of `llm_judge`, `sql_function`, or
+// `python_function` is required..
+type ServiceOptions_Custom struct {
+	Handler isServiceOptions_Custom_Handler
+	_       [0]serviceOptions_CustomHandlerFieldMaskMetadata `fieldmask_oneof:"Handler"`
+}
+
+type isServiceOptions_Custom_Handler interface {
+	isServiceOptions_Custom_Handler()
+}
+
+// ServiceOptions_Custom_Handler_LlmJudge selects LlmJudge for ServiceOptions_Custom.Handler.
+// A Unity Catalog model service that evaluates requests or responses against
+// your prompt.
+type ServiceOptions_Custom_Handler_LlmJudge struct {
+	LlmJudge ServiceOptions_Custom_LlmJudge `fieldmask:"llm_judge"`
+}
+
+func (*ServiceOptions_Custom_Handler_LlmJudge) isServiceOptions_Custom_Handler() {}
+
+// ServiceOptions_Custom_Handler_SqlFunction selects SqlFunction for ServiceOptions_Custom.Handler.
+// A SQL Unity Catalog function.
+type ServiceOptions_Custom_Handler_SqlFunction struct {
+	SqlFunction ServiceOptions_Custom_SqlFunction `fieldmask:"sql_function"`
+}
+
+func (*ServiceOptions_Custom_Handler_SqlFunction) isServiceOptions_Custom_Handler() {}
+
+// ServiceOptions_Custom_Handler_PythonFunction selects PythonFunction for ServiceOptions_Custom.Handler.
+// A Python Unity Catalog function.
+type ServiceOptions_Custom_Handler_PythonFunction struct {
+	PythonFunction ServiceOptions_Custom_PythonFunction `fieldmask:"python_function"`
+}
+
+func (*ServiceOptions_Custom_Handler_PythonFunction) isServiceOptions_Custom_Handler() {}
+
+type serviceOptions_CustomHandlerFieldMaskMetadata struct {
+	*ServiceOptions_Custom_Handler_LlmJudge
+	*ServiceOptions_Custom_Handler_SqlFunction
+	*ServiceOptions_Custom_Handler_PythonFunction
+}
+
+// A Unity Catalog model service that evaluates requests or responses against
+// your prompt..
+type ServiceOptions_Custom_LlmJudge struct {
+	// Resource name of the model service that evaluates the request or response, in
+	// the form `model-services/{catalog}.{schema}.{model_service}`.
+	ModelServiceName *string `fieldmask:"model_service_name"`
+	// Policy prompt evaluated by the LLM judge. Must not exceed 8 KiB.
+	Prompt *string `fieldmask:"prompt"`
+	// Action taken when the judge detects a violation: BLOCK or ASK. ASK is
+	// supported only for MCP services and only in the PRE_CALL phase.
+	Action ServiceOptions_Action `fieldmask:"action"`
+	// Whether the referenced model service has been deleted or can no longer be
+	// found. If its name can no longer be determined, `model_service_name` is
+	// empty.
+	IsDeleted *bool `fieldmask:"is_deleted"`
+}
+
+// A Python Unity Catalog function that evaluates the policy event..
+type ServiceOptions_Custom_PythonFunction struct {
+	// Resource name of the existing Python Unity Catalog function, in the form
+	// `functions/{catalog}.{schema}.{function}`.
+	FunctionName *string `fieldmask:"function_name"`
+	// Whether the referenced function has been deleted or can no longer be found.
+	// If its name can no longer be determined, `function_name` is empty.
+	IsDeleted *bool `fieldmask:"is_deleted"`
+	// Configuration supplied to the Python function as its `config` argument. Up to
+	// 32 entries with keys of up to 256 characters; the serialized configuration
+	// must not exceed 8 KiB.
+	Config map[string]string `fieldmask:"config"`
+}
+
+// A SQL Unity Catalog function that evaluates the policy event. Model-service
+// events expose `context.message`; MCP-service events expose `context.tool`..
+type ServiceOptions_Custom_SqlFunction struct {
+	// Resource name of the existing Unity Catalog function, in the form
+	// `functions/{catalog}.{schema}.{function}`. The function must take one VARIANT
+	// parameter (`event`) or two (`event`, `config`) and return VARIANT or STRUCT.
+	FunctionName *string `fieldmask:"function_name"`
+	// Whether the referenced function has been deleted or can no longer be found.
+	// If its name can no longer be determined, `function_name` is empty.
+	IsDeleted *bool `fieldmask:"is_deleted"`
+}
+
+// A policy evaluated by an external provider, called through a Unity Catalog
+// connection..
+type ServiceOptions_External struct {
+	// Resource name of the Unity Catalog connection used to call the external
+	// provider, in the form `connections/{catalog}.{schema}.{connection}`.
+	ConnectionName *string `fieldmask:"connection_name"`
+	// Provider-specific configuration supplied on every evaluation, as a JSON
+	// object.
+	PolicyConfig *string `fieldmask:"policy_config"`
+	// Subpath appended to the connection's base URL. If unset, `/` is used.
+	Path *string `fieldmask:"path"`
+	// Maximum external evaluation time, from 1ms to 10s. If unset, 5 seconds is
+	// used.
+	Timeout *types.Duration `fieldmask:"timeout"`
+	// Whether the referenced connection has been deleted or can no longer be found.
+	// If its name can no longer be determined, `connection_name` is empty.
+	IsDeleted *bool `fieldmask:"is_deleted"`
 }
 
 // An expression that introspects tags at query time..
