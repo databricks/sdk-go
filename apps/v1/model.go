@@ -468,15 +468,6 @@ const (
 	ScanFindingStatus_ScanFindingStatusIgnored ScanFindingStatus = "SCAN_FINDING_STATUS_IGNORED"
 )
 
-type SpaceSharingPolicy string
-
-const (
-	SpaceSharingPolicy_Unspecified SpaceSharingPolicy = ""
-	// The app's creator can use and manage the app but can't change who has access
-	// to it.
-	SpaceSharingPolicy_CreatorCannotShare SpaceSharingPolicy = "CREATOR_CANNOT_SHARE"
-)
-
 // The kind of app space.
 type SpaceType string
 
@@ -1733,9 +1724,6 @@ type Space struct {
 	// this space. When set, user tokens assume the role of this group instead of
 	// doing regular obo token downscoping. Set only at space creation.
 	AssumeGroupId *string `fieldmask:"assume_group_id"`
-	// Decides what the creator of an app in this space is granted on it. Set only
-	// at space creation.
-	SharingPolicy SpaceSharingPolicy `fieldmask:"sharing_policy"`
 	// The kind of app space. A default space is available to every workspace user
 	// and can't be updated or deleted.
 	SpaceType SpaceType `fieldmask:"space_type"`

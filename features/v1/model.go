@@ -2394,6 +2394,19 @@ type OnlineStoreConfig struct {
 	TableNamePrefix *string `fieldmask:"table_name_prefix"`
 	// The name of the target online store.
 	OnlineStoreName *string `fieldmask:"online_store_name"`
+	// Read optimizations for the online table.
+	ServingOptimizations *OnlineStoreConfig_ServingOptimizations `fieldmask:"serving_optimizations"`
+}
+
+// How the online table is tuned for the reads it will serve. Only supported for
+// streaming materializations..
+type OnlineStoreConfig_ServingOptimizations struct {
+	// Adds a covering index so SecondaryKeys Features can read all of an entity's
+	// rows from the index alone. The index holds every Feature value, so Postgres's
+	// index limits apply: at most 32 key and value columns in total, and Features
+	// with ARRAY, MAP, STRUCT, APPROX_COUNT_DISTINCT or APPROX_PERCENTILE values
+	// cannot be materialized to a table with this optimization.
+	SecondaryKeyIndex *bool `fieldmask:"secondary_key_index"`
 }
 
 // This resource represents a long-running operation that is the result of a
@@ -2622,6 +2635,11 @@ type SawtoothWindow struct {
 	WindowDuration *types.Duration `fieldmask:"window_duration"`
 	// Delay is not currently supported for Sawtooth windows.
 	Delay *types.Duration `fieldmask:"delay"`
+	// How often the batch-computed part of the window refreshes. The served window
+	// covers between window_duration - step and window_duration of data. Must be
+	// one of 1h, 2h, 3h, 4h, 6h, 8h, 12h or 24h, and window_duration must be more
+	// than twice the step. Defaults to 24h.
+	Step *types.Duration `fieldmask:"step"`
 }
 
 type SchemaConfig struct {

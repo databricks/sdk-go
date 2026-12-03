@@ -568,6 +568,8 @@ const (
 	ComputeSpec_AcceleratorType_Gpu8xH100 ComputeSpec_AcceleratorType = "GPU_8xH100"
 	// Eight B300 GPUs per node.
 	ComputeSpec_AcceleratorType_Gpu8xB300 ComputeSpec_AcceleratorType = "GPU_8xB300"
+	// NVIDIA RTX PRO 6000 Blackwell GPU.
+	ComputeSpec_AcceleratorType_Gpu1xRtx6000 ComputeSpec_AcceleratorType = "GPU_1xRTX6000"
 )
 
 // * `EQUAL_TO`, `NOT_EQUAL` operators perform string comparison of their

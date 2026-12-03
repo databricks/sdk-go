@@ -155,7 +155,9 @@ type CreateWorkspaceRequest struct {
 	CloudResourceContainer *CloudResourceContainer
 	// ID of the workspace's credential configuration object.
 	CredentialsId *string
-	// ID of the workspace's storage configuration object.
+	// ID of the workspace's storage configuration object. For `SERVERLESS`
+	// workspaces this is optional: if set, workspace storage uses your S3 bucket
+	// instead of default storage.
 	StorageConfigurationId *string
 	// The ID of the workspace's network configuration object. To use AWS
 	// PrivateLink, this field is required.
@@ -188,10 +190,13 @@ type CreateWorkspaceRequest struct {
 	CustomTags map[string]string
 	// If the compute mode is `SERVERLESS`, a serverless workspace is created that
 	// comes pre-configured with serverless compute and default storage, providing a
-	// fully-managed, enterprise-ready SaaS experience. This means you don't need to
-	// provide any resources managed by you, such as credentials, storage, or
-	// network. If the compute mode is `HYBRID` (which is the default option), a
-	// classic workspace is created that uses customer-managed resources.
+	// fully-managed, enterprise-ready SaaS experience. You don't need to provide
+	// any resources managed by you, such as credentials, storage, or network. On
+	// AWS, you can optionally set `storage_configuration_id` to use your own S3
+	// bucket for workspace storage instead of default storage. When you do,
+	// `credentials_id` and `network_id` are not supported. If the compute mode is
+	// `HYBRID` (which is the default option), a classic workspace is created that
+	// uses customer-managed resources.
 	ComputeMode ComputeMode
 	// The object ID of network connectivity config. Once assigned, the workspace
 	// serverless compute resources use the same set of stable IP CIDR blocks and

@@ -26,8 +26,6 @@ const (
 	PermissionLevel_CanCreate                   PermissionLevel = "CAN_CREATE"
 	PermissionLevel_CanMonitorOnly              PermissionLevel = "CAN_MONITOR_ONLY"
 	PermissionLevel_CanCreateApp                PermissionLevel = "CAN_CREATE_APP"
-	// Can use and manage an app but can't change who has access to it.
-	PermissionLevel_CanBuild PermissionLevel = "CAN_BUILD"
 )
 
 // Defines the identity to be used for authZ of the request on the server side.

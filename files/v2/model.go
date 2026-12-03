@@ -81,7 +81,8 @@ type DirectoryEntry struct {
 	FileSize *int
 	// True if the path is a directory.
 	IsDirectory *bool
-	// Last modification time of given file in milliseconds since unix epoch.
+	// Last modification time of the file in milliseconds since the Unix epoch. This
+	// field is omitted for directories.
 	LastModified *int
 	// The name of the file or directory. This is the last component of the path.
 	Name *string

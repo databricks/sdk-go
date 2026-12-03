@@ -4996,7 +4996,9 @@ func (c *internalClient) GetSnapshot(ctx context.Context, req GetSnapshotRequest
 }
 
 // Retrieves the snapshot schedule for a branch. A branch with no configured
-// schedule returns an empty schedule (not NOT_FOUND).
+// schedule returns an empty schedule (not NOT_FOUND). Snapshots that the
+// schedule takes are returned by List Snapshots along with the project's other
+// snapshots.
 func (c *internalClient) GetSnapshotSchedule(ctx context.Context, req GetSnapshotScheduleRequest, opts ...call.Option) (*SnapshotSchedule, error) {
 
 	headers := http.Header{}
@@ -8266,7 +8268,8 @@ func (o *UpdateRoleOperation) Wait(ctx context.Context, opts ...lro.Option) (*Ro
 }
 
 // Sets the snapshot schedule for a branch. The `schedule` field is replaced
-// wholesale; an empty schedule disables automatic snapshots.
+// wholesale; an empty schedule disables automatic snapshots. The caller needs
+// CAN_MANAGE permission on the project.
 func (c *internalClient) updateSnapshotScheduleBase(ctx context.Context, req UpdateSnapshotScheduleRequest, opts ...call.Option) (*Operation, error) {
 	wireReq, err := updateSnapshotScheduleRequestToWire(&req)
 	if err != nil {
@@ -8343,7 +8346,8 @@ func (c *internalClient) updateSnapshotScheduleBase(ctx context.Context, req Upd
 }
 
 // Sets the snapshot schedule for a branch. The `schedule` field is replaced
-// wholesale; an empty schedule disables automatic snapshots.
+// wholesale; an empty schedule disables automatic snapshots. The caller needs
+// CAN_MANAGE permission on the project.
 func (c *internalClient) UpdateSnapshotSchedule(ctx context.Context, req UpdateSnapshotScheduleRequest, opts ...call.Option) (*UpdateSnapshotScheduleOperation, error) {
 	operation, err := c.updateSnapshotScheduleBase(ctx, req, opts...)
 	if err != nil {
