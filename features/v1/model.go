@@ -1151,6 +1151,38 @@ type dataSourceDataSourceFieldMaskMetadata struct {
 	*DataSource_DataSource_IcebergTableSource
 }
 
+// Optional pruning hint relating a source column to event time..
+type DatePartition struct {
+	// Name of a DATE, TIMESTAMP, TIMESTAMP_NTZ, or formatted STRING column exposed
+	// after the source transformation. Specify a date column that partitions the
+	// source to enable data pruning, making training set generation and feature
+	// materialization more efficient.
+	Column *string `fieldmask:"column"`
+	// How STRING partition values are interpreted.
+	Representation isDatePartition_Representation
+	_              [0]datePartitionRepresentationFieldMaskMetadata `fieldmask_oneof:"Representation"`
+}
+
+type isDatePartition_Representation interface {
+	isDatePartition_Representation()
+}
+
+// DatePartition_Representation_SparkDatetimeFormat selects SparkDatetimeFormat for DatePartition.Representation.
+// Spark datetime pattern. Required for STRING columns; omit for DATE,
+// TIMESTAMP, and TIMESTAMP_NTZ columns. Pruning uses a single contiguous range
+// of partition values. For formats with recurring values, such as MM-dd, this
+// range may include additional partitions or retain all partitions. Exact
+// event-time filters still apply.
+type DatePartition_Representation_SparkDatetimeFormat struct {
+	SparkDatetimeFormat string `fieldmask:"spark_datetime_format"`
+}
+
+func (*DatePartition_Representation_SparkDatetimeFormat) isDatePartition_Representation() {}
+
+type datePartitionRepresentationFieldMaskMetadata struct {
+	*DatePartition_Representation_SparkDatetimeFormat
+}
+
 // A reference to a Feature..
 type DeclarativeFeature struct {
 	// Three-part Unity Catalog name (catalog.schema.feature) of the Feature.
@@ -1224,6 +1256,10 @@ type DeltaTableSource struct {
 	// specified. Example:
 	// {"type":"struct","fields":[{"name":"col_a","type":"integer","nullable":true,"metadata":{}},{"name":"col_c","type":"integer","nullable":true,"metadata":{}}]}
 	DataframeSchema *string `fieldmask:"dataframe_schema"`
+	// Optional date or ingestion-time pruning configuration. Exact event-time
+	// filters still apply. Partition/event-time skew must be within the source's
+	// settling delay.
+	DatePartition *DatePartition `fieldmask:"date_partition"`
 }
 
 // Direct connection configs for mTLS, as Kafka Connections do not support mTLS
@@ -1626,6 +1662,10 @@ type IcebergTableSource struct {
 	// specified. Example:
 	// {"type":"struct","fields":[{"name":"col_a","type":"integer","nullable":true,"metadata":{}},{"name":"col_c","type":"integer","nullable":true,"metadata":{}}]}
 	DataframeSchema *string `fieldmask:"dataframe_schema"`
+	// Optional date or ingestion-time pruning configuration. Exact event-time
+	// filters still apply. Partition/event-time skew must be within the source's
+	// settling delay.
+	DatePartition *DatePartition `fieldmask:"date_partition"`
 }
 
 // Configuration for the <Databricks>-managed ingestion pipeline. Groups the
@@ -2034,6 +2074,18 @@ type Lookup struct {
 	Entities []EntityBinding `fieldmask:"entities"`
 }
 
+// Who to notify when a materialization run takes longer than `threshold`..
+type MaterializationDurationWarningNotification struct {
+	// How long a run can take before the notification is sent, in whole seconds and
+	// greater than zero.
+	Threshold *types.Duration `fieldmask:"threshold"`
+	// Email addresses to notify.
+	EmailAddresses []string `fieldmask:"email_addresses"`
+	// IDs of the notification destinations (for example Slack, Microsoft Teams,
+	// PagerDuty, or a generic webhook) to notify.
+	DestinationIds []string `fieldmask:"destination_ids"`
+}
+
 // Recipients to notify when a materialization run fails..
 type MaterializationFailureNotification struct {
 	// Email addresses to notify.
@@ -2051,6 +2103,9 @@ type MaterializationNotifications struct {
 	OnSuccess *MaterializationSuccessNotification `fieldmask:"on_success"`
 	// Who to notify when a run fails.
 	OnFailure *MaterializationFailureNotification `fieldmask:"on_failure"`
+	// Who to notify when a run takes longer than a threshold. Not supported for
+	// streaming materialized features.
+	OnDurationWarning *MaterializationDurationWarningNotification `fieldmask:"on_duration_warning"`
 }
 
 // Progress of a requested run, which may materialize multiple members of the
@@ -2145,6 +2200,9 @@ type MaterializationSetTriggerProgress struct {
 	// One entry per requested run, including runs that fail or are cancelled before
 	// submission.
 	Runs []MaterializationRunProgress
+	// The requested materialization time at millisecond precision. Unset if no time
+	// was specified in the request.
+	MaterializationTime *types.Time
 }
 
 // Progress and outcomes of an `UpdateMaterializationSet` operation..
@@ -2777,6 +2835,10 @@ type SdpSource struct {
 	// specified. Example:
 	// {"type":"struct","fields":[{"name":"col_a","type":"integer","nullable":true,"metadata":{}},{"name":"col_c","type":"integer","nullable":true,"metadata":{}}]}
 	DataframeSchema *string `fieldmask:"dataframe_schema"`
+	// Optional date or ingestion-time pruning configuration for the output table.
+	// Exact event-time filters still apply. Retained even before the output table
+	// exists. Partition/event-time skew must be within the source's settling delay.
+	DatePartition *DatePartition `fieldmask:"date_partition"`
 }
 
 // Returns the values of one entity column that an upstream Feature has stored
@@ -2988,6 +3050,10 @@ type StreamSource struct {
 	// JSON format (from df.schema.json()). Any subsequent functions operate against
 	// this dataframe.
 	DataframeSchema *string `fieldmask:"dataframe_schema"`
+	// Optional date or ingestion-time pruning configuration. Exact event-time
+	// filters still apply. Partition/event-time skew must be within the source's
+	// settling delay.
+	DatePartition *DatePartition `fieldmask:"date_partition"`
 }
 
 // Source-specific configuration. Determines the streaming platform source..
@@ -3202,6 +3268,19 @@ type TriggerMaterializationSetRequest struct {
 	// Supply a token to recover an uncertain submission by retrying with the same
 	// request_id; requests without one cannot resume it.
 	RequestId *string
+	// Time used to evaluate feature values. If omitted, materialization uses the
+	// current time. Configured windows and delays still apply. Precision is
+	// milliseconds; sub-millisecond fractions are truncated.
+	//
+	// Must not be in the future. Batch jobs reject a time earlier than a target
+	// snapshot's retained evaluation time. That check occurs during execution: the
+	// affected run fails with "materialization_time ... precedes the snapshot
+	// evaluation time ...", and the failure is reported in the operation's run
+	// progress.
+	//
+	// Uses source data available at execution time. Does not guarantee
+	// recomputation of previously materialized values.
+	MaterializationTime *types.Time
 }
 
 // Result of a successful `TriggerMaterializationSet` operation..

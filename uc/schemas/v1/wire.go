@@ -71,6 +71,7 @@ type createSchemaRequestWire struct {
 	SchemaId                            *string                                  `json:"schema_id,omitempty"`
 	BrowseOnly                          *bool                                    `json:"browse_only,omitempty"`
 	CustomMaxRetentionHours             *wireInt64                               `json:"custom_max_retention_hours,omitempty"`
+	SecretStorage                       *schemaInfo_SchemaSecretStorageWire      `json:"secret_storage,omitempty"`
 	Properties                          map[string]string                        `json:"properties,omitempty"`
 	Options                             map[string]string                        `json:"options,omitempty"`
 }
@@ -95,6 +96,10 @@ func createSchemaRequestToWire(v *CreateSchemaRequest) (*createSchemaRequestWire
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "CreateSchemaRequest.CustomMaxRetentionHours", err)
 	}
+	secretStorageWireValue, err := schemaInfo_SchemaSecretStorageToWire(v.SecretStorage)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CreateSchemaRequest.SecretStorage", err)
+	}
 	return &createSchemaRequestWire{
 		Name:                                v.Name,
 		CatalogName:                         v.CatalogName,
@@ -114,6 +119,7 @@ func createSchemaRequestToWire(v *CreateSchemaRequest) (*createSchemaRequestWire
 		SchemaId:                            v.SchemaId,
 		BrowseOnly:                          v.BrowseOnly,
 		CustomMaxRetentionHours:             customMaxRetentionHoursWireValue,
+		SecretStorage:                       secretStorageWireValue,
 		Properties:                          v.Properties,
 		Options:                             v.Options,
 	}, nil
@@ -139,6 +145,10 @@ func createSchemaRequestFromWire(w *createSchemaRequestWire) (*CreateSchemaReque
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "CreateSchemaRequest.CustomMaxRetentionHours", err)
 	}
+	secretStoragePublicValue, err := schemaInfo_SchemaSecretStorageFromWire(w.SecretStorage)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CreateSchemaRequest.SecretStorage", err)
+	}
 	return &CreateSchemaRequest{
 		Name:                                w.Name,
 		CatalogName:                         w.CatalogName,
@@ -158,6 +168,7 @@ func createSchemaRequestFromWire(w *createSchemaRequestWire) (*CreateSchemaReque
 		SchemaId:                            w.SchemaId,
 		BrowseOnly:                          w.BrowseOnly,
 		CustomMaxRetentionHours:             customMaxRetentionHoursPublicValue,
+		SecretStorage:                       secretStoragePublicValue,
 		Properties:                          w.Properties,
 		Options:                             w.Options,
 	}, nil
@@ -509,6 +520,7 @@ type schemaInfoWire struct {
 	SchemaId                            *string                                  `json:"schema_id,omitempty"`
 	BrowseOnly                          *bool                                    `json:"browse_only,omitempty"`
 	CustomMaxRetentionHours             *wireInt64                               `json:"custom_max_retention_hours,omitempty"`
+	SecretStorage                       *schemaInfo_SchemaSecretStorageWire      `json:"secret_storage,omitempty"`
 	Properties                          map[string]string                        `json:"properties,omitempty"`
 	Options                             map[string]string                        `json:"options,omitempty"`
 }
@@ -533,6 +545,10 @@ func schemaInfoToWire(v *SchemaInfo) (*schemaInfoWire, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "SchemaInfo.CustomMaxRetentionHours", err)
 	}
+	secretStorageWireValue, err := schemaInfo_SchemaSecretStorageToWire(v.SecretStorage)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "SchemaInfo.SecretStorage", err)
+	}
 	return &schemaInfoWire{
 		Name:                                v.Name,
 		CatalogName:                         v.CatalogName,
@@ -552,6 +568,7 @@ func schemaInfoToWire(v *SchemaInfo) (*schemaInfoWire, error) {
 		SchemaId:                            v.SchemaId,
 		BrowseOnly:                          v.BrowseOnly,
 		CustomMaxRetentionHours:             customMaxRetentionHoursWireValue,
+		SecretStorage:                       secretStorageWireValue,
 		Properties:                          v.Properties,
 		Options:                             v.Options,
 	}, nil
@@ -577,6 +594,10 @@ func schemaInfoFromWire(w *schemaInfoWire) (*SchemaInfo, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "SchemaInfo.CustomMaxRetentionHours", err)
 	}
+	secretStoragePublicValue, err := schemaInfo_SchemaSecretStorageFromWire(w.SecretStorage)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "SchemaInfo.SecretStorage", err)
+	}
 	return &SchemaInfo{
 		Name:                                w.Name,
 		CatalogName:                         w.CatalogName,
@@ -596,6 +617,7 @@ func schemaInfoFromWire(w *schemaInfoWire) (*SchemaInfo, error) {
 		SchemaId:                            w.SchemaId,
 		BrowseOnly:                          w.BrowseOnly,
 		CustomMaxRetentionHours:             customMaxRetentionHoursPublicValue,
+		SecretStorage:                       secretStoragePublicValue,
 		Properties:                          w.Properties,
 		Options:                             w.Options,
 	}, nil
@@ -625,6 +647,55 @@ func (v *SchemaInfo) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type schemaInfo_SchemaSecretStorageWire struct {
+	ConnectionName *string                                    `json:"connection_name,omitempty"`
+	StorageType    SchemaInfo_SchemaSecretStorage_StorageType `json:"storage_type,omitempty"`
+}
+
+func schemaInfo_SchemaSecretStorageToWire(v *SchemaInfo_SchemaSecretStorage) (*schemaInfo_SchemaSecretStorageWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &schemaInfo_SchemaSecretStorageWire{
+		ConnectionName: v.ConnectionName,
+		StorageType:    v.StorageType,
+	}, nil
+}
+
+func schemaInfo_SchemaSecretStorageFromWire(w *schemaInfo_SchemaSecretStorageWire) (*SchemaInfo_SchemaSecretStorage, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &SchemaInfo_SchemaSecretStorage{
+		ConnectionName: w.ConnectionName,
+		StorageType:    w.StorageType,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v SchemaInfo_SchemaSecretStorage) MarshalJSON() ([]byte, error) {
+	w, err := schemaInfo_SchemaSecretStorageToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *SchemaInfo_SchemaSecretStorage) UnmarshalJSON(data []byte) error {
+	var w schemaInfo_SchemaSecretStorageWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := schemaInfo_SchemaSecretStorageFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type updateSchemaRequestWire struct {
 	FullNameArg                         *string                                  `json:"full_name_arg,omitempty"`
 	NewName                             *string                                  `json:"new_name,omitempty"`
@@ -646,6 +717,7 @@ type updateSchemaRequestWire struct {
 	SchemaId                            *string                                  `json:"schema_id,omitempty"`
 	BrowseOnly                          *bool                                    `json:"browse_only,omitempty"`
 	CustomMaxRetentionHours             *wireInt64                               `json:"custom_max_retention_hours,omitempty"`
+	SecretStorage                       *schemaInfo_SchemaSecretStorageWire      `json:"secret_storage,omitempty"`
 	Properties                          map[string]string                        `json:"properties,omitempty"`
 	Options                             map[string]string                        `json:"options,omitempty"`
 }
@@ -670,6 +742,10 @@ func updateSchemaRequestToWire(v *UpdateSchemaRequest) (*updateSchemaRequestWire
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "UpdateSchemaRequest.CustomMaxRetentionHours", err)
 	}
+	secretStorageWireValue, err := schemaInfo_SchemaSecretStorageToWire(v.SecretStorage)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "UpdateSchemaRequest.SecretStorage", err)
+	}
 	return &updateSchemaRequestWire{
 		FullNameArg:                         v.FullNameArg,
 		NewName:                             v.NewName,
@@ -691,6 +767,7 @@ func updateSchemaRequestToWire(v *UpdateSchemaRequest) (*updateSchemaRequestWire
 		SchemaId:                            v.SchemaId,
 		BrowseOnly:                          v.BrowseOnly,
 		CustomMaxRetentionHours:             customMaxRetentionHoursWireValue,
+		SecretStorage:                       secretStorageWireValue,
 		Properties:                          v.Properties,
 		Options:                             v.Options,
 	}, nil
@@ -716,6 +793,10 @@ func updateSchemaRequestFromWire(w *updateSchemaRequestWire) (*UpdateSchemaReque
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "UpdateSchemaRequest.CustomMaxRetentionHours", err)
 	}
+	secretStoragePublicValue, err := schemaInfo_SchemaSecretStorageFromWire(w.SecretStorage)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "UpdateSchemaRequest.SecretStorage", err)
+	}
 	return &UpdateSchemaRequest{
 		FullNameArg:                         w.FullNameArg,
 		NewName:                             w.NewName,
@@ -737,6 +818,7 @@ func updateSchemaRequestFromWire(w *updateSchemaRequestWire) (*UpdateSchemaReque
 		SchemaId:                            w.SchemaId,
 		BrowseOnly:                          w.BrowseOnly,
 		CustomMaxRetentionHours:             customMaxRetentionHoursPublicValue,
+		SecretStorage:                       secretStoragePublicValue,
 		Properties:                          w.Properties,
 		Options:                             w.Options,
 	}, nil

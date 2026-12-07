@@ -917,6 +917,7 @@ type CreateNetworkPolicyRequest struct {
 }
 
 type CreateNetworkRequest struct {
+	// The <Databricks> account ID.
 	AccountId *string
 	// The human-readable name of the network configuration.
 	NetworkName *string
@@ -930,7 +931,8 @@ type CreateNetworkRequest struct {
 	// group IDs **cannot** be used in multiple network configurations.
 	SecurityGroupIds []string
 	VpcEndpoints     *NetworkVpcEndpoints
-	GcpNetworkInfo   *GcpNetworkInfo
+	// The Google Cloud VPC and subnet that the network configuration registers.
+	GcpNetworkInfo *GcpNetworkInfo
 }
 
 type CreatePrivateAccessSettingsRequest struct {
@@ -1156,6 +1158,7 @@ type DeleteNetworkPolicyRequest struct {
 type DeleteNetworkRequest struct {
 	// Databricks Account API network configuration ID.
 	NetworkId *string
+	// The <Databricks> account ID.
 	AccountId *string
 }
 
@@ -1358,11 +1361,12 @@ type GcpNetworkInfo struct {
 	VpcId *string
 	// The customer-provided Subnet ID that will be available to Clusters in
 	// Workspaces using this Network.
-	SubnetId     *string
+	SubnetId *string
+	// The region of the subnet. It must match the region of the workspace that uses
+	// this network configuration.
 	SubnetRegion *string
 	// Name of the secondary range within the subnet that will be used by GKE as Pod
-	// IP range. This is BYO VPC specific. DB VPC uses
-	// network.getGcpManagedNetworkConfig.getGkeClusterPodIpRange
+	// IP range.
 	PodIpRangeName *string
 	// Name of the secondary range within the subnet that will be used by GKE as
 	// Service IP range.
@@ -1450,6 +1454,7 @@ type GetNetworkPolicyRequest struct {
 type GetNetworkRequest struct {
 	// Databricks Account API network configuration ID.
 	NetworkId *string
+	// The <Databricks> account ID.
 	AccountId *string
 }
 
@@ -1893,6 +1898,7 @@ type ListNetworkPoliciesResponse struct {
 }
 
 type ListNetworkRequest struct {
+	// The <Databricks> account ID.
 	AccountId *string
 }
 
@@ -2009,12 +2015,19 @@ type NccPrivateEndpointRule_Endpoint_GcpEndpoint struct {
 
 func (*NccPrivateEndpointRule_Endpoint_GcpEndpoint) isNccPrivateEndpointRule_Endpoint() {}
 
+// A network configuration registers a customer-managed VPC with <Databricks>.
+// On AWS, it holds the VPC, subnets, and security groups. On Google Cloud, it
+// holds the VPC and subnet in `gcp_network_info`. To deploy a workspace's
+// compute resources into the VPC, pass the `network_id` when you create the
+// workspace. See
+// https://docs.databricks.com/aws/en/security/network/classic/customer-managed-vpc..
 type Network struct {
 	// The <Databricks> network configuration ID.
 	NetworkId *string
 	// The <Databricks> account ID associated with this network configuration.
 	AccountId *string
-	// Workspace ID associated with this network configuration.
+	// The ID of the workspace that uses this network configuration. It is empty
+	// until a workspace uses the network configuration.
 	WorkspaceId *int64
 	// The ID of the VPC associated with this network configuration. VPC IDs can be
 	// used in multiple networks.
@@ -2025,7 +2038,11 @@ type Network struct {
 	// IDs of one to five security groups associated with this network. Security
 	// group IDs **cannot** be used in multiple network configurations.
 	SecurityGroupIds []string
-	VpcStatus        VpcStatus
+	// The validation status of the network configuration. A new network
+	// configuration is `UNATTACHED` until a workspace uses it. `BROKEN` means that
+	// `error_messages` lists the validation errors, and `WARNED` means that
+	// `warning_messages` lists the warnings.
+	VpcStatus VpcStatus
 	// Array of error messages about the network configuration.
 	ErrorMessages []NetworkHealth
 	// The human-readable name of the network configuration.
@@ -2043,6 +2060,7 @@ type isNetwork_NetworkInfo interface {
 }
 
 // Network_NetworkInfo_GcpNetworkInfo selects GcpNetworkInfo for Network.NetworkInfo.
+// The Google Cloud VPC and subnet that the network configuration registers.
 type Network_NetworkInfo_GcpNetworkInfo struct {
 	GcpNetworkInfo GcpNetworkInfo
 }
@@ -2215,6 +2233,7 @@ type NetworkConnectivityConfigEgressConfig_DefaultRule_AzureServiceEndpointRule 
 }
 
 type NetworkHealth struct {
+	// The type of the network validation error.
 	ErrorType *string
 	// Details of the error.
 	ErrorMessage *string
@@ -2229,6 +2248,7 @@ type NetworkVpcEndpoints struct {
 }
 
 type NetworkWarning struct {
+	// The type of the network validation warning.
 	WarningType *string
 	// Details of the warning.
 	WarningMessage *string

@@ -54,6 +54,106 @@ func int64FromWire(v *wireInt64) (*int64, error) {
 	return &converted, nil
 }
 
+type cancelIssueDetectionRunRequestWire struct {
+	Name *string `json:"name,omitempty"`
+}
+
+func cancelIssueDetectionRunRequestToWire(v *CancelIssueDetectionRunRequest) (*cancelIssueDetectionRunRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &cancelIssueDetectionRunRequestWire{
+		Name: v.Name,
+	}, nil
+}
+
+func cancelIssueDetectionRunRequestFromWire(w *cancelIssueDetectionRunRequestWire) (*CancelIssueDetectionRunRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &CancelIssueDetectionRunRequest{
+		Name: w.Name,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v CancelIssueDetectionRunRequest) MarshalJSON() ([]byte, error) {
+	w, err := cancelIssueDetectionRunRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *CancelIssueDetectionRunRequest) UnmarshalJSON(data []byte) error {
+	var w cancelIssueDetectionRunRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := cancelIssueDetectionRunRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type cancelIssueDetectionRunResponseWire struct {
+	IssueDetectionRun *issueDetectionRunWire `json:"issue_detection_run,omitempty"`
+}
+
+func cancelIssueDetectionRunResponseToWire(v *CancelIssueDetectionRunResponse) (*cancelIssueDetectionRunResponseWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	issueDetectionRunWireValue, err := issueDetectionRunToWire(v.IssueDetectionRun)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CancelIssueDetectionRunResponse.IssueDetectionRun", err)
+	}
+	return &cancelIssueDetectionRunResponseWire{
+		IssueDetectionRun: issueDetectionRunWireValue,
+	}, nil
+}
+
+func cancelIssueDetectionRunResponseFromWire(w *cancelIssueDetectionRunResponseWire) (*CancelIssueDetectionRunResponse, error) {
+	if w == nil {
+		return nil, nil
+	}
+	issueDetectionRunPublicValue, err := issueDetectionRunFromWire(w.IssueDetectionRun)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CancelIssueDetectionRunResponse.IssueDetectionRun", err)
+	}
+	return &CancelIssueDetectionRunResponse{
+		IssueDetectionRun: issueDetectionRunPublicValue,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v CancelIssueDetectionRunResponse) MarshalJSON() ([]byte, error) {
+	w, err := cancelIssueDetectionRunResponseToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *CancelIssueDetectionRunResponse) UnmarshalJSON(data []byte) error {
+	var w cancelIssueDetectionRunResponseWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := cancelIssueDetectionRunResponseFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type createExperimentRequestWire struct {
 	Name             *string                      `json:"name,omitempty"`
 	ArtifactLocation *string                      `json:"artifact_location,omitempty"`
@@ -703,6 +803,58 @@ func (v *DeleteExperimentResponse) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type deleteIssueRequestWire struct {
+	Name           *string `json:"name,omitempty"`
+	SqlWarehouseId *string `json:"sql_warehouse_id,omitempty"`
+	Force          *bool   `json:"force,omitempty"`
+}
+
+func deleteIssueRequestToWire(v *DeleteIssueRequest) (*deleteIssueRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &deleteIssueRequestWire{
+		Name:           v.Name,
+		SqlWarehouseId: v.SqlWarehouseId,
+		Force:          v.Force,
+	}, nil
+}
+
+func deleteIssueRequestFromWire(w *deleteIssueRequestWire) (*DeleteIssueRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &DeleteIssueRequest{
+		Name:           w.Name,
+		SqlWarehouseId: w.SqlWarehouseId,
+		Force:          w.Force,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v DeleteIssueRequest) MarshalJSON() ([]byte, error) {
+	w, err := deleteIssueRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *DeleteIssueRequest) UnmarshalJSON(data []byte) error {
+	var w deleteIssueRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := deleteIssueRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type deleteLoggedModelRequestWire struct {
 	ModelId *string `json:"model_id,omitempty"`
 }
@@ -1156,6 +1308,118 @@ func (v *DeleteTagResponse) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := deleteTagResponseFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type detectIssuesRequestWire struct {
+	Parent           *string  `json:"parent,omitempty"`
+	FilterString     *string  `json:"filter_string,omitempty"`
+	SqlWarehouseId   *string  `json:"sql_warehouse_id,omitempty"`
+	IdempotencyToken *string  `json:"idempotency_token,omitempty"`
+	TraceIds         []string `json:"trace_ids,omitempty"`
+}
+
+func detectIssuesRequestToWire(v *DetectIssuesRequest) (*detectIssuesRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &detectIssuesRequestWire{
+		Parent:           v.Parent,
+		FilterString:     v.FilterString,
+		SqlWarehouseId:   v.SqlWarehouseId,
+		IdempotencyToken: v.IdempotencyToken,
+		TraceIds:         v.TraceIds,
+	}, nil
+}
+
+func detectIssuesRequestFromWire(w *detectIssuesRequestWire) (*DetectIssuesRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &DetectIssuesRequest{
+		Parent:           w.Parent,
+		FilterString:     w.FilterString,
+		SqlWarehouseId:   w.SqlWarehouseId,
+		IdempotencyToken: w.IdempotencyToken,
+		TraceIds:         w.TraceIds,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v DetectIssuesRequest) MarshalJSON() ([]byte, error) {
+	w, err := detectIssuesRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *DetectIssuesRequest) UnmarshalJSON(data []byte) error {
+	var w detectIssuesRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := detectIssuesRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type detectIssuesResponseWire struct {
+	IssueDetectionRun *issueDetectionRunWire `json:"issue_detection_run,omitempty"`
+}
+
+func detectIssuesResponseToWire(v *DetectIssuesResponse) (*detectIssuesResponseWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	issueDetectionRunWireValue, err := issueDetectionRunToWire(v.IssueDetectionRun)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "DetectIssuesResponse.IssueDetectionRun", err)
+	}
+	return &detectIssuesResponseWire{
+		IssueDetectionRun: issueDetectionRunWireValue,
+	}, nil
+}
+
+func detectIssuesResponseFromWire(w *detectIssuesResponseWire) (*DetectIssuesResponse, error) {
+	if w == nil {
+		return nil, nil
+	}
+	issueDetectionRunPublicValue, err := issueDetectionRunFromWire(w.IssueDetectionRun)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "DetectIssuesResponse.IssueDetectionRun", err)
+	}
+	return &DetectIssuesResponse{
+		IssueDetectionRun: issueDetectionRunPublicValue,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v DetectIssuesResponse) MarshalJSON() ([]byte, error) {
+	w, err := detectIssuesResponseToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *DetectIssuesResponse) UnmarshalJSON(data []byte) error {
+	var w detectIssuesResponseWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := detectIssuesResponseFromWire(&w)
 	if err != nil {
 		return err
 	}
@@ -1761,6 +2025,52 @@ func (v *GetExperimentResponse) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type getIssueDetectionRunRequestWire struct {
+	Name *string `json:"name,omitempty"`
+}
+
+func getIssueDetectionRunRequestToWire(v *GetIssueDetectionRunRequest) (*getIssueDetectionRunRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &getIssueDetectionRunRequestWire{
+		Name: v.Name,
+	}, nil
+}
+
+func getIssueDetectionRunRequestFromWire(w *getIssueDetectionRunRequestWire) (*GetIssueDetectionRunRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &GetIssueDetectionRunRequest{
+		Name: w.Name,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v GetIssueDetectionRunRequest) MarshalJSON() ([]byte, error) {
+	w, err := getIssueDetectionRunRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *GetIssueDetectionRunRequest) UnmarshalJSON(data []byte) error {
+	var w getIssueDetectionRunRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := getIssueDetectionRunRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type getIssueRequestWire struct {
 	Name *string `json:"name,omitempty"`
 }
@@ -2200,6 +2510,67 @@ func (v *Issue) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := issueFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type issueDetectionRunWire struct {
+	Name         *string                `json:"name,omitempty"`
+	JobRunId     *string                `json:"job_run_id,omitempty"`
+	State        IssueDetectionRunState `json:"state,omitempty"`
+	StartTime    *types.Time            `json:"start_time,omitempty"`
+	EndTime      *types.Time            `json:"end_time,omitempty"`
+	ErrorMessage *string                `json:"error_message,omitempty"`
+}
+
+func issueDetectionRunToWire(v *IssueDetectionRun) (*issueDetectionRunWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &issueDetectionRunWire{
+		Name:         v.Name,
+		JobRunId:     v.JobRunId,
+		State:        v.State,
+		StartTime:    v.StartTime,
+		EndTime:      v.EndTime,
+		ErrorMessage: v.ErrorMessage,
+	}, nil
+}
+
+func issueDetectionRunFromWire(w *issueDetectionRunWire) (*IssueDetectionRun, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &IssueDetectionRun{
+		Name:         w.Name,
+		JobRunId:     w.JobRunId,
+		State:        w.State,
+		StartTime:    w.StartTime,
+		EndTime:      w.EndTime,
+		ErrorMessage: w.ErrorMessage,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v IssueDetectionRun) MarshalJSON() ([]byte, error) {
+	w, err := issueDetectionRunToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *IssueDetectionRun) UnmarshalJSON(data []byte) error {
+	var w issueDetectionRunWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := issueDetectionRunFromWire(&w)
 	if err != nil {
 		return err
 	}

@@ -56,7 +56,9 @@ type CreateStableUrlRequest struct {
 	Parent *string
 	// The stable URL to create.
 	StableUrl *StableUrl
-	// When true, validates the request without creating the stable URL.
+	// When true, validates the request without creating the stable URL. The
+	// response previews the stable URL that would be created; for Private Link
+	// workspaces `url` is empty because the hostname is assigned only on creation.
 	ValidateOnly *bool
 	// Client-provided identifier for the stable URL. Used to construct the resource
 	// name as {parent}/stable-urls/{stable_url_id}.
@@ -252,7 +254,9 @@ type LocationMappingEntry struct {
 // Its lifecycle is independent of any failover group..
 type StableUrl struct {
 	// Fully qualified resource name. Format:
-	// accounts/{account_id}/stable-urls/{stable_url_id}.
+	// accounts/{account_id}/stable-urls/{stable_url_id}. The server builds the name
+	// from `stable_url_id` on create and ignores any value set in the create
+	// request.
 	Name *string
 	// The stable URL endpoint. Generated on creation and immutable thereafter. For
 	// non-Private-Link workspaces this is `https://<spog_host>/?w=<connection_id>`.

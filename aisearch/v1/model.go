@@ -427,8 +427,8 @@ type EndpointScalingInfo struct {
 	RequestedTargetQps *int64 `fieldmask:"requested_target_qps"`
 	// Estimated time at which the in-progress scaling change will complete. The
 	// estimate may change as the scaling change progresses. Unset when no scaling
-	// change is in progress, when no estimate is available, or when the change is
-	// delayed (see `delayed_reason`).
+	// change is in progress, when no current estimate is available, or when the
+	// change is delayed (see `delayed_reason`).
 	EstimatedCompletionTime *types.Time `fieldmask:"estimated_completion_time"`
 	// Current phase of the in-progress scaling change. Unset when no scaling change
 	// is in progress or the phase is not available.

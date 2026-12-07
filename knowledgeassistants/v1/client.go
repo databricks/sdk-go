@@ -217,7 +217,8 @@ func (c *internalClient) CreateKnowledgeAssistant(ctx context.Context, req Creat
 	return resp, nil
 }
 
-// Creates a Knowledge Source under a Knowledge Assistant.
+// Creates a Knowledge Source under a Knowledge Assistant. Set source_type and
+// the matching spec field in the same request.
 func (c *internalClient) CreateKnowledgeSource(ctx context.Context, req CreateKnowledgeSourceRequest, opts ...call.Option) (*KnowledgeSource, error) {
 	wireReq, err := createKnowledgeSourceRequestToWire(&req)
 	if err != nil {
@@ -970,8 +971,9 @@ func (c *internalClient) ListKnowledgeSourcesIter(ctx context.Context, req ListK
 	}
 }
 
-// Sync all non-index Knowledge Sources for a Knowledge Assistant (index sources
-// do not require sync)
+// Re-runs ingestion for the file-based Knowledge Sources of a Knowledge
+// Assistant (sources with source_type "files" or "file_table"). Index sources
+// do not require a sync.
 func (c *internalClient) SyncKnowledgeSources(ctx context.Context, req SyncKnowledgeSourcesRequest, opts ...call.Option) error {
 	wireReq, err := syncKnowledgeSourcesRequestToWire(&req)
 	if err != nil {
@@ -1186,7 +1188,8 @@ func (c *internalClient) UpdateKnowledgeAssistant(ctx context.Context, req Updat
 	return resp, nil
 }
 
-// Updates a Knowledge Source.
+// Updates a Knowledge Source. Only the fields listed in `update_mask` are
+// changed.
 func (c *internalClient) UpdateKnowledgeSource(ctx context.Context, req UpdateKnowledgeSourceRequest, opts ...call.Option) (*KnowledgeSource, error) {
 	wireReq, err := updateKnowledgeSourceRequestToWire(&req)
 	if err != nil {

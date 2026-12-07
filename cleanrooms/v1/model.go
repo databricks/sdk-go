@@ -536,12 +536,16 @@ type CleanRoomAsset_VolumeLocalDetails struct {
 	LocalName *string
 }
 
+// An auto-approval rule approves matching notebooks on behalf of its owner
+// without a manual review. A notebook matches when its author and designated
+// runner match the rule..
 type CleanRoomAutoApprovalRule struct {
 	// The name of the clean room this auto-approval rule belongs to.
 	CleanRoomName *string
 	// A generated UUID identifying the rule.
 	RuleId *string
-	// The owner of the rule to whom the rule applies.
+	// The alias identifies the caller's collaborator, on whose behalf the rule
+	// creates approvals.
 	RuleOwnerCollaboratorAlias *string
 	// The auto-approved notebook authors. For 2P, this can only be the other
 	// collaborator.
@@ -558,8 +562,9 @@ type isCleanRoomAutoApprovalRule_Authors interface {
 }
 
 // CleanRoomAutoApprovalRule_Authors_AuthorCollaboratorAlias selects AuthorCollaboratorAlias for CleanRoomAutoApprovalRule.Authors.
-// Collaborator alias of the author covered by the rule. Only one of
-// `author_collaborator_alias` and `author_scope` can be set.
+// The alias identifies the notebook author covered by the rule. The author must
+// be a different collaborator from the rule owner. Set either
+// author_collaborator_alias or author_scope.
 type CleanRoomAutoApprovalRule_Authors_AuthorCollaboratorAlias struct {
 	AuthorCollaboratorAlias string
 }
@@ -568,8 +573,9 @@ func (*CleanRoomAutoApprovalRule_Authors_AuthorCollaboratorAlias) isCleanRoomAut
 }
 
 // CleanRoomAutoApprovalRule_Authors_AuthorScope selects AuthorScope for CleanRoomAutoApprovalRule.Authors.
-// Scope of authors covered by the rule. Only one of `author_collaborator_alias`
-// and `author_scope` can be set.
+// The scope determines which authors the rule covers. ANY_AUTHOR covers all
+// other collaborators and requires a clean room with at least three
+// collaborators.
 type CleanRoomAutoApprovalRule_Authors_AuthorScope struct {
 	AuthorScope CleanRoomAutoApprovalRule_AuthorScope
 }
@@ -581,7 +587,8 @@ type isCleanRoomAutoApprovalRule_Runners interface {
 }
 
 // CleanRoomAutoApprovalRule_Runners_RunnerCollaboratorAlias selects RunnerCollaboratorAlias for CleanRoomAutoApprovalRule.Runners.
-// Collaborator alias of the runner covered by the rule.
+// The alias identifies the single collaborator designated to run matching
+// notebooks.
 type CleanRoomAutoApprovalRule_Runners_RunnerCollaboratorAlias struct {
 	RunnerCollaboratorAlias string
 }
@@ -859,11 +866,12 @@ type CreateCleanRoomAssetRequest struct {
 }
 
 type CreateCleanRoomAssetReviewRequest struct {
-	// Name of the clean room
+	// The name identifies the clean room containing the asset.
 	CleanRoomName *string
-	// Name of the asset
+	// The name identifies the asset within the clean room. For notebooks, this is
+	// the notebook file name.
 	Name *string
-	// Asset type. Can either be NOTEBOOK_FILE or JAR_ANALYSIS.
+	// Reviews support NOTEBOOK_FILE and JAR_ANALYSIS assets.
 	AssetType CleanRoomAsset_AssetType
 	Review    isCreateCleanRoomAssetReviewRequest_Review
 }
@@ -873,6 +881,8 @@ type isCreateCleanRoomAssetReviewRequest_Review interface {
 }
 
 // CreateCleanRoomAssetReviewRequest_Review_NotebookReview selects NotebookReview for CreateCleanRoomAssetReviewRequest.Review.
+// The review applies to a NOTEBOOK_FILE asset. Exactly one of notebook_review
+// and jar_analysis_review must be set.
 type CreateCleanRoomAssetReviewRequest_Review_NotebookReview struct {
 	NotebookReview NotebookVersionReview
 }
@@ -881,6 +891,7 @@ func (*CreateCleanRoomAssetReviewRequest_Review_NotebookReview) isCreateCleanRoo
 }
 
 // CreateCleanRoomAssetReviewRequest_Review_JarAnalysisReview selects JarAnalysisReview for CreateCleanRoomAssetReviewRequest.Review.
+// The review applies to a JAR_ANALYSIS asset.
 type CreateCleanRoomAssetReviewRequest_Review_JarAnalysisReview struct {
 	JarAnalysisReview JarAnalysisVersionReview
 }
@@ -889,9 +900,10 @@ func (*CreateCleanRoomAssetReviewRequest_Review_JarAnalysisReview) isCreateClean
 }
 
 type CreateCleanRoomAssetReviewResponse struct {
-	// All existing notebook approvals or rejections
+	// The list contains each collaborator's latest review for the notebook version.
 	NotebookReviews []CleanRoomNotebookReview
-	// All existing jar analysis approvals or rejections
+	// The list contains each collaborator's latest review for the JAR analysis
+	// version.
 	JarAnalysisReviews []CleanRoomJarAnalysisReview
 	ReviewState        isCreateCleanRoomAssetReviewResponse_ReviewState
 }
@@ -901,7 +913,9 @@ type isCreateCleanRoomAssetReviewResponse_ReviewState interface {
 }
 
 // CreateCleanRoomAssetReviewResponse_ReviewState_NotebookReviewState selects NotebookReviewState for CreateCleanRoomAssetReviewResponse.ReviewState.
-// Top-level status derived from all reviews
+// The state combines all notebook reviews. Any rejection makes the state
+// REJECTED; otherwise, the state is APPROVED if all collaborators have
+// approved, or PENDING if approvals are missing.
 type CreateCleanRoomAssetReviewResponse_ReviewState_NotebookReviewState struct {
 	NotebookReviewState CleanRoomNotebookReview_NotebookReviewState
 }
@@ -910,7 +924,9 @@ func (*CreateCleanRoomAssetReviewResponse_ReviewState_NotebookReviewState) isCre
 }
 
 // CreateCleanRoomAssetReviewResponse_ReviewState_JarAnalysisReviewState selects JarAnalysisReviewState for CreateCleanRoomAssetReviewResponse.ReviewState.
-// top-level status derived from all reviews
+// The state combines all JAR analysis reviews. Any rejection makes the state
+// REJECTED; otherwise, the state is APPROVED if all collaborators have
+// approved, or PENDING if approvals are missing.
 type CreateCleanRoomAssetReviewResponse_ReviewState_JarAnalysisReviewState struct {
 	JarAnalysisReviewState CleanRoomJarAnalysisReview_JarAnalysisReviewState
 }
@@ -919,6 +935,8 @@ func (*CreateCleanRoomAssetReviewResponse_ReviewState_JarAnalysisReviewState) is
 }
 
 type CreateCleanRoomAutoApprovalRuleRequest struct {
+	// The rule specifies the author selector and designated runner alias for
+	// automatic approvals.
 	AutoApprovalRule *CleanRoomAutoApprovalRule
 }
 
@@ -953,8 +971,11 @@ type DeleteCleanRoomAssetResponse struct {
 }
 
 type DeleteCleanRoomAutoApprovalRuleRequest struct {
+	// The name identifies the clean room containing the rule.
 	CleanRoomName *string
-	RuleId        *string
+	// The UUID identifies the auto-approval rule owned by the caller's
+	// collaborator.
+	RuleId *string
 }
 
 type DeleteCleanRoomRequest struct {
@@ -1016,20 +1037,25 @@ type GetCleanRoomAssetRequest struct {
 }
 
 type GetCleanRoomAssetRevisionRequest struct {
-	// Name of the clean room.
+	// The name identifies the clean room containing the asset.
 	CleanRoomName *string
-	// Name of the asset.
+	// The name identifies the asset within the clean room. For notebooks, this is
+	// the notebook file name.
 	Name *string
-	// Asset type. Only NOTEBOOK_FILE is supported.
+	// The type identifies the asset whose revisions are being retrieved.
+	// NOTEBOOK_FILE identifies a notebook.
 	AssetType CleanRoomAsset_AssetType
-	// Revision etag to fetch. If not provided, the latest revision will be
-	// returned.
+	// The opaque etag identifies the stored version to retrieve. Use an etag
+	// returned by the list asset revisions method.
 	Etag *string
 }
 
 type GetCleanRoomAutoApprovalRuleRequest struct {
+	// The name identifies the clean room containing the rule.
 	CleanRoomName *string
-	RuleId        *string
+	// The UUID identifies the auto-approval rule owned by the caller's
+	// collaborator.
+	RuleId *string
 }
 
 type GetCleanRoomRequest struct {
@@ -1038,25 +1064,28 @@ type GetCleanRoomRequest struct {
 }
 
 type JarAnalysisVersionReview struct {
-	// Etag identifying the jar analysis version, with its value being a hash of an
-	// internally-generated UUID
+	// The etag identifies the latest JAR analysis version to review.
 	Etag *string
-	// Review outcome
+	// The decision is APPROVED to approve the JAR analysis or REJECTED to reject
+	// it.
 	ReviewState CleanRoomJarAnalysisReview_JarAnalysisReviewState
-	// Review comment
+	// The comment explains the review decision.
 	Comment *string
 }
 
 type ListCleanRoomAssetRevisionsRequest struct {
-	// Name of the clean room.
+	// The name identifies the clean room containing the asset.
 	CleanRoomName *string
-	// Name of the asset.
+	// The name identifies the asset within the clean room. For notebooks, this is
+	// the notebook file name.
 	Name *string
-	// Asset type. Only NOTEBOOK_FILE is supported.
+	// The type identifies the asset whose revisions are being retrieved.
+	// NOTEBOOK_FILE identifies a notebook.
 	AssetType CleanRoomAsset_AssetType
-	// Maximum number of asset revisions to return. Defaults to 10.
+	// The value limits the number of asset revisions to return. The default is 10.
 	PageSize *int
-	// Opaque pagination token to go to next page based on the previous query.
+	// The token comes from next_page_token in the previous response. Omit it to
+	// retrieve the first page.
 	PageToken *string
 }
 
@@ -1082,10 +1111,13 @@ type ListCleanRoomAssetsResponse struct {
 }
 
 type ListCleanRoomAutoApprovalRulesRequest struct {
+	// The name identifies the clean room containing the rule.
 	CleanRoomName *string
-	// Maximum number of auto-approval rules to return. Defaults to 100.
+	// The value limits the number of rules to return. The default is 100, and the
+	// value must be greater than zero.
 	PageSize *int
-	// Opaque pagination token to go to next page based on previous query.
+	// The token comes from next_page_token in the previous response. Omit it to
+	// retrieve the first page.
 	PageToken *string
 }
 
@@ -1157,11 +1189,11 @@ type ListCleanRoomsResponse struct {
 }
 
 type NotebookVersionReview struct {
-	// Etag identifying the notebook version
+	// The etag identifies the latest notebook version to review.
 	Etag *string
-	// Review outcome
+	// The decision is APPROVED to approve the notebook or REJECTED to reject it.
 	ReviewState CleanRoomNotebookReview_NotebookReviewState
-	// Review comment
+	// The comment explains the review decision.
 	Comment *string
 }
 

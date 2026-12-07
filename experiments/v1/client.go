@@ -78,6 +78,83 @@ func NewClient(ctx context.Context, opts ...client.Option) (*Client, error) {
 	}, nil
 }
 
+// Cancels an issue detection run that is running, whoever started it, and
+// returns the run. The caller needs CAN_EDIT on the experiment. The run stops
+// once its agent's session ends, which can take a moment; Issues it filed
+// before then are kept. Cancelling a run that has already ended returns it
+// unchanged.
+func (c *internalClient) CancelIssueDetectionRun(ctx context.Context, req CancelIssueDetectionRunRequest, opts ...call.Option) (*CancelIssueDetectionRunResponse, error) {
+	wireReq, err := cancelIssueDetectionRunRequestToWire(&req)
+	if err != nil {
+		return nil, err
+	}
+	body, err := json.Marshal(wireReq)
+	if err != nil {
+		return nil, err
+	}
+
+	headers := http.Header{}
+	headers.Set("Content-Type", "application/json")
+	if c.workspaceID != "" {
+		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
+	}
+
+	baseURL, err := url.Parse(c.host)
+	if err != nil {
+		return nil, err
+	}
+	pb := pathBuilder{}
+	pb.literal("/api/2.0/mlflow/")
+	if req.Name == nil {
+		return nil, fmt.Errorf("path parameter %q is required", "name")
+	}
+	pb.singleSegment(*req.Name)
+	pb.literal("/cancel")
+	baseURL.Path, baseURL.RawPath = pb.build()
+	queryParams := url.Values{}
+	baseURL.RawQuery = queryParams.Encode()
+	urlStr := baseURL.String()
+
+	var resp *CancelIssueDetectionRunResponse
+
+	call := func(ctx context.Context) error {
+		httpReq, err := newHTTPRequest(ctx, httpRequestOptions{
+			Method:      "POST",
+			URL:         urlStr,
+			Credentials: c.credentials,
+			UserAgent:   c.userAgent,
+			Headers:     headers,
+			Body:        bytes.NewBuffer(body),
+		})
+		if err != nil {
+			return err
+		}
+
+		respBody, _, err := executeHTTPCall(httpCallOptions{
+			req:    httpReq,
+			client: c.httpClient,
+			logger: c.logger,
+		})
+		if err != nil {
+			return err
+		}
+		var wireResp cancelIssueDetectionRunResponseWire
+		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+			return err
+		}
+		resp, err = cancelIssueDetectionRunResponseFromWire(&wireResp)
+		if err != nil {
+			return err
+		}
+		return nil
+	}
+
+	if err := c.executeCall(ctx, call, opts); err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
 // Creates an issue in an experiment.
 func (c *internalClient) CreateIssue(ctx context.Context, req CreateIssueRequest, opts ...call.Option) (*Issue, error) {
 	wireReq, err := createIssueRequestToWire(&req)
@@ -154,6 +231,155 @@ func (c *internalClient) CreateIssue(ctx context.Context, req CreateIssueRequest
 	return resp, nil
 }
 
+// Deletes an issue. Fails if assessments on the experiment's Unity Catalog
+// traces reference it, unless `force` is set to delete them too. An assessment
+// written shortly before the request might not be found yet, so it is neither
+// checked nor deleted.
+func (c *internalClient) DeleteIssue(ctx context.Context, req DeleteIssueRequest, opts ...call.Option) error {
+	wireReq, err := deleteIssueRequestToWire(&req)
+	if err != nil {
+		return err
+	}
+
+	headers := http.Header{}
+	if c.workspaceID != "" {
+		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
+	}
+
+	baseURL, err := url.Parse(c.host)
+	if err != nil {
+		return err
+	}
+	pb := pathBuilder{}
+	pb.literal("/api/2.0/mlflow/")
+	if req.Name == nil {
+		return fmt.Errorf("path parameter %q is required", "name")
+	}
+	pb.singleSegment(*req.Name)
+	baseURL.Path, baseURL.RawPath = pb.build()
+	queryParams := url.Values{}
+	if err := addQueryValue(queryParams, "sql_warehouse_id", wireReq.SqlWarehouseId); err != nil {
+		return err
+	}
+	if err := addQueryValue(queryParams, "force", wireReq.Force); err != nil {
+		return err
+	}
+	baseURL.RawQuery = queryParams.Encode()
+	urlStr := baseURL.String()
+
+	call := func(ctx context.Context) error {
+		httpReq, err := newHTTPRequest(ctx, httpRequestOptions{
+			Method:      "DELETE",
+			URL:         urlStr,
+			Credentials: c.credentials,
+			UserAgent:   c.userAgent,
+			Headers:     headers,
+		})
+		if err != nil {
+			return err
+		}
+
+		respBody, _, err := executeHTTPCall(httpCallOptions{
+			req:    httpReq,
+			client: c.httpClient,
+			logger: c.logger,
+		})
+		if err != nil {
+			return err
+		}
+		_ = respBody
+		return nil
+	}
+
+	if err := c.executeCall(ctx, call, opts); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Starts an issue detection run over the experiment's traces, and returns the
+// run as soon as it starts, before its analysis finishes. A Genie Code agent
+// analyzes the traces as the caller, which might take a long time. The run is a
+// Jobs run, and files its findings as Issues. The caller needs CAN_EDIT on the
+// experiment, which must store its traces in Unity Catalog; otherwise this
+// fails with BAD_REQUEST. The caller also needs SELECT on the trace tables and
+// MODIFY on the table that stores the traces' assessments, plus USE CATALOG and
+// USE SCHEMA on their catalogs and schemas; otherwise this fails with
+// PERMISSION_DENIED before any run starts. An experiment can have several runs
+// at once. Retrying a request with the same `idempotency_token` returns the run
+// the first request started.
+func (c *internalClient) DetectIssues(ctx context.Context, req DetectIssuesRequest, opts ...call.Option) (*DetectIssuesResponse, error) {
+	wireReq, err := detectIssuesRequestToWire(&req)
+	if err != nil {
+		return nil, err
+	}
+	body, err := json.Marshal(wireReq)
+	if err != nil {
+		return nil, err
+	}
+
+	headers := http.Header{}
+	headers.Set("Content-Type", "application/json")
+	if c.workspaceID != "" {
+		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
+	}
+
+	baseURL, err := url.Parse(c.host)
+	if err != nil {
+		return nil, err
+	}
+	pb := pathBuilder{}
+	pb.literal("/api/2.0/mlflow/")
+	if req.Parent == nil {
+		return nil, fmt.Errorf("path parameter %q is required", "parent")
+	}
+	pb.singleSegment(*req.Parent)
+	pb.literal("/issues:detect")
+	baseURL.Path, baseURL.RawPath = pb.build()
+	queryParams := url.Values{}
+	baseURL.RawQuery = queryParams.Encode()
+	urlStr := baseURL.String()
+
+	var resp *DetectIssuesResponse
+
+	call := func(ctx context.Context) error {
+		httpReq, err := newHTTPRequest(ctx, httpRequestOptions{
+			Method:      "POST",
+			URL:         urlStr,
+			Credentials: c.credentials,
+			UserAgent:   c.userAgent,
+			Headers:     headers,
+			Body:        bytes.NewBuffer(body),
+		})
+		if err != nil {
+			return err
+		}
+
+		respBody, _, err := executeHTTPCall(httpCallOptions{
+			req:    httpReq,
+			client: c.httpClient,
+			logger: c.logger,
+		})
+		if err != nil {
+			return err
+		}
+		var wireResp detectIssuesResponseWire
+		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+			return err
+		}
+		resp, err = detectIssuesResponseFromWire(&wireResp)
+		if err != nil {
+			return err
+		}
+		return nil
+	}
+
+	if err := c.executeCall(ctx, call, opts); err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
 // Gets an issue.
 func (c *internalClient) GetIssue(ctx context.Context, req GetIssueRequest, opts ...call.Option) (*Issue, error) {
 
@@ -204,6 +430,69 @@ func (c *internalClient) GetIssue(ctx context.Context, req GetIssueRequest, opts
 			return err
 		}
 		resp, err = issueFromWire(&wireResp)
+		if err != nil {
+			return err
+		}
+		return nil
+	}
+
+	if err := c.executeCall(ctx, call, opts); err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// Gets an issue detection run, which anyone who can read the experiment can
+// see, whoever started it.
+func (c *internalClient) GetIssueDetectionRun(ctx context.Context, req GetIssueDetectionRunRequest, opts ...call.Option) (*IssueDetectionRun, error) {
+
+	headers := http.Header{}
+	if c.workspaceID != "" {
+		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
+	}
+
+	baseURL, err := url.Parse(c.host)
+	if err != nil {
+		return nil, err
+	}
+	pb := pathBuilder{}
+	pb.literal("/api/2.0/mlflow/")
+	if req.Name == nil {
+		return nil, fmt.Errorf("path parameter %q is required", "name")
+	}
+	pb.singleSegment(*req.Name)
+	baseURL.Path, baseURL.RawPath = pb.build()
+	queryParams := url.Values{}
+	baseURL.RawQuery = queryParams.Encode()
+	urlStr := baseURL.String()
+
+	var resp *IssueDetectionRun
+
+	call := func(ctx context.Context) error {
+		httpReq, err := newHTTPRequest(ctx, httpRequestOptions{
+			Method:      "GET",
+			URL:         urlStr,
+			Credentials: c.credentials,
+			UserAgent:   c.userAgent,
+			Headers:     headers,
+		})
+		if err != nil {
+			return err
+		}
+
+		respBody, _, err := executeHTTPCall(httpCallOptions{
+			req:    httpReq,
+			client: c.httpClient,
+			logger: c.logger,
+		})
+		if err != nil {
+			return err
+		}
+		var wireResp issueDetectionRunWire
+		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+			return err
+		}
+		resp, err = issueDetectionRunFromWire(&wireResp)
 		if err != nil {
 			return err
 		}

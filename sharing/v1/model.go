@@ -160,7 +160,9 @@ type CreateProviderRequest struct {
 
 type CreateRecipientRequest struct {
 	// Name of Recipient.
-	Name               *string
+	Name *string
+	// Authentication type that the recipient uses to access shared data. The type
+	// is set when the recipient is created and cannot be changed afterwards.
 	AuthenticationType DeltaSharingAuthenticationType
 	// The one-time sharing code provided by the data recipient. This field is only
 	// present when the __authentication_type__ is **DATABRICKS**.
@@ -169,11 +171,17 @@ type CreateRecipientRequest struct {
 	// field is only present when the __authentication_type__ is **DATABRICKS**. The
 	// identifier is of format __cloud__:__region__:__metastore-uuid__.
 	DataRecipientGlobalMetastoreId *string
-	// Username of the recipient owner.
+	// Username of the recipient owner. When omitted on create, the caller becomes
+	// the owner.
 	Owner *string
 	// Description about the recipient.
 	Comment *string
-	// IP Access List
+	// IP addresses from which a recipient with the **TOKEN** or **OIDC_FEDERATION**
+	// authentication type can access shared data. For a **TOKEN** recipient, the
+	// list also restricts where the token can be activated. Access is allowed from
+	// any IP address when the list is not set. On update, the provided list
+	// replaces the existing one, and an empty list removes the restriction. The
+	// list cannot be set when the __authentication_type__ is **DATABRICKS**.
 	IpAccessList *IpAccessList
 	// Recipient properties as map of string key-value pairs. When provided in
 	// update request, the specified properties will override the existing
@@ -192,7 +200,8 @@ type CreateRecipientRequest struct {
 	CreatedAt *int64
 	// Username of recipient creator.
 	CreatedBy *string
-	// This field is only present when the __authentication_type__ is **TOKEN**.
+	// Bearer tokens issued to the recipient. This field is only present when the
+	// __authentication_type__ is **TOKEN**.
 	Tokens []RecipientTokenInfo
 	// Time at which the recipient was updated, in epoch milliseconds.
 	UpdatedAt *int64
@@ -207,7 +216,7 @@ type CreateRecipientRequest struct {
 	// Unique identifier of recipient's Unity Catalog Metastore. This field is only
 	// present when the __authentication_type__ is **DATABRICKS**.
 	MetastoreId *string
-	// [Create,Update:IGN] common - id of the recipient
+	// Unique identifier of the recipient.
 	Id *string
 }
 
@@ -578,6 +587,7 @@ type ListRecipientSharePermissionsRequest struct {
 }
 
 type ListRecipientsRequest struct {
+	// Global Unity Catalog metastore ID of a **DATABRICKS** recipient to filter by.
 	// If not provided, all recipients will be returned. If no recipients exist with
 	// this ID, no results will be returned.
 	DataRecipientGlobalMetastoreId *string
@@ -790,9 +800,20 @@ type ProviderShare struct {
 	Name *string
 }
 
+// A recipient is the party that a provider shares data with through Delta
+// Sharing. A recipient with the **DATABRICKS** authentication type is
+// identified by the global metastore ID of its Unity Catalog metastore
+// (Databricks-to-Databricks sharing). A recipient with the **TOKEN**
+// authentication type receives an activation link to download a credential file
+// with a bearer token (open sharing). A recipient with the **OIDC_FEDERATION**
+// authentication type authenticates with short-lived OIDC tokens from its own
+// identity provider, validated by the recipient's federation policies (open
+// sharing)..
 type RecipientInfo struct {
 	// Name of Recipient.
-	Name               *string
+	Name *string
+	// Authentication type that the recipient uses to access shared data. The type
+	// is set when the recipient is created and cannot be changed afterwards.
 	AuthenticationType DeltaSharingAuthenticationType
 	// The one-time sharing code provided by the data recipient. This field is only
 	// present when the __authentication_type__ is **DATABRICKS**.
@@ -801,11 +822,17 @@ type RecipientInfo struct {
 	// field is only present when the __authentication_type__ is **DATABRICKS**. The
 	// identifier is of format __cloud__:__region__:__metastore-uuid__.
 	DataRecipientGlobalMetastoreId *string
-	// Username of the recipient owner.
+	// Username of the recipient owner. When omitted on create, the caller becomes
+	// the owner.
 	Owner *string
 	// Description about the recipient.
 	Comment *string
-	// IP Access List
+	// IP addresses from which a recipient with the **TOKEN** or **OIDC_FEDERATION**
+	// authentication type can access shared data. For a **TOKEN** recipient, the
+	// list also restricts where the token can be activated. Access is allowed from
+	// any IP address when the list is not set. On update, the provided list
+	// replaces the existing one, and an empty list removes the restriction. The
+	// list cannot be set when the __authentication_type__ is **DATABRICKS**.
 	IpAccessList *IpAccessList
 	// Recipient properties as map of string key-value pairs. When provided in
 	// update request, the specified properties will override the existing
@@ -824,7 +851,8 @@ type RecipientInfo struct {
 	CreatedAt *int64
 	// Username of recipient creator.
 	CreatedBy *string
-	// This field is only present when the __authentication_type__ is **TOKEN**.
+	// Bearer tokens issued to the recipient. This field is only present when the
+	// __authentication_type__ is **TOKEN**.
 	Tokens []RecipientTokenInfo
 	// Time at which the recipient was updated, in epoch milliseconds.
 	UpdatedAt *int64
@@ -839,7 +867,7 @@ type RecipientInfo struct {
 	// Unique identifier of recipient's Unity Catalog Metastore. This field is only
 	// present when the __authentication_type__ is **DATABRICKS**.
 	MetastoreId *string
-	// [Create,Update:IGN] common - id of the recipient
+	// Unique identifier of the recipient.
 	Id *string
 }
 
@@ -896,10 +924,10 @@ type RetrieveTokenResponse struct {
 type RotateRecipientTokenRequest struct {
 	// The name of the Recipient.
 	Name *string
-	// The expiration time of the bearer token in ISO 8601 format. This will set the
-	// expiration_time of existing token only to a smaller timestamp, it cannot
-	// extend the expiration_time. Use 0 to expire the existing token immediately,
-	// negative number will return an error.
+	// Number of seconds from now after which the existing bearer token expires. The
+	// rotation can only move the expiration_time of the existing token earlier, and
+	// a value that would extend it returns an error. Use 0 to expire the existing
+	// token immediately. A negative number returns an error.
 	ExistingTokenExpireInSeconds *int64
 }
 
@@ -1159,7 +1187,9 @@ type UpdateRecipientRequest struct {
 	// New name for the recipient. .
 	NewName *string
 	// Name of Recipient.
-	Name               *string
+	Name *string
+	// Authentication type that the recipient uses to access shared data. The type
+	// is set when the recipient is created and cannot be changed afterwards.
 	AuthenticationType DeltaSharingAuthenticationType
 	// The one-time sharing code provided by the data recipient. This field is only
 	// present when the __authentication_type__ is **DATABRICKS**.
@@ -1168,11 +1198,17 @@ type UpdateRecipientRequest struct {
 	// field is only present when the __authentication_type__ is **DATABRICKS**. The
 	// identifier is of format __cloud__:__region__:__metastore-uuid__.
 	DataRecipientGlobalMetastoreId *string
-	// Username of the recipient owner.
+	// Username of the recipient owner. When omitted on create, the caller becomes
+	// the owner.
 	Owner *string
 	// Description about the recipient.
 	Comment *string
-	// IP Access List
+	// IP addresses from which a recipient with the **TOKEN** or **OIDC_FEDERATION**
+	// authentication type can access shared data. For a **TOKEN** recipient, the
+	// list also restricts where the token can be activated. Access is allowed from
+	// any IP address when the list is not set. On update, the provided list
+	// replaces the existing one, and an empty list removes the restriction. The
+	// list cannot be set when the __authentication_type__ is **DATABRICKS**.
 	IpAccessList *IpAccessList
 	// Recipient properties as map of string key-value pairs. When provided in
 	// update request, the specified properties will override the existing
@@ -1191,7 +1227,8 @@ type UpdateRecipientRequest struct {
 	CreatedAt *int64
 	// Username of recipient creator.
 	CreatedBy *string
-	// This field is only present when the __authentication_type__ is **TOKEN**.
+	// Bearer tokens issued to the recipient. This field is only present when the
+	// __authentication_type__ is **TOKEN**.
 	Tokens []RecipientTokenInfo
 	// Time at which the recipient was updated, in epoch milliseconds.
 	UpdatedAt *int64
@@ -1206,7 +1243,7 @@ type UpdateRecipientRequest struct {
 	// Unique identifier of recipient's Unity Catalog Metastore. This field is only
 	// present when the __authentication_type__ is **DATABRICKS**.
 	MetastoreId *string
-	// [Create,Update:IGN] common - id of the recipient
+	// Unique identifier of the recipient.
 	Id *string
 }
 

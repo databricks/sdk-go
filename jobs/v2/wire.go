@@ -2946,6 +2946,7 @@ type computeSpecWire struct {
 	AcceleratorType       ComputeSpec_AcceleratorType `json:"accelerator_type,omitempty"`
 	AcceleratorCount      *int                        `json:"accelerator_count,omitempty"`
 	ProvisionedCapacityId *string                     `json:"provisioned_capacity_id,omitempty"`
+	AcceleratorPoolId     *string                     `json:"accelerator_pool_id,omitempty"`
 }
 
 func computeSpecToWire(v *ComputeSpec) (*computeSpecWire, error) {
@@ -2956,6 +2957,7 @@ func computeSpecToWire(v *ComputeSpec) (*computeSpecWire, error) {
 		AcceleratorType:       v.AcceleratorType,
 		AcceleratorCount:      v.AcceleratorCount,
 		ProvisionedCapacityId: v.ProvisionedCapacityId,
+		AcceleratorPoolId:     v.AcceleratorPoolId,
 	}, nil
 }
 
@@ -2967,6 +2969,7 @@ func computeSpecFromWire(w *computeSpecWire) (*ComputeSpec, error) {
 		AcceleratorType:       w.AcceleratorType,
 		AcceleratorCount:      w.AcceleratorCount,
 		ProvisionedCapacityId: w.ProvisionedCapacityId,
+		AcceleratorPoolId:     w.AcceleratorPoolId,
 	}, nil
 }
 
@@ -14803,16 +14806,22 @@ type sqlConditionConfigurationWire struct {
 	SqlQueryId  *string                 `json:"sql_query_id,omitempty"`
 	WarehouseId *string                 `json:"warehouse_id,omitempty"`
 	TriggerMode SqlConditionTriggerMode `json:"trigger_mode,omitempty"`
+	File        *sqlConditionFileWire   `json:"file,omitempty"`
 }
 
 func sqlConditionConfigurationToWire(v *SqlConditionConfiguration) (*sqlConditionConfigurationWire, error) {
 	if v == nil {
 		return nil, nil
 	}
+	fileWireValue, err := sqlConditionFileToWire(v.File)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "SqlConditionConfiguration.File", err)
+	}
 	return &sqlConditionConfigurationWire{
 		SqlQueryId:  v.SqlQueryId,
 		WarehouseId: v.WarehouseId,
 		TriggerMode: v.TriggerMode,
+		File:        fileWireValue,
 	}, nil
 }
 
@@ -14820,10 +14829,15 @@ func sqlConditionConfigurationFromWire(w *sqlConditionConfigurationWire) (*SqlCo
 	if w == nil {
 		return nil, nil
 	}
+	filePublicValue, err := sqlConditionFileFromWire(w.File)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "SqlConditionConfiguration.File", err)
+	}
 	return &SqlConditionConfiguration{
 		SqlQueryId:  w.SqlQueryId,
 		WarehouseId: w.WarehouseId,
 		TriggerMode: w.TriggerMode,
+		File:        filePublicValue,
 	}, nil
 }
 
@@ -14844,6 +14858,55 @@ func (v *SqlConditionConfiguration) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := sqlConditionConfigurationFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type sqlConditionFileWire struct {
+	Path   *string `json:"path,omitempty"`
+	Source Source  `json:"source,omitempty"`
+}
+
+func sqlConditionFileToWire(v *SqlConditionFile) (*sqlConditionFileWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &sqlConditionFileWire{
+		Path:   v.Path,
+		Source: v.Source,
+	}, nil
+}
+
+func sqlConditionFileFromWire(w *sqlConditionFileWire) (*SqlConditionFile, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &SqlConditionFile{
+		Path:   w.Path,
+		Source: w.Source,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v SqlConditionFile) MarshalJSON() ([]byte, error) {
+	w, err := sqlConditionFileToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *SqlConditionFile) UnmarshalJSON(data []byte) error {
+	var w sqlConditionFileWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := sqlConditionFileFromWire(&w)
 	if err != nil {
 		return err
 	}

@@ -922,10 +922,10 @@ type AppDeployment struct {
 	// Deploy-time health check for the app. Verifies the app is responding to HTTP
 	// requests before considering the deployment successful.
 	HealthCheck *AppHealthCheck `fieldmask:"health_check"`
-	// The security scan outcome for this deployment. UNSPECIFIED means no scan
-	// result has been recorded: the scan may still be in flight, or it ended
-	// without recording one, so don't wait indefinitely for it to change. The other
-	// values are terminal.
+	// The security scan outcome for this deployment. Unset means no scan result has
+	// been recorded: the scan may still be in flight, or it ended without recording
+	// one, so don't wait indefinitely for it to change. The other values are
+	// terminal.
 	ScanStatus AppDeploymentScanStatus `fieldmask:"scan_status"`
 	// The number of findings the scan reported but did not store, because the
 	// deployment hit the per-deployment findings cap. Non-zero means the listed
@@ -964,9 +964,11 @@ type AppDeploymentScanFinding struct {
 	Line *int `fieldmask:"line"`
 	// A human-readable description of the finding.
 	Message *string `fieldmask:"message"`
-	// The severity reported by the scanner.
+	// The severity reported by the scanner. Unset when the scanner did not report a
+	// recognized severity.
 	Severity ScanFindingSeverity `fieldmask:"severity"`
-	// The scanner that produced the finding.
+	// The scanner that produced the finding. Unset when the scanner is not
+	// recognized.
 	ScannerType ScanFindingScannerType `fieldmask:"scanner_type"`
 }
 

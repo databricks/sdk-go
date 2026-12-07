@@ -784,7 +784,11 @@ func (o *CreateCatalogOperation) Wait(ctx context.Context, opts ...lro.Option) (
 // Create a CDF configuration that materializes the change data feed for all
 // tables in a Postgres schema as open-format Delta tables in Unity Catalog.
 // Once created, each table's change history is continuously written to its
-// corresponding Lakehouse table.
+// corresponding Lakehouse table. The creating identity, or the run-as service
+// principal, needs USE CATALOG on the catalog and USE SCHEMA and CREATE TABLE
+// on the schema. The returned operation is already done: it means the
+// configuration was saved, not that the initial snapshot has finished. Track
+// each table's progress with its CdfStatus.
 func (c *internalClient) createCdfConfigBase(ctx context.Context, req CreateCdfConfigRequest, opts ...call.Option) (*Operation, error) {
 	wireReq, err := createCdfConfigRequestToWire(&req)
 	if err != nil {
@@ -863,7 +867,11 @@ func (c *internalClient) createCdfConfigBase(ctx context.Context, req CreateCdfC
 // Create a CDF configuration that materializes the change data feed for all
 // tables in a Postgres schema as open-format Delta tables in Unity Catalog.
 // Once created, each table's change history is continuously written to its
-// corresponding Lakehouse table.
+// corresponding Lakehouse table. The creating identity, or the run-as service
+// principal, needs USE CATALOG on the catalog and USE SCHEMA and CREATE TABLE
+// on the schema. The returned operation is already done: it means the
+// configuration was saved, not that the initial snapshot has finished. Track
+// each table's progress with its CdfStatus.
 func (c *internalClient) CreateCdfConfig(ctx context.Context, req CreateCdfConfigRequest, opts ...call.Option) (*CreateCdfConfigOperation, error) {
 	operation, err := c.createCdfConfigBase(ctx, req, opts...)
 	if err != nil {
@@ -2690,7 +2698,9 @@ func (o *DeleteCatalogOperation) Wait(ctx context.Context, opts ...lro.Option) e
 
 // Delete a CDF configuration and stop materializing the change data feed. When
 // force=true, also drops the Delta tables in Unity Catalog. When force=false
-// (default), the existing tables are preserved at their last state.
+// (default), the existing tables are preserved at their last state. Returns
+// NOT_FOUND if the configuration does not exist. The returned operation is
+// already done.
 func (c *internalClient) deleteCdfConfigBase(ctx context.Context, req DeleteCdfConfigRequest, opts ...call.Option) (*Operation, error) {
 	wireReq, err := deleteCdfConfigRequestToWire(&req)
 	if err != nil {
@@ -2761,7 +2771,9 @@ func (c *internalClient) deleteCdfConfigBase(ctx context.Context, req DeleteCdfC
 
 // Delete a CDF configuration and stop materializing the change data feed. When
 // force=true, also drops the Delta tables in Unity Catalog. When force=false
-// (default), the existing tables are preserved at their last state.
+// (default), the existing tables are preserved at their last state. Returns
+// NOT_FOUND if the configuration does not exist. The returned operation is
+// already done.
 func (c *internalClient) DeleteCdfConfig(ctx context.Context, req DeleteCdfConfigRequest, opts ...call.Option) (*DeleteCdfConfigOperation, error) {
 	operation, err := c.deleteCdfConfigBase(ctx, req, opts...)
 	if err != nil {
@@ -4365,7 +4377,8 @@ func (c *internalClient) GetCatalog(ctx context.Context, req GetCatalogRequest, 
 }
 
 // Get a single Lakebase CDF configuration, including the source Postgres schema
-// and target Unity Catalog schema.
+// and target Unity Catalog schema. Returns NOT_FOUND if the configuration does
+// not exist.
 func (c *internalClient) GetCdfConfig(ctx context.Context, req GetCdfConfigRequest, opts ...call.Option) (*CdfConfig, error) {
 
 	headers := http.Header{}
@@ -4429,6 +4442,8 @@ func (c *internalClient) GetCdfConfig(ctx context.Context, req GetCdfConfigReque
 
 // Get the CDF status of a single table within a Lakebase CDF configuration,
 // including its current state and the last committed position in the feed.
+// Returns RESOURCE_DOES_NOT_EXIST if the table is not currently replicated
+// under the configuration.
 func (c *internalClient) GetCdfStatus(ctx context.Context, req GetCdfStatusRequest, opts ...call.Option) (*CdfStatus, error) {
 
 	headers := http.Header{}

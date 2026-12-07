@@ -3044,7 +3044,7 @@ func (c *internalClient) UpdatePrivateNetworkGateway(ctx context.Context, req Up
 	return resp, nil
 }
 
-// Creates a <Databricks> network configuration that represents an VPC and its
+// Creates a <Databricks> network configuration that represents a VPC and its
 // resources. The VPC will be used for new <Databricks> clusters. This requires
 // a pre-existing VPC and subnets.
 // Account-level method. Uses the Client's accountID, overridable per call via req.AccountId.

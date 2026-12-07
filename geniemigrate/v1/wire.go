@@ -220,6 +220,52 @@ func (v *ApiError) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type appliedSkillWire struct {
+	Path *string `json:"path,omitempty"`
+}
+
+func appliedSkillToWire(v *AppliedSkill) (*appliedSkillWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &appliedSkillWire{
+		Path: v.Path,
+	}, nil
+}
+
+func appliedSkillFromWire(w *appliedSkillWire) (*AppliedSkill, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &AppliedSkill{
+		Path: w.Path,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v AppliedSkill) MarshalJSON() ([]byte, error) {
+	w, err := appliedSkillToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *AppliedSkill) UnmarshalJSON(data []byte) error {
+	var w appliedSkillWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := appliedSkillFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type cancelOperationRequestWire struct {
 	Name *string `json:"name,omitempty"`
 }
@@ -267,13 +313,13 @@ func (v *CancelOperationRequest) UnmarshalJSON(data []byte) error {
 }
 
 type conversionRunWire struct {
-	Project    *string                 `json:"project,omitempty"`
-	State      ConversionRunState      `json:"state,omitempty"`
-	ErrorCode  ConversionRunErrorCode  `json:"error_code,omitempty"`
-	Files      []conversionRunFileWire `json:"files,omitempty"`
-	CreateTime *types.Time             `json:"create_time,omitempty"`
-	EndTime    *types.Time             `json:"end_time,omitempty"`
-	SkillPaths []string                `json:"skill_paths,omitempty"`
+	Project        *string                 `json:"project,omitempty"`
+	State          ConversionRunState      `json:"state,omitempty"`
+	ErrorCode      ConversionRunErrorCode  `json:"error_code,omitempty"`
+	Files          []conversionRunFileWire `json:"files,omitempty"`
+	CreateTime     *types.Time             `json:"create_time,omitempty"`
+	EndTime        *types.Time             `json:"end_time,omitempty"`
+	SkillSelection *skillSelectionWire     `json:"skill_selection,omitempty"`
 }
 
 func conversionRunToWire(v *ConversionRun) (*conversionRunWire, error) {
@@ -284,14 +330,18 @@ func conversionRunToWire(v *ConversionRun) (*conversionRunWire, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "ConversionRun.Files", err)
 	}
+	skillSelectionWireValue, err := skillSelectionToWire(v.SkillSelection)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ConversionRun.SkillSelection", err)
+	}
 	return &conversionRunWire{
-		Project:    v.Project,
-		State:      v.State,
-		ErrorCode:  v.ErrorCode,
-		Files:      filesWireValue,
-		CreateTime: v.CreateTime,
-		EndTime:    v.EndTime,
-		SkillPaths: v.SkillPaths,
+		Project:        v.Project,
+		State:          v.State,
+		ErrorCode:      v.ErrorCode,
+		Files:          filesWireValue,
+		CreateTime:     v.CreateTime,
+		EndTime:        v.EndTime,
+		SkillSelection: skillSelectionWireValue,
 	}, nil
 }
 
@@ -303,14 +353,18 @@ func conversionRunFromWire(w *conversionRunWire) (*ConversionRun, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "ConversionRun.Files", err)
 	}
+	skillSelectionPublicValue, err := skillSelectionFromWire(w.SkillSelection)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ConversionRun.SkillSelection", err)
+	}
 	return &ConversionRun{
-		Project:    w.Project,
-		State:      w.State,
-		ErrorCode:  w.ErrorCode,
-		Files:      filesPublicValue,
-		CreateTime: w.CreateTime,
-		EndTime:    w.EndTime,
-		SkillPaths: w.SkillPaths,
+		Project:        w.Project,
+		State:          w.State,
+		ErrorCode:      w.ErrorCode,
+		Files:          filesPublicValue,
+		CreateTime:     w.CreateTime,
+		EndTime:        w.EndTime,
+		SkillSelection: skillSelectionPublicValue,
 	}, nil
 }
 
@@ -388,21 +442,25 @@ func (v *ConversionRunFile) UnmarshalJSON(data []byte) error {
 }
 
 type convertProjectFilesRequestWire struct {
-	Parent     *string  `json:"parent,omitempty"`
-	StartOver  *bool    `json:"start_over,omitempty"`
-	Names      []string `json:"names,omitempty"`
-	SkillPaths []string `json:"skill_paths,omitempty"`
+	Parent         *string             `json:"parent,omitempty"`
+	StartOver      *bool               `json:"start_over,omitempty"`
+	Names          []string            `json:"names,omitempty"`
+	SkillSelection *skillSelectionWire `json:"skill_selection,omitempty"`
 }
 
 func convertProjectFilesRequestToWire(v *ConvertProjectFilesRequest) (*convertProjectFilesRequestWire, error) {
 	if v == nil {
 		return nil, nil
 	}
+	skillSelectionWireValue, err := skillSelectionToWire(v.SkillSelection)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ConvertProjectFilesRequest.SkillSelection", err)
+	}
 	return &convertProjectFilesRequestWire{
-		Parent:     v.Parent,
-		StartOver:  v.StartOver,
-		Names:      v.Names,
-		SkillPaths: v.SkillPaths,
+		Parent:         v.Parent,
+		StartOver:      v.StartOver,
+		Names:          v.Names,
+		SkillSelection: skillSelectionWireValue,
 	}, nil
 }
 
@@ -410,11 +468,15 @@ func convertProjectFilesRequestFromWire(w *convertProjectFilesRequestWire) (*Con
 	if w == nil {
 		return nil, nil
 	}
+	skillSelectionPublicValue, err := skillSelectionFromWire(w.SkillSelection)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ConvertProjectFilesRequest.SkillSelection", err)
+	}
 	return &ConvertProjectFilesRequest{
-		Parent:     w.Parent,
-		StartOver:  w.StartOver,
-		Names:      w.Names,
-		SkillPaths: w.SkillPaths,
+		Parent:         w.Parent,
+		StartOver:      w.StartOver,
+		Names:          w.Names,
+		SkillSelection: skillSelectionPublicValue,
 	}, nil
 }
 
@@ -1339,6 +1401,7 @@ type projectFileWire struct {
 	Source              *locationWire            `json:"source,omitempty"`
 	Destination         *locationWire            `json:"destination,omitempty"`
 	DerivedFrom         *locationWire            `json:"derived_from,omitempty"`
+	AppliedSkills       []appliedSkillWire       `json:"applied_skills,omitempty"`
 }
 
 func projectFileToWire(v *ProjectFile) (*projectFileWire, error) {
@@ -1361,6 +1424,10 @@ func projectFileToWire(v *ProjectFile) (*projectFileWire, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "ProjectFile.DerivedFrom", err)
 	}
+	appliedSkillsWireValue, err := convertSlice(v.AppliedSkills, appliedSkillToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ProjectFile.AppliedSkills", err)
+	}
 	return &projectFileWire{
 		Status:              v.Status,
 		DestinationKind:     v.DestinationKind,
@@ -1375,6 +1442,7 @@ func projectFileToWire(v *ProjectFile) (*projectFileWire, error) {
 		Source:              sourceWireValue,
 		Destination:         destinationWireValue,
 		DerivedFrom:         derivedFromWireValue,
+		AppliedSkills:       appliedSkillsWireValue,
 	}, nil
 }
 
@@ -1398,6 +1466,10 @@ func projectFileFromWire(w *projectFileWire) (*ProjectFile, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "ProjectFile.DerivedFrom", err)
 	}
+	appliedSkillsPublicValue, err := convertSlice(w.AppliedSkills, appliedSkillFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ProjectFile.AppliedSkills", err)
+	}
 	return &ProjectFile{
 		Status:              w.Status,
 		DestinationKind:     w.DestinationKind,
@@ -1412,6 +1484,7 @@ func projectFileFromWire(w *projectFileWire) (*ProjectFile, error) {
 		Source:              sourcePublicValue,
 		Destination:         destinationPublicValue,
 		DerivedFrom:         derivedFromPublicValue,
+		AppliedSkills:       appliedSkillsPublicValue,
 	}, nil
 }
 
@@ -1638,6 +1711,55 @@ func (v *ReviewProjectFilesResponse) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := reviewProjectFilesResponseFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type skillSelectionWire struct {
+	Mode  SkillSelection_Mode `json:"mode,omitempty"`
+	Paths []string            `json:"paths,omitempty"`
+}
+
+func skillSelectionToWire(v *SkillSelection) (*skillSelectionWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &skillSelectionWire{
+		Mode:  v.Mode,
+		Paths: v.Paths,
+	}, nil
+}
+
+func skillSelectionFromWire(w *skillSelectionWire) (*SkillSelection, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &SkillSelection{
+		Mode:  w.Mode,
+		Paths: w.Paths,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v SkillSelection) MarshalJSON() ([]byte, error) {
+	w, err := skillSelectionToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *SkillSelection) UnmarshalJSON(data []byte) error {
+	var w skillSelectionWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := skillSelectionFromWire(&w)
 	if err != nil {
 		return err
 	}

@@ -546,11 +546,20 @@ type McpServiceConfig_SourceConnection struct {
 	// reference so callers can identify the broken dependency; tool invocation
 	// fails until the source connection is updated.
 	IsDeleted *bool `fieldmask:"is_deleted"`
-	// Options needed to build the U2M authorize request, returned as a flat map.
-	// When set, it includes: `authorization_endpoint` (OAuth authorize URL),
-	// `token_endpoint` (token-exchange URL), `oauth_scope` (space-separated scopes
-	// to request), `client_id` (OAuth client id), and `oauth_provider` (the OAuth
-	// provider).
+	// Read-only, non-secret connection options returned as a flat map. May include
+	// `authorization_endpoint` (OAuth authorize URL), `token_endpoint`
+	// (token-exchange URL), `oauth_scope` (space-separated scopes), `client_id`
+	// (OAuth client ID), and `oauth_provider` (the OAuth provider) for the U2M
+	// authorize request. Enterprise-managed authorization (EMA) also uses these
+	// keys: - `ema_enabled`: saved enablement, as the string `"true"` or `"false"`.
+	// - `aud_tenant`: configured enterprise audience. - `idp_connection_id`: UUID
+	// of the identity provider bound to a live backing connection. -
+	// `idp_connection_name`: current public name of that IdP; omitted if the IdP is
+	// deleted or its name cannot be resolved, even when its UUID remains. -
+	// `ema_supported`: `"true"` when a non-browse GetMcpService reports EMA as
+	// available; omitted from other responses and when EMA is unavailable. Unset or
+	// inapplicable keys are omitted. Configure EMA through the UC Connection API;
+	// these options are read-only on MCP services.
 	Options map[string]string `fieldmask:"options"`
 }
 
@@ -1745,15 +1754,16 @@ type UpdateModelProviderServiceRequest struct {
 	// Fields to update. Use `config` to replace the configuration's supported
 	// fields. The replacement must include every required field. Omitted optional
 	// fields in the published schema are cleared, except for the authentication
-	// binding described below. To preserve sibling fields, use granular paths:
-	// `comment`; `config.provider` to replace the active provider-specific value
-	// (for example, `config.openai`; the mask path remains `config.provider`);
-	// `config.allow_all_targets`, `config.targets`, `config.forward_headers`,
-	// `config.forward_query_parameters`, `config.forward_unmanaged_paths`,
-	// `config.rate_limits`, `config.pricing.default_discount_basis_points`, or
-	// `config.inference_table`. For a pricing update, an explicitly empty `pricing`
-	// object clears the discount but retains the object; omitting `pricing` clears
-	// it. `config.pricing` is not a supported mask path. The provider type is
+	// binding behavior described below. To preserve sibling fields, use granular
+	// paths: `comment`; `config.provider` to replace the active provider-specific
+	// value (for example, `config.openai`; the mask path remains
+	// `config.provider`); `config.allow_all_targets`, `config.targets`,
+	// `config.forward_headers`, `config.forward_query_parameters`,
+	// `config.forward_unmanaged_paths`, `config.rate_limits`,
+	// `config.pricing.default_discount_basis_points`, or `config.inference_table`.
+	// For a pricing update, an explicitly empty `pricing` object clears the
+	// discount but retains the object; omitting `pricing` clears it.
+	// `config.pricing` is not a supported mask path. The provider type is
 	// immutable. A `config` or `config.provider` replacement that carries no
 	// authentication material preserves the existing authentication binding;
 	// input-only plaintext does not need to be read back and re-sent.

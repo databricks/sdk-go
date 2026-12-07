@@ -33,11 +33,18 @@ type CreateTokenRequest struct {
 	Comment *string
 	// Optional scopes of the token.
 	Scopes []string
-	// Whether to enable autoscoping for this token. When true, the token will
-	// automatically collect inferred API path scopes as it is used.
-	// `disable_autoscoping` supersedes this field and is the one read when both are
-	// set.
+	// Deprecated: use `disable_autoscoping` instead. True enables autoscoping for
+	// this token (the inverse of `disable_autoscoping`). When both are set,
+	// `disable_autoscoping` is the one read.
 	AutoscopeEnabled *bool
+	// Whether to opt this token out of autoscoping. When false, the token collects
+	// inferred API path scopes as it is used; when unset, the workspace default
+	// applies. Setting `scopes` also disables autoscoping, whatever this field's
+	// value. When `autoscope_enabled` is also set, this field wins. Applies only in
+	// workspaces with the PAT autoscoping preview enabled and to tokens whose
+	// lifetime is at least the scope-collection period; otherwise the field is
+	// ignored and the token is not autoscoped.
+	DisableAutoscoping *bool
 }
 
 type CreateTokenResponse struct {
@@ -65,7 +72,9 @@ type PublicTokenInfo struct {
 	ExpiryTime *int64 `fieldmask:"expiry_time"`
 	// Comment the token was created with, if applicable.
 	Comment *string `fieldmask:"comment"`
-	// Scope of the token was created with, if applicable.
+	// Scopes the user declared for the token, if applicable. Empty when autoscoping
+	// reduced the token's access; `effective_scopes` holds the scopes the server
+	// enforces.
 	Scopes []string `fieldmask:"scopes"`
 	// Output only. The autoscope state of this token.
 	AutoscopeState AutoscopeState `fieldmask:"autoscope_state"`
@@ -74,6 +83,18 @@ type PublicTokenInfo struct {
 	InferredScopes []string `fieldmask:"inferred_scopes"`
 	// Output only. Scopes inferred from offline backfill processing.
 	BackfillScopes []string `fieldmask:"backfill_scopes"`
+	// Output only. Scopes the server enforces for this token. Equal to `scopes`
+	// unless autoscoping has reduced the token's access, in which case `scopes`
+	// keeps what the user declared and this field holds the reduced set.
+	EffectiveScopes []string `fieldmask:"effective_scopes"`
+	// Output only. Set only in the CreateToken response, where it echoes the
+	// request's `disable_autoscoping` so a declarative client reads back exactly
+	// what it sent. ListTokens leaves it unset and reports `autoscope_state`
+	// instead: a token created with scopes and `disable_autoscoping` true is
+	// `AUTOSCOPE_STATE_USER_SELECTED`, so a value derived from the state would
+	// contradict the input. To change it, use the `disable_autoscoping` request
+	// field of UpdateToken; it is not accepted in `update_mask`.
+	DisableAutoscoping *bool `fieldmask:"disable_autoscoping"`
 }
 
 type RevokeTokenRequest struct {
@@ -93,6 +114,15 @@ type UpdateTokenRequest struct {
 	// A list of field name under token, For example, {"update_mask":
 	// "comment,scopes"}
 	UpdateMask *types.FieldMask[PublicTokenInfo]
+	// Whether to opt this token out of autoscoping. Requires the PAT autoscoping
+	// preview for the workspace; otherwise the request fails with
+	// `PERMISSION_DENIED`. This field is not part of `token` or `update_mask`. True
+	// stops autoscoping; if `scopes` is also updated, the token keeps those scopes.
+	// True without `scopes` is rejected for a token whose scopes autoscoping
+	// already reduced. False is accepted but can't turn autoscoping back on, so it
+	// is rejected for a token whose autoscoping is disabled unless `scopes` is also
+	// updated. Setting `scopes` disables autoscoping on its own.
+	DisableAutoscoping *bool
 }
 
 type UpdateTokenResponse struct {
