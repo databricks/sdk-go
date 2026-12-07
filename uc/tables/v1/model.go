@@ -306,9 +306,12 @@ type ConnectionDependency struct {
 }
 
 type CreateTableConstraintRequest struct {
-	// The full name of the table referenced by the constraint.
+	// The full name of the table to declare the constraint on, in the form
+	// `catalog.schema.table`.
 	FullNameArg *string
-	Constraint  *TableConstraint
+	// The constraint to create. Set either `primary_key_constraint` or
+	// `foreign_key_constraint`.
+	Constraint *TableConstraint
 }
 
 type CreateTableRequest struct {
@@ -421,7 +424,8 @@ type CredentialDependency struct {
 }
 
 type DeleteTableConstraintRequest struct {
-	// Full name of the table referenced by the constraint.
+	// The full name of the table that the constraint is declared on, in the form
+	// `catalog.schema.table`.
 	FullNameArg *string
 	// The name of the constraint to delete.
 	ConstraintName *string
@@ -532,13 +536,18 @@ func (*EncryptionDetails_EncryptionDetailsType_SseEncryptionDetails) isEncryptio
 type ForeignKeyConstraint struct {
 	// The name of the constraint.
 	Name *string
-	// Column names for this constraint.
+	// The names of the columns in this table that reference the parent table.
 	ChildColumns []string
-	// The full name of the parent constraint.
+	// The full name of the parent table that the foreign key references, in the
+	// form `catalog.schema.table`.
 	ParentTable *string
-	// Column names for this constraint.
+	// The names of the referenced columns in the parent table, matched by position
+	// to `child_columns`. Each parent column must have the same type as its child
+	// column.
 	ParentColumns []string
-	// True if the constraint is RELY, false or unset if NORELY.
+	// True if the constraint is RELY, false or unset if NORELY. With RELY, the
+	// query optimizer can assume that the constraint holds and use it to rewrite
+	// queries.
 	Rely *bool
 }
 
@@ -703,11 +712,17 @@ func (*PolicyFunctionArgument_Arg_Constant) isPolicyFunctionArgument_Arg() {}
 type PrimaryKeyConstraint struct {
 	// The name of the constraint.
 	Name *string
-	// Column names for this constraint.
+	// The names of the primary key columns, in key order. Each column must exist in
+	// the table and must not be nullable.
 	ChildColumns []string
-	// Column names that represent a timeseries.
+	// The primary key column that orders the rows as a time series, as declared
+	// with the `TIMESERIES` keyword in SQL. At most one column is allowed. It must
+	// be one of `child_columns` and have type `BIGINT`, `DATE`, `TIMESTAMP` or
+	// `STRING`.
 	TimeseriesColumns []string
-	// True if the constraint is RELY, false or unset if NORELY.
+	// True if the constraint is RELY, false or unset if NORELY. With RELY, the
+	// query optimizer can assume that the constraint holds and use it to rewrite
+	// queries.
 	Rely *bool
 }
 
@@ -750,7 +765,9 @@ type SseEncryptionDetails struct {
 
 // A table constraint, as defined by *one* of the following fields being set:
 // __primary_key_constraint__, __foreign_key_constraint__,
-// __named_table_constraint__..
+// __named_table_constraint__. Constraints are informational: Databricks stores
+// them as table metadata and does not enforce them on the data. A constraint
+// name must be unique among the constraints in the table's schema..
 type TableConstraint struct {
 	Constraint isTableConstraint_Constraint
 }
@@ -760,6 +777,7 @@ type isTableConstraint_Constraint interface {
 }
 
 // TableConstraint_Constraint_PrimaryKeyConstraint selects PrimaryKeyConstraint for TableConstraint.Constraint.
+// A primary key constraint. A table can have at most one primary key.
 type TableConstraint_Constraint_PrimaryKeyConstraint struct {
 	PrimaryKeyConstraint PrimaryKeyConstraint
 }
@@ -767,6 +785,7 @@ type TableConstraint_Constraint_PrimaryKeyConstraint struct {
 func (*TableConstraint_Constraint_PrimaryKeyConstraint) isTableConstraint_Constraint() {}
 
 // TableConstraint_Constraint_ForeignKeyConstraint selects ForeignKeyConstraint for TableConstraint.Constraint.
+// A foreign key constraint that references a key of a parent table.
 type TableConstraint_Constraint_ForeignKeyConstraint struct {
 	ForeignKeyConstraint ForeignKeyConstraint
 }
@@ -774,6 +793,7 @@ type TableConstraint_Constraint_ForeignKeyConstraint struct {
 func (*TableConstraint_Constraint_ForeignKeyConstraint) isTableConstraint_Constraint() {}
 
 // TableConstraint_Constraint_NamedTableConstraint selects NamedTableConstraint for TableConstraint.Constraint.
+// A constraint that is identified only by its name.
 type TableConstraint_Constraint_NamedTableConstraint struct {
 	NamedTableConstraint NamedTableConstraint
 }

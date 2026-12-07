@@ -259,6 +259,7 @@ type configWire struct {
 	DatabricksAppTeams *databricksAppTeamsConfigWire `json:"databricks_app_teams,omitempty"`
 	Asana              *asanaConfigWire              `json:"asana,omitempty"`
 	ServiceNow         *serviceNowConfigWire         `json:"service_now,omitempty"`
+	EventBridge        *eventBridgeConfigWire        `json:"event_bridge,omitempty"`
 }
 
 func configToWire(v *Config) (*configWire, error) {
@@ -274,6 +275,7 @@ func configToWire(v *Config) (*configWire, error) {
 	var configDatabricksAppTeamsWire *databricksAppTeamsConfigWire
 	var configAsanaWire *asanaConfigWire
 	var configServiceNowWire *serviceNowConfigWire
+	var configEventBridgeWire *eventBridgeConfigWire
 	switch value := v.Config.(type) {
 	case nil:
 	case *Config_Config_Slack:
@@ -348,6 +350,14 @@ func configToWire(v *Config) (*configWire, error) {
 			}
 			configServiceNowWire = configServiceNowConverted
 		}
+	case *Config_Config_EventBridge:
+		if value != nil {
+			configEventBridgeConverted, err := eventBridgeConfigToWire(&value.EventBridge)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "Config.Config.EventBridge", err)
+			}
+			configEventBridgeWire = configEventBridgeConverted
+		}
 	default:
 		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "Config.Config", value)
 	}
@@ -361,6 +371,7 @@ func configToWire(v *Config) (*configWire, error) {
 		DatabricksAppTeams: configDatabricksAppTeamsWire,
 		Asana:              configAsanaWire,
 		ServiceNow:         configServiceNowWire,
+		EventBridge:        configEventBridgeWire,
 	}, nil
 }
 
@@ -394,6 +405,9 @@ func configFromWire(w *configWire) (*Config, error) {
 		configMembers++
 	}
 	if w.ServiceNow != nil {
+		configMembers++
+	}
+	if w.EventBridge != nil {
 		configMembers++
 	}
 	if configMembers > 1 {
@@ -455,6 +469,12 @@ func configFromWire(w *configWire) (*Config, error) {
 			return nil, fmt.Errorf("%s: %w", "Config.Config.ServiceNow", err)
 		}
 		configSelection = &Config_Config_ServiceNow{ServiceNow: *configServiceNowConverted}
+	case w.EventBridge != nil:
+		configEventBridgeConverted, err := eventBridgeConfigFromWire(w.EventBridge)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "Config.Config.EventBridge", err)
+		}
+		configSelection = &Config_Config_EventBridge{EventBridge: *configEventBridgeConverted}
 	}
 	return &Config{
 		Config: configSelection,
@@ -784,6 +804,55 @@ func (v *Empty) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := emptyFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type eventBridgeConfigWire struct {
+	EventBusArn *string `json:"event_bus_arn,omitempty"`
+	RoleArn     *string `json:"role_arn,omitempty"`
+}
+
+func eventBridgeConfigToWire(v *EventBridgeConfig) (*eventBridgeConfigWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &eventBridgeConfigWire{
+		EventBusArn: v.EventBusArn,
+		RoleArn:     v.RoleArn,
+	}, nil
+}
+
+func eventBridgeConfigFromWire(w *eventBridgeConfigWire) (*EventBridgeConfig, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &EventBridgeConfig{
+		EventBusArn: w.EventBusArn,
+		RoleArn:     w.RoleArn,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v EventBridgeConfig) MarshalJSON() ([]byte, error) {
+	w, err := eventBridgeConfigToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *EventBridgeConfig) UnmarshalJSON(data []byte) error {
+	var w eventBridgeConfigWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := eventBridgeConfigFromWire(&w)
 	if err != nil {
 		return err
 	}

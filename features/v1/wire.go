@@ -2056,6 +2056,77 @@ func (v *DataSource) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type datePartitionWire struct {
+	Column              *string `json:"column,omitempty"`
+	SparkDatetimeFormat *string `json:"spark_datetime_format,omitempty"`
+}
+
+func datePartitionToWire(v *DatePartition) (*datePartitionWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var representationSparkDatetimeFormatWire *string
+	switch value := v.Representation.(type) {
+	case nil:
+	case *DatePartition_Representation_SparkDatetimeFormat:
+		if value != nil {
+			representationSparkDatetimeFormatWire = new(value.SparkDatetimeFormat)
+		}
+	default:
+		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "DatePartition.Representation", value)
+	}
+	return &datePartitionWire{
+		Column:              v.Column,
+		SparkDatetimeFormat: representationSparkDatetimeFormatWire,
+	}, nil
+}
+
+func datePartitionFromWire(w *datePartitionWire) (*DatePartition, error) {
+	if w == nil {
+		return nil, nil
+	}
+	representationMembers := 0
+	if w.SparkDatetimeFormat != nil {
+		representationMembers++
+	}
+	if representationMembers > 1 {
+		return nil, fmt.Errorf("%s: multiple oneof members set", "DatePartition.Representation")
+	}
+	var representationSelection isDatePartition_Representation
+	switch {
+	case w.SparkDatetimeFormat != nil:
+		representationSelection = &DatePartition_Representation_SparkDatetimeFormat{SparkDatetimeFormat: *w.SparkDatetimeFormat}
+	}
+	return &DatePartition{
+		Column:         w.Column,
+		Representation: representationSelection,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v DatePartition) MarshalJSON() ([]byte, error) {
+	w, err := datePartitionToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *DatePartition) UnmarshalJSON(data []byte) error {
+	var w datePartitionWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := datePartitionFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type declarativeFeatureWire struct {
 	Feature *string `json:"feature,omitempty"`
 }
@@ -2434,17 +2505,22 @@ func (v *DeleteStreamRequest) UnmarshalJSON(data []byte) error {
 }
 
 type deltaTableSourceWire struct {
-	FullName          *string  `json:"full_name,omitempty"`
-	EntityColumns     []string `json:"entity_columns,omitempty"`
-	TimeseriesColumn  *string  `json:"timeseries_column,omitempty"`
-	FilterCondition   *string  `json:"filter_condition,omitempty"`
-	TransformationSql *string  `json:"transformation_sql,omitempty"`
-	DataframeSchema   *string  `json:"dataframe_schema,omitempty"`
+	FullName          *string            `json:"full_name,omitempty"`
+	EntityColumns     []string           `json:"entity_columns,omitempty"`
+	TimeseriesColumn  *string            `json:"timeseries_column,omitempty"`
+	FilterCondition   *string            `json:"filter_condition,omitempty"`
+	TransformationSql *string            `json:"transformation_sql,omitempty"`
+	DataframeSchema   *string            `json:"dataframe_schema,omitempty"`
+	DatePartition     *datePartitionWire `json:"date_partition,omitempty"`
 }
 
 func deltaTableSourceToWire(v *DeltaTableSource) (*deltaTableSourceWire, error) {
 	if v == nil {
 		return nil, nil
+	}
+	datePartitionWireValue, err := datePartitionToWire(v.DatePartition)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "DeltaTableSource.DatePartition", err)
 	}
 	return &deltaTableSourceWire{
 		FullName:          v.FullName,
@@ -2453,12 +2529,17 @@ func deltaTableSourceToWire(v *DeltaTableSource) (*deltaTableSourceWire, error) 
 		FilterCondition:   v.FilterCondition,
 		TransformationSql: v.TransformationSql,
 		DataframeSchema:   v.DataframeSchema,
+		DatePartition:     datePartitionWireValue,
 	}, nil
 }
 
 func deltaTableSourceFromWire(w *deltaTableSourceWire) (*DeltaTableSource, error) {
 	if w == nil {
 		return nil, nil
+	}
+	datePartitionPublicValue, err := datePartitionFromWire(w.DatePartition)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "DeltaTableSource.DatePartition", err)
 	}
 	return &DeltaTableSource{
 		FullName:          w.FullName,
@@ -2467,6 +2548,7 @@ func deltaTableSourceFromWire(w *deltaTableSourceWire) (*DeltaTableSource, error
 		FilterCondition:   w.FilterCondition,
 		TransformationSql: w.TransformationSql,
 		DataframeSchema:   w.DataframeSchema,
+		DatePartition:     datePartitionPublicValue,
 	}, nil
 }
 
@@ -4233,21 +4315,27 @@ func (v *GetStreamRequest) UnmarshalJSON(data []byte) error {
 }
 
 type icebergTableSourceWire struct {
-	FullName          *string `json:"full_name,omitempty"`
-	FilterCondition   *string `json:"filter_condition,omitempty"`
-	TransformationSql *string `json:"transformation_sql,omitempty"`
-	DataframeSchema   *string `json:"dataframe_schema,omitempty"`
+	FullName          *string            `json:"full_name,omitempty"`
+	FilterCondition   *string            `json:"filter_condition,omitempty"`
+	TransformationSql *string            `json:"transformation_sql,omitempty"`
+	DataframeSchema   *string            `json:"dataframe_schema,omitempty"`
+	DatePartition     *datePartitionWire `json:"date_partition,omitempty"`
 }
 
 func icebergTableSourceToWire(v *IcebergTableSource) (*icebergTableSourceWire, error) {
 	if v == nil {
 		return nil, nil
 	}
+	datePartitionWireValue, err := datePartitionToWire(v.DatePartition)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "IcebergTableSource.DatePartition", err)
+	}
 	return &icebergTableSourceWire{
 		FullName:          v.FullName,
 		FilterCondition:   v.FilterCondition,
 		TransformationSql: v.TransformationSql,
 		DataframeSchema:   v.DataframeSchema,
+		DatePartition:     datePartitionWireValue,
 	}, nil
 }
 
@@ -4255,11 +4343,16 @@ func icebergTableSourceFromWire(w *icebergTableSourceWire) (*IcebergTableSource,
 	if w == nil {
 		return nil, nil
 	}
+	datePartitionPublicValue, err := datePartitionFromWire(w.DatePartition)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "IcebergTableSource.DatePartition", err)
+	}
 	return &IcebergTableSource{
 		FullName:          w.FullName,
 		FilterCondition:   w.FilterCondition,
 		TransformationSql: w.TransformationSql,
 		DataframeSchema:   w.DataframeSchema,
+		DatePartition:     datePartitionPublicValue,
 	}, nil
 }
 
@@ -5828,6 +5921,58 @@ func (v *Lookup) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type materializationDurationWarningNotificationWire struct {
+	Threshold      *types.Duration `json:"threshold,omitempty"`
+	EmailAddresses []string        `json:"email_addresses,omitempty"`
+	DestinationIds []string        `json:"destination_ids,omitempty"`
+}
+
+func materializationDurationWarningNotificationToWire(v *MaterializationDurationWarningNotification) (*materializationDurationWarningNotificationWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &materializationDurationWarningNotificationWire{
+		Threshold:      v.Threshold,
+		EmailAddresses: v.EmailAddresses,
+		DestinationIds: v.DestinationIds,
+	}, nil
+}
+
+func materializationDurationWarningNotificationFromWire(w *materializationDurationWarningNotificationWire) (*MaterializationDurationWarningNotification, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &MaterializationDurationWarningNotification{
+		Threshold:      w.Threshold,
+		EmailAddresses: w.EmailAddresses,
+		DestinationIds: w.DestinationIds,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v MaterializationDurationWarningNotification) MarshalJSON() ([]byte, error) {
+	w, err := materializationDurationWarningNotificationToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *MaterializationDurationWarningNotification) UnmarshalJSON(data []byte) error {
+	var w materializationDurationWarningNotificationWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := materializationDurationWarningNotificationFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type materializationFailureNotificationWire struct {
 	EmailAddresses []string `json:"email_addresses,omitempty"`
 	DestinationIds []string `json:"destination_ids,omitempty"`
@@ -5878,8 +6023,9 @@ func (v *MaterializationFailureNotification) UnmarshalJSON(data []byte) error {
 }
 
 type materializationNotificationsWire struct {
-	OnSuccess *materializationSuccessNotificationWire `json:"on_success,omitempty"`
-	OnFailure *materializationFailureNotificationWire `json:"on_failure,omitempty"`
+	OnSuccess         *materializationSuccessNotificationWire         `json:"on_success,omitempty"`
+	OnFailure         *materializationFailureNotificationWire         `json:"on_failure,omitempty"`
+	OnDurationWarning *materializationDurationWarningNotificationWire `json:"on_duration_warning,omitempty"`
 }
 
 func materializationNotificationsToWire(v *MaterializationNotifications) (*materializationNotificationsWire, error) {
@@ -5894,9 +6040,14 @@ func materializationNotificationsToWire(v *MaterializationNotifications) (*mater
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "MaterializationNotifications.OnFailure", err)
 	}
+	onDurationWarningWireValue, err := materializationDurationWarningNotificationToWire(v.OnDurationWarning)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "MaterializationNotifications.OnDurationWarning", err)
+	}
 	return &materializationNotificationsWire{
-		OnSuccess: onSuccessWireValue,
-		OnFailure: onFailureWireValue,
+		OnSuccess:         onSuccessWireValue,
+		OnFailure:         onFailureWireValue,
+		OnDurationWarning: onDurationWarningWireValue,
 	}, nil
 }
 
@@ -5912,9 +6063,14 @@ func materializationNotificationsFromWire(w *materializationNotificationsWire) (
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "MaterializationNotifications.OnFailure", err)
 	}
+	onDurationWarningPublicValue, err := materializationDurationWarningNotificationFromWire(w.OnDurationWarning)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "MaterializationNotifications.OnDurationWarning", err)
+	}
 	return &MaterializationNotifications{
-		OnSuccess: onSuccessPublicValue,
-		OnFailure: onFailurePublicValue,
+		OnSuccess:         onSuccessPublicValue,
+		OnFailure:         onFailurePublicValue,
+		OnDurationWarning: onDurationWarningPublicValue,
 	}, nil
 }
 
@@ -6245,7 +6401,8 @@ func (v *MaterializationSetOperationMetadata) UnmarshalJSON(data []byte) error {
 }
 
 type materializationSetTriggerProgressWire struct {
-	Runs []materializationRunProgressWire `json:"runs,omitempty"`
+	Runs                []materializationRunProgressWire `json:"runs,omitempty"`
+	MaterializationTime *types.Time                      `json:"materialization_time,omitempty"`
 }
 
 func materializationSetTriggerProgressToWire(v *MaterializationSetTriggerProgress) (*materializationSetTriggerProgressWire, error) {
@@ -6257,7 +6414,8 @@ func materializationSetTriggerProgressToWire(v *MaterializationSetTriggerProgres
 		return nil, fmt.Errorf("%s: %w", "MaterializationSetTriggerProgress.Runs", err)
 	}
 	return &materializationSetTriggerProgressWire{
-		Runs: runsWireValue,
+		Runs:                runsWireValue,
+		MaterializationTime: v.MaterializationTime,
 	}, nil
 }
 
@@ -6270,7 +6428,8 @@ func materializationSetTriggerProgressFromWire(w *materializationSetTriggerProgr
 		return nil, fmt.Errorf("%s: %w", "MaterializationSetTriggerProgress.Runs", err)
 	}
 	return &MaterializationSetTriggerProgress{
-		Runs: runsPublicValue,
+		Runs:                runsPublicValue,
+		MaterializationTime: w.MaterializationTime,
 	}, nil
 }
 
@@ -8136,18 +8295,23 @@ func (v *SchemaRegistryConfig) UnmarshalJSON(data []byte) error {
 }
 
 type sdpSourceWire struct {
-	PipelineId        *string        `json:"pipeline_id,omitempty"`
-	OutputTable       *string        `json:"output_table,omitempty"`
-	InputTables       []string       `json:"input_tables,omitempty"`
-	PipelineState     SdpSourceState `json:"pipeline_state,omitempty"`
-	FilterCondition   *string        `json:"filter_condition,omitempty"`
-	TransformationSql *string        `json:"transformation_sql,omitempty"`
-	DataframeSchema   *string        `json:"dataframe_schema,omitempty"`
+	PipelineId        *string            `json:"pipeline_id,omitempty"`
+	OutputTable       *string            `json:"output_table,omitempty"`
+	InputTables       []string           `json:"input_tables,omitempty"`
+	PipelineState     SdpSourceState     `json:"pipeline_state,omitempty"`
+	FilterCondition   *string            `json:"filter_condition,omitempty"`
+	TransformationSql *string            `json:"transformation_sql,omitempty"`
+	DataframeSchema   *string            `json:"dataframe_schema,omitempty"`
+	DatePartition     *datePartitionWire `json:"date_partition,omitempty"`
 }
 
 func sdpSourceToWire(v *SdpSource) (*sdpSourceWire, error) {
 	if v == nil {
 		return nil, nil
+	}
+	datePartitionWireValue, err := datePartitionToWire(v.DatePartition)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "SdpSource.DatePartition", err)
 	}
 	return &sdpSourceWire{
 		PipelineId:        v.PipelineId,
@@ -8157,12 +8321,17 @@ func sdpSourceToWire(v *SdpSource) (*sdpSourceWire, error) {
 		FilterCondition:   v.FilterCondition,
 		TransformationSql: v.TransformationSql,
 		DataframeSchema:   v.DataframeSchema,
+		DatePartition:     datePartitionWireValue,
 	}, nil
 }
 
 func sdpSourceFromWire(w *sdpSourceWire) (*SdpSource, error) {
 	if w == nil {
 		return nil, nil
+	}
+	datePartitionPublicValue, err := datePartitionFromWire(w.DatePartition)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "SdpSource.DatePartition", err)
 	}
 	return &SdpSource{
 		PipelineId:        w.PipelineId,
@@ -8172,6 +8341,7 @@ func sdpSourceFromWire(w *sdpSourceWire) (*SdpSource, error) {
 		FilterCondition:   w.FilterCondition,
 		TransformationSql: w.TransformationSql,
 		DataframeSchema:   w.DataframeSchema,
+		DatePartition:     datePartitionPublicValue,
 	}, nil
 }
 
@@ -8900,21 +9070,27 @@ func (v *StreamSchemaConfig) UnmarshalJSON(data []byte) error {
 }
 
 type streamSourceWire struct {
-	FullName          *string `json:"full_name,omitempty"`
-	FilterCondition   *string `json:"filter_condition,omitempty"`
-	TransformationSql *string `json:"transformation_sql,omitempty"`
-	DataframeSchema   *string `json:"dataframe_schema,omitempty"`
+	FullName          *string            `json:"full_name,omitempty"`
+	FilterCondition   *string            `json:"filter_condition,omitempty"`
+	TransformationSql *string            `json:"transformation_sql,omitempty"`
+	DataframeSchema   *string            `json:"dataframe_schema,omitempty"`
+	DatePartition     *datePartitionWire `json:"date_partition,omitempty"`
 }
 
 func streamSourceToWire(v *StreamSource) (*streamSourceWire, error) {
 	if v == nil {
 		return nil, nil
 	}
+	datePartitionWireValue, err := datePartitionToWire(v.DatePartition)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "StreamSource.DatePartition", err)
+	}
 	return &streamSourceWire{
 		FullName:          v.FullName,
 		FilterCondition:   v.FilterCondition,
 		TransformationSql: v.TransformationSql,
 		DataframeSchema:   v.DataframeSchema,
+		DatePartition:     datePartitionWireValue,
 	}, nil
 }
 
@@ -8922,11 +9098,16 @@ func streamSourceFromWire(w *streamSourceWire) (*StreamSource, error) {
 	if w == nil {
 		return nil, nil
 	}
+	datePartitionPublicValue, err := datePartitionFromWire(w.DatePartition)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "StreamSource.DatePartition", err)
+	}
 	return &StreamSource{
 		FullName:          w.FullName,
 		FilterCondition:   w.FilterCondition,
 		TransformationSql: w.TransformationSql,
 		DataframeSchema:   w.DataframeSchema,
+		DatePartition:     datePartitionPublicValue,
 	}, nil
 }
 
@@ -9501,8 +9682,9 @@ func (v *TimeseriesColumn) UnmarshalJSON(data []byte) error {
 }
 
 type triggerMaterializationSetRequestWire struct {
-	MaterializationSetId *string `json:"materialization_set_id,omitempty"`
-	RequestId            *string `json:"request_id,omitempty"`
+	MaterializationSetId *string     `json:"materialization_set_id,omitempty"`
+	RequestId            *string     `json:"request_id,omitempty"`
+	MaterializationTime  *types.Time `json:"materialization_time,omitempty"`
 }
 
 func triggerMaterializationSetRequestToWire(v *TriggerMaterializationSetRequest) (*triggerMaterializationSetRequestWire, error) {
@@ -9512,6 +9694,7 @@ func triggerMaterializationSetRequestToWire(v *TriggerMaterializationSetRequest)
 	return &triggerMaterializationSetRequestWire{
 		MaterializationSetId: v.MaterializationSetId,
 		RequestId:            v.RequestId,
+		MaterializationTime:  v.MaterializationTime,
 	}, nil
 }
 
@@ -9522,6 +9705,7 @@ func triggerMaterializationSetRequestFromWire(w *triggerMaterializationSetReques
 	return &TriggerMaterializationSetRequest{
 		MaterializationSetId: w.MaterializationSetId,
 		RequestId:            w.RequestId,
+		MaterializationTime:  w.MaterializationTime,
 	}, nil
 }
 

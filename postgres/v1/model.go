@@ -1083,7 +1083,10 @@ type CdfConfig struct {
 	// The service principal (application id) whose identity authorizes this change
 	// data feed's ongoing writes to Unity Catalog. When unset, writes are
 	// authorized as the creating identity. Changing it requires a new CdfConfig,
-	// which writes to new Delta tables.
+	// which writes to new Delta tables. Create rejects this field unless run-as is
+	// enabled for Lakebase CDF in the workspace, and rejects the caller's own
+	// identity. The caller also needs the Service Principal User role on the
+	// service principal.
 	ServicePrincipal *string
 }
 
@@ -1102,15 +1105,18 @@ type CdfStatus struct {
 	Name *string
 	// The Postgres table being replicated.
 	PostgresTable *string
-	// The Unity Catalog table receiving replicated data.
+	// The Unity Catalog table receiving replicated data. Omitted when no Unity
+	// Catalog mapping is available to the caller.
 	UcTable *string
 	// The current replication state of this table.
 	State CdfState
 	// The high-watermark Log Sequence Number (LSN) committed to Delta Lake.
 	CommittedLsn *string
-	// The last time changes for this table were written to Delta Lake.
+	// The last time changes for this table were written to Delta Lake. Omitted
+	// until the table has a recorded write.
 	LastSyncTime *types.Time
-	// When replication for this table was first established.
+	// When replication for this table was first established. Omitted when no Unity
+	// Catalog mapping is available to the caller.
 	CreateTime *types.Time
 	// Human-readable detail for the current state (e.g. the skip/error reason).
 	// Empty for healthy states.
@@ -1994,7 +2000,8 @@ type ListCdfConfigsRequest struct {
 	// The parent database to list CdfConfigs for. Format:
 	// projects/{project}/branches/{branch}/databases/{database}
 	Parent *string
-	// Maximum number of CdfConfigs to return.
+	// Maximum number of CdfConfigs to return. Defaults to 50 when unset or zero,
+	// and larger values are capped at 50. Negative values are rejected.
 	PageSize *int
 	// Pagination token returned by a previous ListCdfConfigs call. Empty on the
 	// first page.
@@ -2016,7 +2023,9 @@ type ListCdfStatusesRequest struct {
 	// The parent CdfConfig to list CdfStatuses for. Format:
 	// projects/{project}/branches/{branch}/databases/{database}/cdf-configs/{cdf_config}
 	Parent *string
-	// Maximum number of CdfStatuses to return.
+	// Maximum number of CdfStatuses to return. Defaults to 100 when unset or zero,
+	// and larger values are capped at the server's maximum page size. Negative
+	// values are rejected.
 	PageSize *int
 	// Pagination token returned by a previous ListCdfStatuses call. Empty on the
 	// first page.

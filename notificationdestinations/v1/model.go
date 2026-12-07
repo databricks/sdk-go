@@ -27,6 +27,8 @@ const (
 	DestinationType_Asana DestinationType = "ASANA"
 	// Notifications are posted as records to a ServiceNow table.
 	DestinationType_ServiceNow DestinationType = "SERVICE_NOW"
+	// Notifications are published to an AWS EventBridge event bus.
+	DestinationType_EventBridge DestinationType = "EVENT_BRIDGE"
 )
 
 // Scope of the ServiceNow table that a ServiceNow destination posts records to.
@@ -178,6 +180,14 @@ type Config_Config_ServiceNow struct {
 
 func (*Config_Config_ServiceNow) isConfig_Config() {}
 
+// Config_Config_EventBridge selects EventBridge for Config.Config.
+// Configures an AWS EventBridge destination.
+type Config_Config_EventBridge struct {
+	EventBridge EventBridgeConfig
+}
+
+func (*Config_Config_EventBridge) isConfig_Config() {}
+
 type CreateNotificationDestinationRequest struct {
 	// The display name for the notification destination.
 	DisplayName *string
@@ -230,6 +240,18 @@ type EmailConfig struct {
 }
 
 type Empty struct {
+}
+
+// Configures an AWS EventBridge destination. Databricks assumes the customer
+// IAM role to publish notifications to the event bus. Both ARNs must belong to
+// the same AWS account..
+type EventBridgeConfig struct {
+	// ARN of the AWS EventBridge event bus that receives notifications. The region
+	// is derived from this ARN.
+	EventBusArn *string
+	// ARN of the customer IAM role Databricks assumes to publish to the event bus.
+	// Configure its trust policy before using the destination.
+	RoleArn *string
 }
 
 // Configures a generic webhook destination. Notifications are delivered as

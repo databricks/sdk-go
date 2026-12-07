@@ -15,6 +15,17 @@ const (
 	CatalogType_ManagedOnlineCatalog CatalogType = "MANAGED_ONLINE_CATALOG"
 )
 
+// Identifies where the schema's secrets are stored.
+type SchemaInfo_SchemaSecretStorage_StorageType string
+
+const (
+	SchemaInfo_SchemaSecretStorage_StorageType_Unspecified SchemaInfo_SchemaSecretStorage_StorageType = ""
+	// Secrets are stored and managed by Databricks.
+	SchemaInfo_SchemaSecretStorage_StorageType_StorageTypeManaged SchemaInfo_SchemaSecretStorage_StorageType = "STORAGE_TYPE_MANAGED"
+	// Secrets are imported through an external secret-manager connection.
+	SchemaInfo_SchemaSecretStorage_StorageType_StorageTypeExternal SchemaInfo_SchemaSecretStorage_StorageType = "STORAGE_TYPE_EXTERNAL"
+)
+
 type CreateSchemaRequest struct {
 	// Name of schema, relative to parent catalog.
 	Name *string
@@ -71,6 +82,23 @@ type CreateSchemaRequest struct {
 	// allowed for the metastore. Schemas that do not set their own value inherit
 	// the parent catalog's value.
 	CustomMaxRetentionHours *int64
+	// Secret storage for a schema directly under a catalog. Create returns the
+	// resolved storage, defaulting to managed when omitted. Nested schemas reject
+	// this setting and omit it on Create. A full GetSchema returns the external
+	// binding or a recorded explicit MANAGED selection. It omits an implicit
+	// managed default.
+	//
+	// On update, omitting this field preserves the binding. An empty object or
+	// STORAGE_TYPE_UNSPECIFIED without a connection name resets storage to the
+	// managed default. To request managed storage explicitly, set storage_type to
+	// STORAGE_TYPE_MANAGED. Switching from managed to external checks that the
+	// schema's secret store is empty. After switching between external connections,
+	// earlier imports can remain visible until reconciliation. Switching to managed
+	// hides imported Unity Catalog entries. Reads can remove those entries, and
+	// remaining entries can prevent switching back. Reimport creates new entries
+	// with new IDs, so direct grants must be reapplied. Values remain in the
+	// external secret manager.
+	SecretStorage *SchemaInfo_SchemaSecretStorage
 	// A map of key-value properties attached to the securable.
 	Properties map[string]string
 	// A map of key-value properties attached to the securable.
@@ -195,10 +223,39 @@ type SchemaInfo struct {
 	// allowed for the metastore. Schemas that do not set their own value inherit
 	// the parent catalog's value.
 	CustomMaxRetentionHours *int64
+	// Secret storage for a schema directly under a catalog. Create returns the
+	// resolved storage, defaulting to managed when omitted. Nested schemas reject
+	// this setting and omit it on Create. A full GetSchema returns the external
+	// binding or a recorded explicit MANAGED selection. It omits an implicit
+	// managed default.
+	//
+	// On update, omitting this field preserves the binding. An empty object or
+	// STORAGE_TYPE_UNSPECIFIED without a connection name resets storage to the
+	// managed default. To request managed storage explicitly, set storage_type to
+	// STORAGE_TYPE_MANAGED. Switching from managed to external checks that the
+	// schema's secret store is empty. After switching between external connections,
+	// earlier imports can remain visible until reconciliation. Switching to managed
+	// hides imported Unity Catalog entries. Reads can remove those entries, and
+	// remaining entries can prevent switching back. Reimport creates new entries
+	// with new IDs, so direct grants must be reapplied. Values remain in the
+	// external secret manager.
+	SecretStorage *SchemaInfo_SchemaSecretStorage
 	// A map of key-value properties attached to the securable.
 	Properties map[string]string
 	// A map of key-value properties attached to the securable.
 	Options map[string]string
+}
+
+// Configures how secrets in a schema are stored..
+type SchemaInfo_SchemaSecretStorage struct {
+	// To bind external storage, set storage_type to STORAGE_TYPE_EXTERNAL and
+	// supply the secret-manager connection name. Omit the name for managed storage.
+	// Reads return the connection's current name when available. Updates resolve a
+	// supplied name at update time.
+	ConnectionName *string
+	// Whether secrets are managed by Databricks or imported from an external secret
+	// manager.
+	StorageType SchemaInfo_SchemaSecretStorage_StorageType
 }
 
 type UpdateSchemaRequest struct {
@@ -261,6 +318,23 @@ type UpdateSchemaRequest struct {
 	// allowed for the metastore. Schemas that do not set their own value inherit
 	// the parent catalog's value.
 	CustomMaxRetentionHours *int64
+	// Secret storage for a schema directly under a catalog. Create returns the
+	// resolved storage, defaulting to managed when omitted. Nested schemas reject
+	// this setting and omit it on Create. A full GetSchema returns the external
+	// binding or a recorded explicit MANAGED selection. It omits an implicit
+	// managed default.
+	//
+	// On update, omitting this field preserves the binding. An empty object or
+	// STORAGE_TYPE_UNSPECIFIED without a connection name resets storage to the
+	// managed default. To request managed storage explicitly, set storage_type to
+	// STORAGE_TYPE_MANAGED. Switching from managed to external checks that the
+	// schema's secret store is empty. After switching between external connections,
+	// earlier imports can remain visible until reconciliation. Switching to managed
+	// hides imported Unity Catalog entries. Reads can remove those entries, and
+	// remaining entries can prevent switching back. Reimport creates new entries
+	// with new IDs, so direct grants must be reapplied. Values remain in the
+	// external secret manager.
+	SecretStorage *SchemaInfo_SchemaSecretStorage
 	// A map of key-value properties attached to the securable.
 	Properties map[string]string
 	// A map of key-value properties attached to the securable.

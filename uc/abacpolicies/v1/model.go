@@ -275,8 +275,13 @@ type PolicyInfo struct {
 	// Unique identifier of the policy. This field is output only and is generated
 	// by the system.
 	Id *string `fieldmask:"id"`
-	// Type of the securable on which the policy is defined. Only `CATALOG`,
-	// `SCHEMA` and `TABLE` are supported at this moment. Required on create.
+	// Type of the securable on which the policy is defined. Supported types depend
+	// on `policy_type`: - Row filter and column mask policies support `METASTORE`,
+	// `CATALOG`, `SCHEMA` and `TABLE`. - Grant and deny policies support
+	// `METASTORE`, `CATALOG`, `SCHEMA`, `MODEL`, `MODEL_SERVICE`,
+	// `MODEL_PROVIDER_SERVICE`, `MCP_SERVICE`, `AGENT_SERVICE` and `SKILL`. -
+	// Service policies support `METASTORE`, `CATALOG`, `SCHEMA`, `MODEL_SERVICE`,
+	// `MODEL_PROVIDER_SERVICE` and `MCP_SERVICE`. Required on create.
 	OnSecurableType SecurableType `fieldmask:"on_securable_type"`
 	// Full name of the securable on which the policy is defined. Required on
 	// create.
@@ -408,17 +413,27 @@ type ServiceOptions struct {
 	// policy runs after all ranked policies on the request and before them on the
 	// response.
 	Rank *int `fieldmask:"rank"`
-	// Invocation phases in which the policy runs. SQL and Python function policies
-	// must specify both PRE_CALL and POST_CALL; the function distinguishes them
-	// with `event.type`.
+	// Invocation phases in which the policy runs. Required for every policy except
+	// SQL and Python function policies, which always run in both PRE_CALL and
+	// POST_CALL and distinguish them with `event.type`; for those, leave it unset
+	// or specify both.
 	Phases []ServiceOptions_ExecutionPhase `fieldmask:"phases"`
 	// Whether policy outcomes are enforced or only recorded.
 	Mode ServiceOptions_Mode `fieldmask:"mode"`
-	// Conversation history supplied to the policy evaluator. Supported only for
-	// policies on model services and model provider services, and requires the
+	// Conversation history made available to the policy evaluator. Supported only
+	// for policies on model services and model provider services, and requires the
 	// PRE_CALL phase unless the policy is external. Not supported for
-	// sensitive-data or HALLUCINATION policies. If unset, the entire conversation
-	// is supplied.
+	// sensitive-data or HALLUCINATION policies.
+	//
+	// How the window applies depends on the policy: - LLM judges (built-in and
+	// custom) evaluate the windowed conversation in PRE_CALL. In POST_CALL they
+	// evaluate only the response. - External policies receive the model request
+	// trimmed to the window, in both phases. - SQL and Python functions receive the
+	// windowed conversation in `event.context.conversation`, in both phases. The
+	// rest of `event` is not trimmed.
+	//
+	// If unset, the entire conversation is made available, the same as an empty
+	// window.
 	ConversationWindow *ServiceOptions_ConversationWindow `fieldmask:"conversation_window"`
 	// How POST_CALL policies are evaluated on streamed responses. If unset,
 	// responses use full response evaluation (FULLY_BUFFERED) and do not stream.

@@ -1109,6 +1109,17 @@ type ServedModel struct {
 	// The maximum provisioned concurrency that the endpoint can scale up to. Do not
 	// use if workload_size is specified.
 	MaxProvisionedConcurrency *int
+	// The minimum number of replicas (GPU instances serving the model) that a
+	// custom model on GPU can scale down to. Defaults to 0, and must be 0 with
+	// scale-to-zero. Running replicas can briefly fall below it during startup and
+	// recovery. Do not use if workload_size is specified. If provisioned
+	// concurrency is also set, it must match.
+	MinReplicas *int
+	// The maximum number of replicas (GPU instances serving the model) that a
+	// custom model on GPU can scale up to. Running replicas can briefly exceed it
+	// during updates. Do not use if workload_size is specified. If provisioned
+	// concurrency is also set, it must match.
+	MaxReplicas *int
 	// The workload size of the served entity. The workload size corresponds to a
 	// range of provisioned concurrency that the compute autoscales between. A
 	// single unit of provisioned concurrency can process one request at a time.

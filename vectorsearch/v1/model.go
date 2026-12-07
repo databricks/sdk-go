@@ -448,7 +448,8 @@ type EndpointScalingInfo struct {
 	// Estimated time at which the in-progress scaling change will complete, in
 	// milliseconds since the Unix epoch. The estimate may change as the scaling
 	// change progresses. Unset when no scaling change is in progress, when no
-	// estimate is available, or when the change is delayed (see `delayed_reason`).
+	// current estimate is available, or when the change is delayed (see
+	// `delayed_reason`).
 	EstimatedCompletionTimestamp *int64
 	// Current phase of the in-progress scaling change. Unset when no scaling change
 	// is in progress or the phase is not available.
@@ -560,11 +561,11 @@ type MapStringValueEntry struct {
 // Metric specification.
 type Metric struct {
 	// Metric name. Supported metrics include: `EndpointHealthStatus`,
-	// `EndpointConcurrency`, `IndexRequestCount`, `IndexRequestLatency`,
-	// `IndexRequestErrorSourceCount`, `IndexRequestGuidanceCount`,
-	// `IndexRequestGuidancePeakRate`, `IndexIngestedRows`, and `IndexEmbeddedRows`.
-	// An unknown name is rejected with an error that lists the available metric
-	// names.
+	// `IndexRequestCount`, `IndexRequestLatency`, `IndexRequestErrorSourceCount`,
+	// `IndexRequestGuidanceCount`, `IndexRequestGuidancePeakRate`,
+	// `IndexIngestedRows`, and `IndexEmbeddedRows`. Availability depends on the
+	// endpoint type and region. An unknown name is rejected with an error that
+	// lists the available metric names.
 	Name *string
 	// Labels that restrict the metric to matching series, for example to a single
 	// index. Endpoint-level metrics do not accept labels.

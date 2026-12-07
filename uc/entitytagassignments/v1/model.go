@@ -26,7 +26,9 @@ type DeleteEntityTagAssignmentRequest struct {
 	EntityName *string
 	// Required. The key of the tag to delete
 	TagKey *string
-	// The type of the entity to which the tag is assigned.
+	// The type of the entity to which the tag is assigned. Canonical values are
+	// plural, kebab-case strings, e.g. "catalogs", "schemas", "tables", "volumes",
+	// "model-versions", "model-services", "mcp-services".
 	EntityType *string
 }
 
@@ -38,7 +40,9 @@ type EntityTagAssignment struct {
 	TagKey *string `fieldmask:"tag_key"`
 	// The value of the tag
 	TagValue *string `fieldmask:"tag_value"`
-	// The type of the entity to which the tag is assigned.
+	// The type of the entity to which the tag is assigned. Canonical values are
+	// plural, kebab-case strings, e.g. "catalogs", "schemas", "tables", "volumes",
+	// "model-versions", "model-services", "mcp-services".
 	EntityType *string `fieldmask:"entity_type"`
 	// The timestamp when the tag assignment was last updated
 	UpdateTime *types.Time `fieldmask:"update_time"`
@@ -54,7 +58,9 @@ type GetEntityTagAssignmentRequest struct {
 	EntityName *string
 	// Required. The key of the tag
 	TagKey *string
-	// The type of the entity to which the tag is assigned.
+	// The type of the entity to which the tag is assigned. Canonical values are
+	// plural, kebab-case strings, e.g. "catalogs", "schemas", "tables", "volumes",
+	// "model-versions", "model-services", "mcp-services".
 	EntityType *string
 }
 
@@ -66,7 +72,9 @@ type ListEntityTagAssignmentsRequest struct {
 	MaxResults *int
 	// Optional. Pagination token to retrieve the next page of results
 	PageToken *string
-	// The type of the entity to which the tag is assigned.
+	// The type of the entity to which the tag is assigned. Canonical values are
+	// plural, kebab-case strings, e.g. "catalogs", "schemas", "tables", "volumes",
+	// "model-versions", "model-services", "mcp-services".
 	EntityType *string
 }
 

@@ -28,8 +28,11 @@ const (
 	ConnectionType_PowerBi             ConnectionType = "POWER_BI"
 	ConnectionType_Dynamics365         ConnectionType = "DYNAMICS365"
 	ConnectionType_Confluence          ConnectionType = "CONFLUENCE"
-	ConnectionType_Jdbc                ConnectionType = "JDBC"
-	ConnectionType_MetaMarketing       ConnectionType = "META_MARKETING"
+	// Connection to a dbt platform account (formerly dbt Cloud) that the Lakeflow
+	// Jobs dbt platform task uses to trigger and monitor dbt platform jobs.
+	ConnectionType_DbtPlatform   ConnectionType = "DBT_PLATFORM"
+	ConnectionType_Jdbc          ConnectionType = "JDBC"
+	ConnectionType_MetaMarketing ConnectionType = "META_MARKETING"
 	// Connection to Google Ads for accessing advertising data.
 	ConnectionType_GoogleAds ConnectionType = "GOOGLE_ADS"
 	// Connection to TikTok Ads for accessing advertising data.

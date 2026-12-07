@@ -172,7 +172,8 @@ type ExtractMemoriesRequest struct {
 	SessionStore *string
 	// Identifier of the session whose transcript is distilled into memories.
 	SessionId *string
-	// Instructions steering what is extracted from the session.
+	// Instructions steering what is extracted from the session. The value can be at
+	// most 10,000 characters long.
 	Instructions *string
 	// When true, extract and return the entries without writing them to the memory
 	// store. Defaults to false, which persists the extracted entries and returns
@@ -305,9 +306,10 @@ type ListManagedMemoryEntriesRequest struct {
 	ActorId *string
 	// Optional path prefix used to restrict entries within the actor partition.
 	PathPrefix *string
-	// Deprecated: the service will ignore this filter. Until then, when set, only
-	// entries with this exact `session_id` are returned, and omitted-session
-	// (cross-session) entries are not included. Ignored when path is set.
+	// Deprecated: ignored where the service ignores `session_id`. Otherwise, when
+	// set, only entries with this exact `session_id` are returned, and
+	// omitted-session (cross-session) entries are not included. Ignored when path
+	// is set.
 	SessionId *string
 	// Controls whether each returned entry includes memory content. Defaults to
 	// `FULL`.
@@ -432,7 +434,7 @@ type ListSessionsRequest struct {
 	PageSize *int
 	// Token returned by a previous list request.
 	PageToken *string
-	// Filter expression. Supported fields include `actor_id` and `metadata`; for
+	// Filter expression. The only supported expression is `actor_id` equality; for
 	// example, `actor_id = "support-customer-123"`.
 	Filter *string
 	// Sort order. Defaults to `last_activity_time desc`. Page-token continuation is
@@ -465,12 +467,13 @@ type ManagedMemoryEntry struct {
 	// Customer-provided identifier for the actor whose memory this entry
 	// represents.
 	ActorId *string `fieldmask:"actor_id"`
-	// Deprecated: memory entries will be identified by `(actor_id, path)`, and the
-	// service will ignore this field on writes and omit it from responses. Until
-	// then, an omitted value means the entry applies across the actor's sessions.
+	// Deprecated: memory entries are identified by `(actor_id, path)`. Where the
+	// service ignores this field, writes store no session and responses omit it.
+	// Otherwise, an omitted value means the entry applies across the actor's
+	// sessions.
 	SessionId *string `fieldmask:"session_id"`
 	// Absolute, case-sensitive path identifying the entry within its actor and,
-	// until the deprecated `session_id` is ignored, its optional session. Paths
+	// where the deprecated `session_id` is not ignored, its optional session. Paths
 	// must begin with `/` and must not contain empty, `.` or `..` segments.
 	Path *string `fieldmask:"path"`
 	// Optional free-form memory content.
@@ -544,7 +547,7 @@ type PopSessionItemRequest struct {
 
 // Response containing the popped item..
 type PopSessionItemResponse struct {
-	// Removed item, if any.
+	// Removed item, if any. Unset when the session has no items.
 	Item *SessionItem
 }
 
@@ -594,9 +597,9 @@ type SearchManagedMemoryEntriesRequest struct {
 	// Reserved for pagination compatibility. The server currently ignores this
 	// field because Search returns a ranked top-N result set.
 	PageToken *string
-	// Deprecated: the service will ignore this filter. Until then, when set, only
-	// entries with this exact `session_id` are searched, and omitted-session
-	// (cross-session) entries are not included.
+	// Deprecated: ignored where the service ignores `session_id`. Otherwise, when
+	// set, only entries with this exact `session_id` are searched, and
+	// omitted-session (cross-session) entries are not included.
 	SessionId *string
 	// Optional absolute, case-sensitive path prefix used to restrict searched
 	// entries within the actor partition. The prefix must begin with `/` and must
@@ -620,7 +623,9 @@ type SearchManagedMemoryEntriesResponse struct {
 	Results []ManagedMemoryEntrySearchResult
 }
 
-// A durable logical interaction stored within a Session Store..
+// A durable interaction with an agent, stored as an ordered history of items in
+// a session store. A session can be a root, a child of another session, or an
+// independent fork..
 type Session struct {
 	// Unique session ID. The service generates a UUID unless the caller supplies
 	// `CreateSessionRequest.session_id`.
@@ -738,7 +743,8 @@ type UpdateSessionRequest struct {
 	// Session to update.
 	Session *Session
 	// Fields to update. Only `metadata` is mutable; any other path returns
-	// `INVALID_PARAMETER_VALUE`.
+	// `INVALID_PARAMETER_VALUE`. The supplied `metadata` map replaces the session's
+	// labels; an empty map clears them.
 	UpdateMask *types.FieldMask[Session]
 }
 

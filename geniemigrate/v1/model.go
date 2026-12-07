@@ -18,8 +18,7 @@ const (
 	ConversionRunErrorCode_ConversionRunErrorCodeSubmitRejected ConversionRunErrorCode = "CONVERSION_RUN_ERROR_CODE_SUBMIT_REJECTED"
 	// The background job ended with files still not converted.
 	ConversionRunErrorCode_ConversionRunErrorCodeJobFailed ConversionRunErrorCode = "CONVERSION_RUN_ERROR_CODE_JOB_FAILED"
-	// The run could no longer be tracked to completion. Its operation record
-	// remains available.
+	// The run could no longer be tracked to completion.
 	ConversionRunErrorCode_ConversionRunErrorCodeExpired ConversionRunErrorCode = "CONVERSION_RUN_ERROR_CODE_EXPIRED"
 )
 
@@ -34,7 +33,7 @@ const (
 	ConversionRunState_ConversionRunStateCompleted ConversionRunState = "CONVERSION_RUN_STATE_COMPLETED"
 	// The run was cancelled.
 	ConversionRunState_ConversionRunStateCancelled ConversionRunState = "CONVERSION_RUN_STATE_CANCELLED"
-	// The run ended without converting all its files. See `error_code`.
+	// The run failed. See `error_code`.
 	ConversionRunState_ConversionRunStateFailed ConversionRunState = "CONVERSION_RUN_STATE_FAILED"
 )
 
@@ -499,16 +498,24 @@ const (
 	TargetFramework_TargetFrameworkPyspark TargetFramework = "TARGET_FRAMEWORK_PYSPARK"
 )
 
+// Whether skills are discovered automatically or selected explicitly.
+type SkillSelection_Mode string
+
+const (
+	SkillSelection_Mode_Unspecified SkillSelection_Mode = ""
+	// Use only the skills in `paths`, or no custom skills when `paths` is empty.
+	SkillSelection_Mode_Explicit SkillSelection_Mode = "EXPLICIT"
+	// Discover skills automatically.
+	SkillSelection_Mode_Auto SkillSelection_Mode = "AUTO"
+)
+
 // The request to add workspace files to a migration project..
 type AddProjectFilesRequest struct {
 	// The resource name of the project, in the format `projects/{project_id}`. For
 	// example, `projects/123`.
 	Name *string
-	// The files to add, each identified by `workspace.path` or
-	// `workspace.object_id`. Send at most 500 files per request. Duplicate files,
-	// and requests that exceed a file-count limit, return
-	// `INVALID_PARAMETER_VALUE`. Files already in the project aren't overwritten.
-	// An empty list changes nothing.
+	// The files to add, at most 500 per request. List each file once. Files already
+	// in the project are skipped and keep their conversion results.
 	Sources []SourceFileRef
 }
 
@@ -528,6 +535,13 @@ type ApiError struct {
 	Details    []json.RawMessage
 }
 
+// A custom skill file that was read during the source file's conversion..
+type AppliedSkill struct {
+	// The workspace path of the skill file. For example,
+	// `/Workspace/Users/someone@example.com/.assistant/skills/my-skill/SKILL.md`.
+	Path *string
+}
+
 // The request message for `CancelOperation` method..
 type CancelOperationRequest struct {
 	// The name of the operation resource to be cancelled.
@@ -544,17 +558,16 @@ type ConversionRun struct {
 	State ConversionRunState
 	// Why the run failed. Set only when `state` is `CONVERSION_RUN_STATE_FAILED`.
 	ErrorCode ConversionRunErrorCode
-	// The files in this run, at most 500, each with its status in this run. Later
-	// conversions and reviews can change `ProjectFile.status` but don't change this
-	// list.
+	// The files in this run, each with its status in this run. Later conversions
+	// and reviews change `ProjectFile.status`, not this list.
 	Files []ConversionRunFile
 	// The time the run was accepted, before its background job started.
 	CreateTime *types.Time
 	// The time the run ended. Absent while the run is active.
 	EndTime *types.Time
-	// The skill folders that the run was started with. Empty if the run discovers
-	// skills automatically.
-	SkillPaths []string
+	// The custom skill selection for this run. `EXPLICIT` with no `paths` means the
+	// run used no custom skills.
+	SkillSelection *SkillSelection
 }
 
 // A file in a conversion run..
@@ -574,28 +587,22 @@ type ConvertProjectFilesRequest struct {
 	Parent *string
 	// Whether to convert each selected file from scratch instead of continuing from
 	// its previous results (changes, to-do items, blockers, and notes). Supported
-	// only for projects whose target framework is `TARGET_FRAMEWORK_SQL`; other
-	// projects return `INVALID_PARAMETER_VALUE`. Defaults to `false`.
+	// only for SQL-source projects with target framework `TARGET_FRAMEWORK_SQL` or
+	// `TARGET_FRAMEWORK_PYSPARK`. Defaults to `false`.
 	StartOver *bool
-	// The files to convert, in the format `projects/{project_id}/files/{file_id}`.
-	// For example, `projects/123/files/789`. All files must belong to `parent`. At
-	// most 500 files; a workspace can set a lower limit, and requests over it
-	// return `INVALID_PARAMETER_VALUE`.
+	// The files to convert, 1 to 500 per request, in the format
+	// `projects/{project_id}/files/{file_id}`. For example,
+	// `projects/123/files/789`. All files must belong to `parent`.
 	Names []string
-	// Custom skills that the conversion can use, as workspace paths of skill
-	// folders. Each folder must contain a `SKILL.md` file and be directly inside a
-	// skills folder: `<home>/.assistant/skills`, `/Workspace/.assistant/skills`, or
-	// another configured skills folder. At most 10 paths, which together must fit
-	// in 1000 bytes when encoded as a JSON array. Larger values return
-	// `INVALID_PARAMETER_VALUE`. If empty, the conversion discovers skills
-	// automatically.
-	SkillPaths []string
+	// Which custom skills the conversion uses. Omit it to discover skills
+	// automatically. To use only specific skills, or none, set `mode` to `EXPLICIT`
+	// and list the skill folders in `paths`.
+	SkillSelection *SkillSelection
 }
 
 // The result of a completed conversion..
 type ConvertProjectFilesResponse struct {
-	// The completed conversion run. Each file's outcome is in `run.files`; a
-	// completed run can include files that failed to convert.
+	// The completed conversion run. Each file's outcome is in `run.files`.
 	Run *ConversionRun
 }
 
@@ -647,10 +654,8 @@ type ListProjectFilesRequest struct {
 	// The resource name of the project, in the format `projects/{project_id}`. For
 	// example, `projects/123`.
 	Parent *string
-	// The maximum number of files to return, at most 500. If omitted, zero, or
-	// negative, the server chooses. The server can return a different number of
-	// files than requested, so keep requesting pages until `next_page_token` is
-	// empty.
+	// The maximum number of files to return. Defaults to 500 if omitted, zero, or
+	// negative.
 	PageSize *int
 	// The `next_page_token` from a previous response. Omit it for the first page.
 	// Use it only with the same `parent`.
@@ -665,18 +670,17 @@ type ListProjectFilesResponse struct {
 	NextPageToken *string
 }
 
-// The request to list the migration projects in a workspace folder..
+// The request to list the migration projects in a workspace..
 type ListProjectsRequest struct {
 	// The maximum number of projects to return, at most 500. Defaults to 100 if
-	// omitted, zero, or negative. A page can have fewer projects than requested, or
-	// none, even when more pages follow.
+	// omitted, zero, or negative.
 	PageSize *int
 	// The `next_page_token` from a previous response. Omit it for the first page.
 	// Use the same `filter` for every page.
 	PageToken *string
-	// The folder to list, as `folder = "folders/{folder_id}"`. For example, `folder
-	// = "folders/456"`. No other filter is supported. Defaults to the caller's home
-	// folder.
+	// Lists only the projects directly in this folder, as `folder =
+	// "folders/{folder_id}"`. For example, `folder = "folders/456"`. No other
+	// filter is supported.
 	Filter *string
 }
 
@@ -764,21 +768,17 @@ type Project struct {
 	// The workspace folder that contains the project, in the format
 	// `folders/{folder_id}`. For example, `folders/456`. If omitted on create,
 	// defaults to the caller's home folder. `UpdateProject` can't change it, but
-	// moving the project in the workspace does. Returned when available. Converted
-	// files are written to `project_config.destination_location`, which can be a
-	// different folder.
+	// moving the project in the workspace does. Converted files go to
+	// `project_config.destination_location`.
 	Folder *string `fieldmask:"folder"`
-	// The conversion settings of the project. Required on create. Returned by
-	// `CreateProject`, `GetProject`, and `UpdateProject`, but not by
+	// The conversion settings of the project. Required on create. Not returned by
 	// `ListProjects`.
 	ProjectConfig *ProjectConfig `fieldmask:"project_config"`
 	// The display name of the project. Required on create, and can't be blank.
 	DisplayName *string `fieldmask:"display_name"`
-	// The time the project was created, if available. Can be absent from
-	// `CreateProject` and `UpdateProject` responses.
+	// The time the project was created.
 	CreateTime *types.Time `fieldmask:"create_time"`
-	// The time the project was last modified, if available. Can be absent from
-	// `CreateProject` and `UpdateProject` responses.
+	// The time the project was last modified.
 	UpdateTime *types.Time `fieldmask:"update_time"`
 	// Whether the source dialect and target framework are locked. They lock after a
 	// conversion or analysis runs on the project. Other settings stay editable.
@@ -805,38 +805,32 @@ type ProjectConfig struct {
 	LineageLocation *Location `fieldmask:"lineage_location"`
 }
 
-// A source file in a migration project, with its latest conversion results. The
-// service sets the conversion results. To accept the converted output, call
-// `ReviewProjectFiles`; to undo that, call `UnreviewProjectFiles`. Neither
-// method changes the conversion results..
+// A source file in a migration project, with its latest conversion results. To
+// accept the converted output, call `ReviewProjectFiles`..
 type ProjectFile struct {
 	// The file's latest conversion status across all runs. For its status in a
 	// specific run, read `ConversionRun.files` in that run's operation metadata.
 	Status FileStatus
-	// The kind of the converted file, when recorded.
+	// The kind of the converted file.
 	DestinationKind DestinationKind
-	// The changes made during conversion. Returned only by `GetProjectFile`, which
-	// reads them from the converted file.
+	// The changes made during conversion. Returned only by `GetProjectFile`.
 	Changes []string
 	// Follow-up work (to-do items) identified during conversion. Returned only by
-	// `GetProjectFile`, which reads them from the converted file.
+	// `GetProjectFile`.
 	Todos []string
-	// Issues that block the conversion. Returned only by `GetProjectFile`, which
-	// reads them from the converted file.
+	// Issues that block the conversion. Returned only by `GetProjectFile`.
 	Blockers []string
 	// The error reported for this file, if any. `GetProjectFile` returns the error
-	// stored with the converted file when available, and otherwise the latest error
-	// recorded for the project file.
+	// saved with the converted file when there is one.
 	ErrorMessage *string
 	// The resource name of the file, in the format
 	// `projects/{project_id}/files/{file_id}`. For example,
-	// `projects/123/files/789`. The server assigns `file_id`, an opaque value of at
-	// most 63 characters.
+	// `projects/123/files/789`. The server assigns `file_id`; treat it as opaque.
 	Name *string
 	// The Databricks job or pipeline that conversion created for this file, if any.
 	DestinationResource *DestinationResource
 	// Informational notes about the conversion that need no decision. Returned only
-	// by `GetProjectFile`, which reads them from the converted file.
+	// by `GetProjectFile`.
 	Notes []string
 	// Whether the file has conversion notes. Returned by `ListProjectFiles`; call
 	// `GetProjectFile` to read the notes.
@@ -848,6 +842,9 @@ type ProjectFile struct {
 	// The location of the asset that this file was derived from. Absent if the file
 	// wasn't derived from another asset.
 	DerivedFrom *Location
+	// The custom skill files that the conversion read for this file, in the order
+	// they were first read.
+	AppliedSkills []AppliedSkill
 }
 
 // The request to remove files from a migration project..
@@ -855,10 +852,9 @@ type RemoveProjectFilesRequest struct {
 	// The resource name of the project, in the format `projects/{project_id}`. For
 	// example, `projects/123`.
 	Name *string
-	// The files to remove, by `ProjectFile.name`. For example,
-	// `projects/123/files/789`. Every file must belong to the project in `name`. An
-	// empty list changes nothing. Send at most 10 files per request, the default
-	// limit. Requests over a project's limit return `INVALID_PARAMETER_VALUE`.
+	// The files to remove, by `ProjectFile.name`, at most 10 per request. For
+	// example, `projects/123/files/789`. Every file must belong to the project in
+	// `name`.
 	Names []string
 }
 
@@ -880,11 +876,22 @@ type ReviewProjectFilesRequest struct {
 	Names []string
 }
 
-// The files reviewed by `ReviewProjectFiles`, in request order..
+// The response to `ReviewProjectFiles`..
 type ReviewProjectFilesResponse struct {
-	// The reviewed files, in request order. To read a file's changes, to-do items,
-	// blockers, and notes, call `GetProjectFile`.
+	// The reviewed files, in request order.
 	ProjectFiles []ProjectFile
+}
+
+// How a conversion chooses custom skills..
+type SkillSelection struct {
+	// Defaults to automatic discovery. `paths` must be empty unless the mode is
+	// `EXPLICIT`.
+	Mode SkillSelection_Mode
+	// Custom skills to use in `EXPLICIT` mode, as workspace paths of skill folders.
+	// Each folder must contain a `SKILL.md` file and be directly inside a skills
+	// folder, such as `<home>/.assistant/skills` or `/Workspace/.assistant/skills`.
+	// At most 10 paths. An empty list selects no custom skills.
+	Paths []string
 }
 
 // A reference to a source file in the workspace. Set `workspace.path` or
@@ -892,8 +899,8 @@ type ReviewProjectFilesResponse struct {
 // "/Workspace/Shared/migration/source.sql"}}`..
 type SourceFileRef struct {
 	Ref isSourceFileRef_Ref
-	// The location of the asset that this file was derived from, if any. Used only
-	// by `AddProjectFiles`, and can't be changed after the file is added.
+	// The location of the asset that this file was derived from, if any. Can't be
+	// changed after the file is added.
 	DerivedFrom *Location
 }
 
@@ -921,10 +928,9 @@ type UnreviewProjectFilesRequest struct {
 	Names []string
 }
 
-// The files unreviewed by `UnreviewProjectFiles`, in request order..
+// The response to `UnreviewProjectFiles`..
 type UnreviewProjectFilesResponse struct {
-	// The unreviewed files, in request order. To read a file's changes, to-do
-	// items, blockers, and notes, call `GetProjectFile`.
+	// The unreviewed files, in request order.
 	ProjectFiles []ProjectFile
 }
 

@@ -2027,6 +2027,12 @@ type ComputeSpec struct {
 	// Legacy alias for `accelerator_pool_id`. Use `accelerator_pool_id` for new
 	// configurations. If both fields are set, they must contain the same ID.
 	ProvisionedCapacityId *string
+	// ID of the GPU Pool to use for this deployment. The pool must be accessible in
+	// the workspace and support the requested accelerator type. An invalid or
+	// inaccessible pool is rejected and the workload will not fall back to
+	// on-demand capacity. When omitted, the workspace's default capacity selection
+	// applies.
+	AcceleratorPoolId *string
 }
 
 type ConditionTask struct {
@@ -5567,6 +5573,8 @@ type RunTask_Task_DbtCloudTask struct {
 func (*RunTask_Task_DbtCloudTask) isRunTask_Task() {}
 
 // RunTask_Task_DbtPlatformTask selects DbtPlatformTask for RunTask.Task.
+// The task triggers a dbt platform job when the `dbt_platform_task` field is
+// present.
 type RunTask_Task_DbtPlatformTask struct {
 	DbtPlatformTask DbtPlatformTask
 }
@@ -5867,6 +5875,8 @@ type RunTaskSettings_Task_DbtCloudTask struct {
 func (*RunTaskSettings_Task_DbtCloudTask) isRunTaskSettings_Task() {}
 
 // RunTaskSettings_Task_DbtPlatformTask selects DbtPlatformTask for RunTaskSettings.Task.
+// The task triggers a dbt platform job when the `dbt_platform_task` field is
+// present.
 type RunTaskSettings_Task_DbtPlatformTask struct {
 	DbtPlatformTask DbtPlatformTask
 }
@@ -6057,6 +6067,24 @@ type SqlConditionConfiguration struct {
 	// should set this explicitly — explicit
 	// `SQL_CONDITION_TRIGGER_MODE_UNSPECIFIED` is rejected at validation.
 	TriggerMode SqlConditionTriggerMode
+	// A SQL file to evaluate as the trigger condition. The file is read at every
+	// evaluation, as the job's run-as identity, and must contain exactly one SQL
+	// statement. Exactly one of `sql_query_id` or `file` must be set.
+	File *SqlConditionFile
+}
+
+// A SQL file used as a trigger condition..
+type SqlConditionFile struct {
+	// Absolute path of the SQL file in the workspace, for example
+	// `/Workspace/Users/someone@example.com/conditions/orders_ready.sql`. The path
+	// must start with `/Workspace/`.
+	Path *string
+	// Where the SQL file is stored. Only `WORKSPACE` is supported. When unset,
+	// `WORKSPACE` is used.
+	//
+	// * `WORKSPACE`: SQL file is located in the <Databricks> workspace. * `GIT`:
+	// Not supported for SQL conditions.
+	Source Source
 }
 
 // SQL condition evaluation details captured at the time the run was triggered.
@@ -6821,6 +6849,8 @@ type TaskSettings_Task_DbtCloudTask struct {
 func (*TaskSettings_Task_DbtCloudTask) isTaskSettings_Task() {}
 
 // TaskSettings_Task_DbtPlatformTask selects DbtPlatformTask for TaskSettings.Task.
+// The task triggers a dbt platform job when the `dbt_platform_task` field is
+// present.
 type TaskSettings_Task_DbtPlatformTask struct {
 	DbtPlatformTask DbtPlatformTask
 }

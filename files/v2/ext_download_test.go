@@ -940,3 +940,35 @@ func TestDownloadURLMintEndsWithTheRangeBudget(t *testing.T) {
 		t.Errorf("the range took %v, want it to end near its %v budget", took, e.tun.cpRetryTimeout)
 	}
 }
+
+func TestDownload_gzipEncodedFileFromTheWorkspaceIsReturnedAsStored(t *testing.T) {
+	// Files API hosts use the client's own transport, not the presigned one,
+	// and must not decode the file either, nor resume at a decoded offset.
+	stored := gzipStored(t, 5000)
+	fs, e := newFileServer(t, stored)
+	fs.respond = func(call int, w http.ResponseWriter, _ *http.Request, body []byte) bool {
+		w.Header().Set("Content-Encoding", "gzip")
+		if call == 1 {
+			cutAfter(w, body, 1000)
+			return true
+		}
+		return false
+	}
+	d, err := workspaceDownload(t, e)
+	noErr(t, err)
+	if d.contentLength != int64(len(stored)) {
+		t.Errorf("Content-Length = %d, want the stored length %d", d.contentLength, len(stored))
+	}
+	got, err := io.ReadAll(d)
+	noErr(t, err)
+	eqBytes(t, got, stored)
+	reqs := fs.requests()
+	if len(reqs) != 2 || reqs[1].Get("Range") != "bytes=1000-" {
+		t.Fatalf("requests = %d, resume Range = %q; want 2 and bytes=1000-", len(reqs), reqs[len(reqs)-1].Get("Range"))
+	}
+	for i, req := range reqs {
+		if got := req.Get("Accept-Encoding"); got != "gzip" {
+			t.Errorf("GET %d Accept-Encoding = %q, want gzip", i+1, got)
+		}
+	}
+}

@@ -4233,6 +4233,8 @@ type servedModelWire struct {
 	MaxProvisionedThroughput  *int                  `json:"max_provisioned_throughput,omitempty"`
 	MinProvisionedConcurrency *int                  `json:"min_provisioned_concurrency,omitempty"`
 	MaxProvisionedConcurrency *int                  `json:"max_provisioned_concurrency,omitempty"`
+	MinReplicas               *int                  `json:"min_replicas,omitempty"`
+	MaxReplicas               *int                  `json:"max_replicas,omitempty"`
 	WorkloadSize              *string               `json:"workload_size,omitempty"`
 	ProvisionedModelUnits     *wireInt64            `json:"provisioned_model_units,omitempty"`
 	BurstScalingEnabled       *bool                 `json:"burst_scaling_enabled,omitempty"`
@@ -4280,6 +4282,8 @@ func servedModelToWire(v *ServedModel) (*servedModelWire, error) {
 		MaxProvisionedThroughput:  v.MaxProvisionedThroughput,
 		MinProvisionedConcurrency: v.MinProvisionedConcurrency,
 		MaxProvisionedConcurrency: v.MaxProvisionedConcurrency,
+		MinReplicas:               v.MinReplicas,
+		MaxReplicas:               v.MaxReplicas,
 		WorkloadSize:              v.WorkloadSize,
 		ProvisionedModelUnits:     provisionedModelUnitsWireValue,
 		BurstScalingEnabled:       v.BurstScalingEnabled,
@@ -4328,6 +4332,8 @@ func servedModelFromWire(w *servedModelWire) (*ServedModel, error) {
 		MaxProvisionedThroughput:  w.MaxProvisionedThroughput,
 		MinProvisionedConcurrency: w.MinProvisionedConcurrency,
 		MaxProvisionedConcurrency: w.MaxProvisionedConcurrency,
+		MinReplicas:               w.MinReplicas,
+		MaxReplicas:               w.MaxReplicas,
 		WorkloadSize:              w.WorkloadSize,
 		ProvisionedModelUnits:     provisionedModelUnitsPublicValue,
 		BurstScalingEnabled:       w.BurstScalingEnabled,

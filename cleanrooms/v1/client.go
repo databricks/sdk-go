@@ -323,7 +323,10 @@ func (c *internalClient) CreateCleanRoomAsset(ctx context.Context, req CreateCle
 	return resp, nil
 }
 
-// Submit an asset review
+// Submit a review of the latest asset version on behalf of the caller's
+// collaborator. The caller must have the MODIFY CLEAN ROOM privilege. The
+// review etag must match the latest version; reviews of earlier versions are
+// rejected.
 func (c *internalClient) CreateCleanRoomAssetReview(ctx context.Context, req CreateCleanRoomAssetReviewRequest, opts ...call.Option) (*CreateCleanRoomAssetReviewResponse, error) {
 	wireReq, err := createCleanRoomAssetReviewRequestToWire(&req)
 	if err != nil {
@@ -403,7 +406,9 @@ func (c *internalClient) CreateCleanRoomAssetReview(ctx context.Context, req Cre
 	return resp, nil
 }
 
-// Create an auto-approval rule
+// Create an auto-approval rule owned by the caller's collaborator. The caller
+// must own the clean room or have the MANAGE privilege. Auto-approval rules are
+// not supported in packaged clean rooms.
 func (c *internalClient) CreateCleanRoomAutoApprovalRule(ctx context.Context, req CreateCleanRoomAutoApprovalRuleRequest, opts ...call.Option) (*CleanRoomAutoApprovalRule, error) {
 	wireReq, err := createCleanRoomAutoApprovalRuleRequestToWire(&req)
 	if err != nil {
@@ -672,7 +677,8 @@ func (c *internalClient) DeleteCleanRoomAsset(ctx context.Context, req DeleteCle
 	return resp, nil
 }
 
-// Delete a auto-approval rule by rule ID
+// Delete an auto-approval rule owned by the caller's collaborator. The caller
+// must own the clean room or have the MANAGE privilege.
 func (c *internalClient) DeleteCleanRoomAutoApprovalRule(ctx context.Context, req DeleteCleanRoomAutoApprovalRuleRequest, opts ...call.Option) error {
 
 	headers := http.Header{}
@@ -861,7 +867,8 @@ func (c *internalClient) GetCleanRoomAsset(ctx context.Context, req GetCleanRoom
 	return resp, nil
 }
 
-// Get a specific revision of an asset
+// Retrieve an asset as it was stored at the revision identified by the etag.
+// The request returns NOT_FOUND if the asset or etag does not exist.
 func (c *internalClient) GetCleanRoomAssetRevision(ctx context.Context, req GetCleanRoomAssetRevisionRequest, opts ...call.Option) (*CleanRoomAsset, error) {
 
 	headers := http.Header{}
@@ -1003,7 +1010,9 @@ func (c *internalClient) GetCleanRoomAutoApprovalRule(ctx context.Context, req G
 	return resp, nil
 }
 
-// List revisions for an asset
+// List the stored versions of an asset, ordered from newest to oldest. Each
+// notebook version is identified by its etag, which can be used to retrieve
+// that revision.
 func (c *internalClient) ListCleanRoomAssetRevisions(ctx context.Context, req ListCleanRoomAssetRevisionsRequest, opts ...call.Option) (*ListCleanRoomAssetRevisionsResponse, error) {
 	wireReq, err := listCleanRoomAssetRevisionsRequestToWire(&req)
 	if err != nil {
@@ -1237,7 +1246,8 @@ func (c *internalClient) ListCleanRoomAssetsIter(ctx context.Context, req ListCl
 	}
 }
 
-// List all auto-approval rules for the caller
+// List the auto-approval rules owned by the caller's collaborator in the clean
+// room, newest first. Rules owned by other collaborators are not returned.
 func (c *internalClient) ListCleanRoomAutoApprovalRules(ctx context.Context, req ListCleanRoomAutoApprovalRulesRequest, opts ...call.Option) (*ListCleanRoomAutoApprovalRulesResponse, error) {
 	wireReq, err := listCleanRoomAutoApprovalRulesRequestToWire(&req)
 	if err != nil {
@@ -1858,7 +1868,8 @@ func (c *internalClient) UpdateCleanRoomAsset(ctx context.Context, req UpdateCle
 	return resp, nil
 }
 
-// Update a auto-approval rule by rule ID
+// Auto-approval rules are currently immutable. This method returns
+// NOT_IMPLEMENTED. To change a rule, delete it and create a new rule.
 func (c *internalClient) UpdateCleanRoomAutoApprovalRule(ctx context.Context, req UpdateCleanRoomAutoApprovalRuleRequest, opts ...call.Option) (*CleanRoomAutoApprovalRule, error) {
 	wireReq, err := updateCleanRoomAutoApprovalRuleRequestToWire(&req)
 	if err != nil {

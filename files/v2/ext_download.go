@@ -306,6 +306,11 @@ func (e *urlExpiredError) Unwrap() error { return e.err }
 func (e *engine) getRangeOnce(ctx, mintCtx context.Context, dc *downloadContext, onWorkspace bool, requested byteRange, ifUnmodifiedSince string, expectedLength int64) (*http.Response, error) {
 	headers := http.Header{}
 	headers.Set("Accept", "application/octet-stream")
+	// A file comes back as stored, so its Content-Length and ranges count the
+	// stored bytes even when it is stored gzip-encoded. Go's transport decodes
+	// a response only to a request it asked for gzip itself, and GCS decodes a
+	// gzip-encoded object, ignoring Range, unless the request accepts gzip.
+	headers.Set("Accept-Encoding", "gzip")
 	if !requested.wholeFile() {
 		headers.Set("Range", requested.header())
 	}

@@ -6,6 +6,21 @@ import (
 	"github.com/databricks/sdk-go/core/types"
 )
 
+// The state of an issue detection run. The names follow MLflow's job statuses.
+type IssueDetectionRunState string
+
+const (
+	IssueDetectionRunState_Unspecified IssueDetectionRunState = ""
+	// The run has started and hasn't finished yet.
+	IssueDetectionRunState_IssueDetectionRunStateRunning IssueDetectionRunState = "ISSUE_DETECTION_RUN_STATE_RUNNING"
+	// The run has finished and filed its findings as Issues, which may be none.
+	IssueDetectionRunState_IssueDetectionRunStateSucceeded IssueDetectionRunState = "ISSUE_DETECTION_RUN_STATE_SUCCEEDED"
+	// The run ended without finishing. Its `error_message` says why.
+	IssueDetectionRunState_IssueDetectionRunStateFailed IssueDetectionRunState = "ISSUE_DETECTION_RUN_STATE_FAILED"
+	// The run was canceled before it finished.
+	IssueDetectionRunState_IssueDetectionRunStateCanceled IssueDetectionRunState = "ISSUE_DETECTION_RUN_STATE_CANCELED"
+)
+
 // How serious an Issue is, ordered LOW < MEDIUM < HIGH.
 type IssueSeverity string
 
@@ -119,6 +134,23 @@ const (
 	// Get all.
 	ViewType_All ViewType = "ALL"
 )
+
+// A request to cancel one of an experiment's issue detection runs..
+type CancelIssueDetectionRunRequest struct {
+	// The run to cancel, as
+	// `experiments/{experiment}/issue-detection-runs/{job_run_id}`, where
+	// `{experiment}` is the experiment ID and `{job_run_id}` is the run's Jobs run
+	// ID. For example, `experiments/1234567890/issue-detection-runs/987654321`.
+	Name *string
+}
+
+// The issue detection run after the cancellation request. A run that had
+// already ended is returned unchanged..
+type CancelIssueDetectionRunResponse struct {
+	// The run, which reaches CANCELED once its agent's session ends, unless it had
+	// already ended.
+	IssueDetectionRun *IssueDetectionRun
+}
 
 type CreateExperimentRequest struct {
 	// Name of the experiment, as an absolute path in the workspace. Experiments
@@ -243,6 +275,21 @@ type DeleteExperimentRequest struct {
 type DeleteExperimentResponse struct {
 }
 
+// Request for DeleteIssue..
+type DeleteIssueRequest struct {
+	// The Issue to delete, as `experiments/{experiment}/issues/{issue}`, where
+	// `{experiment}` is the experiment ID and `{issue}` is the Issue ID: `iss-`
+	// followed by 32 lowercase hex digits. For example,
+	// `experiments/1234567890/issues/iss-0123456789abcdef0123456789abcdef`.
+	Name *string
+	// The SQL warehouse that searches and deletes the Issue's assessments. Required
+	// when the experiment's traces are stored in Unity Catalog.
+	SqlWarehouseId *string
+	// Whether to also delete the assessments that reference the Issue on the
+	// experiment's Unity Catalog traces. Defaults to false.
+	Force *bool
+}
+
 type DeleteLoggedModelRequest struct {
 	// The ID of the logged model to delete.
 	ModelId *string
@@ -293,6 +340,57 @@ type DeleteTagRequest struct {
 }
 
 type DeleteTagResponse struct {
+}
+
+// A request to start an issue detection run over an experiment's traces..
+type DetectIssuesRequest struct {
+	// The experiment whose traces the run analyzes, as `experiments/{experiment}`,
+	// where `{experiment}` is the experiment ID. For example,
+	// `experiments/1234567890`.
+	Parent *string
+	// Restricts the run to traces that match this filter, written in MLflow's trace
+	// search syntax: conditions joined with AND, on fields such as trace.status,
+	// trace.name, trace.timestamp_ms, trace.execution_time_ms, tags.<key> and
+	// metadata.<key>. For example: `trace.timestamp_ms > 1711089570679 AND tags.env
+	// = 'prod'`. DetectIssues doesn't parse the filter, so a filter that MLflow
+	// rejects fails the run. The filter can be at most 2048 UTF-8 bytes, with no
+	// control characters.
+	//
+	// The run has no default time window. When the filter has no bounds on
+	// trace.timestamp_ms, or is unset, the run's agent chooses which matching
+	// traces to analyze. It starts with a broad search of the most recent traces,
+	// and adds targeted searches, such as for traces with errors, slow traces and
+	// particular trace names. Each search returns at most 100 traces. That limit
+	// applies to each search rather than to the run, and the run doesn't promise to
+	// cover every matching trace: it analyzes the traces its searches return,
+	// without sampling them at random.
+	FilterString *string
+	// The SQL warehouse the run reads the experiment's traces through. If set,
+	// every trace read uses this warehouse; when unset, the run uses the compute
+	// the experiment's traces page would choose for the caller.
+	SqlWarehouseId *string
+	// A token the caller generates to make the request safe to retry. Generate a
+	// new token, such as a random UUID, for each run to start, and send the same
+	// token when retrying that request. A request with the same token as the
+	// caller's earlier request in the experiment returns the run that request
+	// started, instead of starting another. Requests with different tokens, or
+	// without one, each start a run. The token can be any string of at most 64
+	// characters, with no control characters. For example,
+	// `6b2d1c7e-4f3a-4e8b-9a1d-2c5e7f9b0a13`.
+	IdempotencyToken *string
+	// Restricts the run to exactly these traces, such as the traces a user
+	// selected. When set, the run's agent reads only these traces, and the request
+	// can't also set `filter_string`. Each ID is a Unity Catalog trace ID: 32
+	// lowercase hex digits, with no `tr-` prefix. The list can hold at most 100
+	// distinct IDs. For example, `5b8aedc3e2a4f1b09c7d6e5f4a3b2c1d`.
+	TraceIds []string
+}
+
+// The issue detection run that the request started, or that an earlier request
+// with the same `idempotency_token` started..
+type DetectIssuesResponse struct {
+	// The run DetectIssues started.
+	IssueDetectionRun *IssueDetectionRun
 }
 
 // An experiment and its metadata..
@@ -400,6 +498,15 @@ type GetExperimentResponse struct {
 	Runs []RunInfo
 }
 
+// A request for one of an experiment's issue detection runs..
+type GetIssueDetectionRunRequest struct {
+	// The run to get, as
+	// `experiments/{experiment}/issue-detection-runs/{job_run_id}`, where
+	// `{experiment}` is the experiment ID and `{job_run_id}` is the run's Jobs run
+	// ID. For example, `experiments/1234567890/issue-detection-runs/987654321`.
+	Name *string
+}
+
 // Request for GetIssue..
 type GetIssueRequest struct {
 	// The Issue to get, as `experiments/{experiment}/issues/{issue}`, where
@@ -502,6 +609,28 @@ type Issue struct {
 	// most 64 UTF-8 bytes. Values are at most 256 UTF-8 bytes, except
 	// recent_affected_trace_ids (4 KiB) and suggested_fix (16 KiB).
 	Metadata map[string]string `fieldmask:"metadata"`
+}
+
+// An issue detection run, which a Genie Code agent carries out as a Jobs run..
+type IssueDetectionRun struct {
+	// The run's resource name, as
+	// `experiments/{experiment}/issue-detection-runs/{job_run_id}`, where
+	// `{experiment}` is the experiment ID and `{job_run_id}` is the run's Jobs run
+	// ID. For example, `experiments/1234567890/issue-detection-runs/987654321`.
+	Name *string
+	// The run's Jobs run ID. The Issues the run files have source_type ADHOC_RUN
+	// and source_id `jobs:<job_run_id>`.
+	JobRunId *string
+	// The run's current state.
+	State IssueDetectionRunState
+	// The time the run started, which can be before its agent begins analyzing
+	// traces.
+	StartTime *types.Time
+	// The time the run ended. It is set once the run is SUCCEEDED, FAILED or
+	// CANCELED.
+	EndTime *types.Time
+	// The reason the run FAILED. It is unset otherwise.
+	ErrorMessage *string
 }
 
 // One predicate over Issue.tags..

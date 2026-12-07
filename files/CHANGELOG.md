@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.12.0 (2026-12-07)
+
+### Bug Fixes
+* `Download` and `DownloadTo` now return a file stored with `Content-Encoding: gzip` as stored. Before, Go's HTTP transport decompressed a whole-file download from a presigned URL or a Files API host, so `Download` returned other bytes than the file holds, with no length. A download resumed after a break then continued from the wrong offset, mixing decompressed and stored bytes. Download requests now send `Accept-Encoding: gzip` themselves, so the transport leaves the body as it is.
+
 ## Release v0.11.0 (2026-12-03)
 
 ## Release v0.10.0 (2026-12-02)

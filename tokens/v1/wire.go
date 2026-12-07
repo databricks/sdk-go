@@ -55,10 +55,11 @@ func int64FromWire(v *wireInt64) (*int64, error) {
 }
 
 type createTokenRequestWire struct {
-	LifetimeSeconds  *wireInt64 `json:"lifetime_seconds,omitempty"`
-	Comment          *string    `json:"comment,omitempty"`
-	Scopes           []string   `json:"scopes,omitempty"`
-	AutoscopeEnabled *bool      `json:"autoscope_enabled,omitempty"`
+	LifetimeSeconds    *wireInt64 `json:"lifetime_seconds,omitempty"`
+	Comment            *string    `json:"comment,omitempty"`
+	Scopes             []string   `json:"scopes,omitempty"`
+	AutoscopeEnabled   *bool      `json:"autoscope_enabled,omitempty"`
+	DisableAutoscoping *bool      `json:"disable_autoscoping,omitempty"`
 }
 
 func createTokenRequestToWire(v *CreateTokenRequest) (*createTokenRequestWire, error) {
@@ -70,10 +71,11 @@ func createTokenRequestToWire(v *CreateTokenRequest) (*createTokenRequestWire, e
 		return nil, fmt.Errorf("%s: %w", "CreateTokenRequest.LifetimeSeconds", err)
 	}
 	return &createTokenRequestWire{
-		LifetimeSeconds:  lifetimeSecondsWireValue,
-		Comment:          v.Comment,
-		Scopes:           v.Scopes,
-		AutoscopeEnabled: v.AutoscopeEnabled,
+		LifetimeSeconds:    lifetimeSecondsWireValue,
+		Comment:            v.Comment,
+		Scopes:             v.Scopes,
+		AutoscopeEnabled:   v.AutoscopeEnabled,
+		DisableAutoscoping: v.DisableAutoscoping,
 	}, nil
 }
 
@@ -86,10 +88,11 @@ func createTokenRequestFromWire(w *createTokenRequestWire) (*CreateTokenRequest,
 		return nil, fmt.Errorf("%s: %w", "CreateTokenRequest.LifetimeSeconds", err)
 	}
 	return &CreateTokenRequest{
-		LifetimeSeconds:  lifetimeSecondsPublicValue,
-		Comment:          w.Comment,
-		Scopes:           w.Scopes,
-		AutoscopeEnabled: w.AutoscopeEnabled,
+		LifetimeSeconds:    lifetimeSecondsPublicValue,
+		Comment:            w.Comment,
+		Scopes:             w.Scopes,
+		AutoscopeEnabled:   w.AutoscopeEnabled,
+		DisableAutoscoping: w.DisableAutoscoping,
 	}, nil
 }
 
@@ -270,14 +273,16 @@ func (v *ListTokensResponse) UnmarshalJSON(data []byte) error {
 }
 
 type publicTokenInfoWire struct {
-	TokenId        *string        `json:"token_id,omitempty"`
-	CreationTime   *wireInt64     `json:"creation_time,omitempty"`
-	ExpiryTime     *wireInt64     `json:"expiry_time,omitempty"`
-	Comment        *string        `json:"comment,omitempty"`
-	Scopes         []string       `json:"scopes,omitempty"`
-	AutoscopeState AutoscopeState `json:"autoscope_state,omitempty"`
-	InferredScopes []string       `json:"inferred_scopes,omitempty"`
-	BackfillScopes []string       `json:"backfill_scopes,omitempty"`
+	TokenId            *string        `json:"token_id,omitempty"`
+	CreationTime       *wireInt64     `json:"creation_time,omitempty"`
+	ExpiryTime         *wireInt64     `json:"expiry_time,omitempty"`
+	Comment            *string        `json:"comment,omitempty"`
+	Scopes             []string       `json:"scopes,omitempty"`
+	AutoscopeState     AutoscopeState `json:"autoscope_state,omitempty"`
+	InferredScopes     []string       `json:"inferred_scopes,omitempty"`
+	BackfillScopes     []string       `json:"backfill_scopes,omitempty"`
+	EffectiveScopes    []string       `json:"effective_scopes,omitempty"`
+	DisableAutoscoping *bool          `json:"disable_autoscoping,omitempty"`
 }
 
 func publicTokenInfoToWire(v *PublicTokenInfo) (*publicTokenInfoWire, error) {
@@ -293,14 +298,16 @@ func publicTokenInfoToWire(v *PublicTokenInfo) (*publicTokenInfoWire, error) {
 		return nil, fmt.Errorf("%s: %w", "PublicTokenInfo.ExpiryTime", err)
 	}
 	return &publicTokenInfoWire{
-		TokenId:        v.TokenId,
-		CreationTime:   creationTimeWireValue,
-		ExpiryTime:     expiryTimeWireValue,
-		Comment:        v.Comment,
-		Scopes:         v.Scopes,
-		AutoscopeState: v.AutoscopeState,
-		InferredScopes: v.InferredScopes,
-		BackfillScopes: v.BackfillScopes,
+		TokenId:            v.TokenId,
+		CreationTime:       creationTimeWireValue,
+		ExpiryTime:         expiryTimeWireValue,
+		Comment:            v.Comment,
+		Scopes:             v.Scopes,
+		AutoscopeState:     v.AutoscopeState,
+		InferredScopes:     v.InferredScopes,
+		BackfillScopes:     v.BackfillScopes,
+		EffectiveScopes:    v.EffectiveScopes,
+		DisableAutoscoping: v.DisableAutoscoping,
 	}, nil
 }
 
@@ -317,14 +324,16 @@ func publicTokenInfoFromWire(w *publicTokenInfoWire) (*PublicTokenInfo, error) {
 		return nil, fmt.Errorf("%s: %w", "PublicTokenInfo.ExpiryTime", err)
 	}
 	return &PublicTokenInfo{
-		TokenId:        w.TokenId,
-		CreationTime:   creationTimePublicValue,
-		ExpiryTime:     expiryTimePublicValue,
-		Comment:        w.Comment,
-		Scopes:         w.Scopes,
-		AutoscopeState: w.AutoscopeState,
-		InferredScopes: w.InferredScopes,
-		BackfillScopes: w.BackfillScopes,
+		TokenId:            w.TokenId,
+		CreationTime:       creationTimePublicValue,
+		ExpiryTime:         expiryTimePublicValue,
+		Comment:            w.Comment,
+		Scopes:             w.Scopes,
+		AutoscopeState:     w.AutoscopeState,
+		InferredScopes:     w.InferredScopes,
+		BackfillScopes:     w.BackfillScopes,
+		EffectiveScopes:    w.EffectiveScopes,
+		DisableAutoscoping: w.DisableAutoscoping,
 	}, nil
 }
 
@@ -440,9 +449,10 @@ func (v *RevokeTokenResponse) UnmarshalJSON(data []byte) error {
 }
 
 type updateTokenRequestWire struct {
-	TokenId    *string                           `json:"token_id,omitempty"`
-	Token      *publicTokenInfoWire              `json:"token,omitempty"`
-	UpdateMask *types.FieldMask[PublicTokenInfo] `json:"update_mask,omitempty"`
+	TokenId            *string                           `json:"token_id,omitempty"`
+	Token              *publicTokenInfoWire              `json:"token,omitempty"`
+	UpdateMask         *types.FieldMask[PublicTokenInfo] `json:"update_mask,omitempty"`
+	DisableAutoscoping *bool                             `json:"disable_autoscoping,omitempty"`
 }
 
 func updateTokenRequestToWire(v *UpdateTokenRequest) (*updateTokenRequestWire, error) {
@@ -454,9 +464,10 @@ func updateTokenRequestToWire(v *UpdateTokenRequest) (*updateTokenRequestWire, e
 		return nil, fmt.Errorf("%s: %w", "UpdateTokenRequest.Token", err)
 	}
 	return &updateTokenRequestWire{
-		TokenId:    v.TokenId,
-		Token:      tokenWireValue,
-		UpdateMask: v.UpdateMask,
+		TokenId:            v.TokenId,
+		Token:              tokenWireValue,
+		UpdateMask:         v.UpdateMask,
+		DisableAutoscoping: v.DisableAutoscoping,
 	}, nil
 }
 
@@ -469,9 +480,10 @@ func updateTokenRequestFromWire(w *updateTokenRequestWire) (*UpdateTokenRequest,
 		return nil, fmt.Errorf("%s: %w", "UpdateTokenRequest.Token", err)
 	}
 	return &UpdateTokenRequest{
-		TokenId:    w.TokenId,
-		Token:      tokenPublicValue,
-		UpdateMask: w.UpdateMask,
+		TokenId:            w.TokenId,
+		Token:              tokenPublicValue,
+		UpdateMask:         w.UpdateMask,
+		DisableAutoscoping: w.DisableAutoscoping,
 	}, nil
 }
 

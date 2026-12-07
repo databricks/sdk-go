@@ -1,6 +1,8 @@
 package files
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
 	"errors"
 	"fmt"
@@ -34,6 +36,11 @@ type rangeServer struct {
 	// pins are the If-Unmodified-Since of each presigned GET.
 	pins  []string
 	heads int
+	// contentEncoding, when set, is sent as every GET's Content-Encoding, as
+	// for a file stored with one.
+	contentEncoding string
+	// acceptEncodings are the Accept-Encoding of each GET.
+	acceptEncodings []string
 }
 
 func newRangeServer(t *testing.T, data []byte) (*rangeServer, *engine) {
@@ -50,6 +57,7 @@ func newRangeServer(t *testing.T, data []byte) (*rangeServer, *engine) {
 		call := rs.gets
 		rs.ranges = append(rs.ranges, r.Header.Get("Range"))
 		rs.pins = append(rs.pins, r.Header.Get("If-Unmodified-Since"))
+		rs.acceptEncodings = append(rs.acceptEncodings, r.Header.Get("Accept-Encoding"))
 		rs.mu.Unlock()
 		body, status := rs.data, http.StatusOK
 		if spec, ok := strings.CutPrefix(r.Header.Get("Range"), "bytes="); ok {
@@ -63,6 +71,9 @@ func newRangeServer(t *testing.T, data []byte) (*rangeServer, *engine) {
 		}
 		w.Header().Set("Last-Modified", testLastModified)
 		w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+		if rs.contentEncoding != "" {
+			w.Header().Set("Content-Encoding", rs.contentEncoding)
+		}
 		if rs.get != nil && rs.get(call, w, body) {
 			return
 		}
@@ -393,5 +404,97 @@ func TestCancelledParallelDownloadFails(t *testing.T) {
 	}
 	if extra := leftovers(t, dir); len(extra) != 0 {
 		t.Errorf("left behind %v", extra)
+	}
+}
+
+// gzipStored is a gzip stream of n bytes, as a file stored with
+// Content-Encoding: gzip holds. It is stored uncompressed, so that a cut at
+// byte n of it falls at a different byte of the decoded file.
+func gzipStored(t *testing.T, n int) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	zw, err := gzip.NewWriterLevel(&buf, gzip.NoCompression)
+	noErr(t, err)
+	_, err = zw.Write(payload(n))
+	noErr(t, err)
+	noErr(t, zw.Close())
+	return buf.Bytes()
+}
+
+func TestDownload_gzipEncodedFileIsReturnedAsStored(t *testing.T) {
+	// The file's Content-Length and ranges count its stored bytes, so the
+	// download must not decode it: it would return other bytes, and resume or
+	// write ranges at the wrong offsets.
+	stored := gzipStored(t, 5000)
+	testCases := []struct {
+		name string
+		// download returns the downloaded bytes and the length Download
+		// reported, or -1 for DownloadTo.
+		download   func(t *testing.T, e *engine) ([]byte, int64)
+		breakFirst bool
+		wantRanges []string
+	}{
+		{name: "Download", download: streamDownload, wantRanges: []string{""}},
+		{name: "Download resumed after a break", download: streamDownload, breakFirst: true, wantRanges: []string{"", "bytes=1000-"}},
+		{name: "DownloadTo", download: fileDownload(false), wantRanges: []string{""}},
+		{name: "DownloadTo resumed after a break", download: fileDownload(false), breakFirst: true, wantRanges: []string{"", "bytes=1000-"}},
+		{name: "parallel DownloadTo", download: fileDownload(true), wantRanges: []string{"bytes=0-1023", "bytes=1024-2047", "bytes=2048-3071", "bytes=3072-4095", "bytes=4096-" + strconv.Itoa(len(stored)-1)}},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			rs, e := newRangeServer(t, stored)
+			rs.contentEncoding = "gzip"
+			if tc.breakFirst {
+				rs.get = func(call int, w http.ResponseWriter, body []byte) bool {
+					if call == 1 {
+						cutAfter(w, body, 1000)
+						return true
+					}
+					return false
+				}
+			}
+			got, gotLength := tc.download(t, e)
+			eqBytes(t, got, stored)
+			if gotLength != -1 && gotLength != int64(len(stored)) {
+				t.Errorf("ContentLength = %d, want the stored length %d", gotLength, len(stored))
+			}
+			rs.mu.Lock()
+			defer rs.mu.Unlock()
+			if got := slices.Sorted(slices.Values(rs.ranges)); !slices.Equal(got, tc.wantRanges) {
+				t.Errorf("ranges = %v, want %v", got, tc.wantRanges)
+			}
+			for i, got := range rs.acceptEncodings {
+				if got != "gzip" {
+					t.Errorf("GET %d Accept-Encoding = %q, want gzip", i+1, got)
+				}
+			}
+		})
+	}
+}
+
+// streamDownload reads the file through Download.
+func streamDownload(t *testing.T, e *engine) ([]byte, int64) {
+	t.Helper()
+	resp, err := e.download(t.Context(), "/Volumes/c/s/v/f.bin", downloadConfig{})
+	noErr(t, err)
+	defer func() { noErr(t, resp.Contents.Close()) }()
+	got, err := io.ReadAll(resp.Contents)
+	noErr(t, err)
+	length := int64(-2)
+	if resp.ContentLength != nil {
+		length = *resp.ContentLength
+	}
+	return got, length
+}
+
+// fileDownload reads the file through DownloadTo.
+func fileDownload(parallel bool) func(t *testing.T, e *engine) ([]byte, int64) {
+	return func(t *testing.T, e *engine) ([]byte, int64) {
+		t.Helper()
+		dest := filepath.Join(t.TempDir(), "out.bin")
+		noErr(t, e.downloadTo(t.Context(), "/Volumes/c/s/v/f.bin", dest, downloadConfig{parallel: parallel, parallelism: new(4)}))
+		got, err := os.ReadFile(dest)
+		noErr(t, err)
+		return got, -1
 	}
 }

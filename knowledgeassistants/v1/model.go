@@ -65,18 +65,21 @@ type DeleteKnowledgeSourceRequest struct {
 	Name *string
 }
 
-// An example associated with a Knowledge Assistant. Contains a question and
-// guidelines for how the assistant should respond..
+// An example associated with a Knowledge Assistant. An example is a sample
+// question with guidelines for answering it. The assistant uses its examples to
+// steer how it answers matching questions..
 type Example struct {
-	// Full resource name:
-	// knowledge-assistants/{knowledge_assistant_id}/examples/{example_id}
+	// The resource name of the example. Format:
+	// knowledge-assistants/{knowledge_assistant_id}/examples/{example_id} The
+	// server assigns the name when the example is created.
 	Name *string `fieldmask:"name"`
-	// The example question.
+	// The sample question the example teaches the assistant to answer.
 	Question *string `fieldmask:"question"`
-	// Guidelines for answering the question. Optional — examples may be created
-	// with just a question; the front-end form does not require guidelines.
+	// Guidelines for answering the question. Guidelines are optional: an example
+	// can be created with just a question.
 	Guidelines []string `fieldmask:"guidelines"`
-	// The universally unique identifier (UUID) of the example.
+	// The universally unique identifier (UUID) of the example. It is the last
+	// segment of `name`.
 	ExampleId *string `fieldmask:"example_id"`
 	// Timestamp when this example was created.
 	CreateTime *types.Time `fieldmask:"create_time"`
@@ -165,10 +168,11 @@ type KnowledgeAssistant struct {
 	ErrorInfo *string `fieldmask:"error_info"`
 }
 
-// KnowledgeSource represents a source of knowledge for the KnowledgeAssistant.
-// Used in create/update requests and returned in Get/List responses. Note:
-// REQUIRED annotations below represent create-time requirements. For updates,
-// required fields are determined by the update mask..
+// A source of knowledge that a Knowledge Assistant uses to answer questions.
+// The supported source types are a Vector Search index, a Unity Catalog volume
+// path containing files, and a Unity Catalog table containing file content. The
+// REQUIRED annotations on the fields describe create-time requirements; for
+// updates, the fields listed in update_mask determine what changes..
 type KnowledgeSource struct {
 	// Full resource name:
 	// knowledge-assistants/{knowledge_assistant_id}/knowledge-sources/{knowledge_source_id}
@@ -181,16 +185,20 @@ type KnowledgeSource struct {
 	// Source. When updating a Knowledge Source, optional unless included in
 	// update_mask.
 	Description *string `fieldmask:"description"`
-	// The type of the source: "index", "files", or "file_table". Required when
-	// creating a Knowledge Source. When updating a Knowledge Source, this field is
-	// ignored.
+	// The type of the source: "index", "files", or "file_table". It must match the
+	// spec field that is set in the same request. Required when creating a
+	// Knowledge Source. When updating a Knowledge Source, this field is ignored.
 	SourceType *string `fieldmask:"source_type"`
 	// Specification for the knowledge source type.
-	Spec  isKnowledgeSource_Spec
+	Spec isKnowledgeSource_Spec
+	// The ingestion state of the knowledge source. The server sets this field as it
+	// ingests the source's content.
 	State KnowledgeSource_State `fieldmask:"state"`
-	Id    *string               `fieldmask:"id"`
-	// Timestamp representing the cutoff before which content in this knowledge
-	// source is being ingested.
+	// The ID of the knowledge source. It is the last segment of `name`.
+	Id *string `fieldmask:"id"`
+	// The ingestion cutoff: the timestamp through which content in this knowledge
+	// source has been ingested. The server sets this field as ingestion progresses;
+	// it is not the time the source was created.
 	KnowledgeCutoffTime *types.Time `fieldmask:"knowledge_cutoff_time"`
 	// Timestamp when this knowledge source was created.
 	CreateTime *types.Time                             `fieldmask:"create_time"`
@@ -202,6 +210,7 @@ type isKnowledgeSource_Spec interface {
 }
 
 // KnowledgeSource_Spec_Index selects Index for KnowledgeSource.Spec.
+// Specification for a Vector Search index source.
 type KnowledgeSource_Spec_Index struct {
 	Index IndexSpec `fieldmask:"index"`
 }
@@ -209,6 +218,7 @@ type KnowledgeSource_Spec_Index struct {
 func (*KnowledgeSource_Spec_Index) isKnowledgeSource_Spec() {}
 
 // KnowledgeSource_Spec_Files selects Files for KnowledgeSource.Spec.
+// Specification for a Unity Catalog volume path that contains files.
 type KnowledgeSource_Spec_Files struct {
 	Files FilesSpec `fieldmask:"files"`
 }
@@ -216,6 +226,7 @@ type KnowledgeSource_Spec_Files struct {
 func (*KnowledgeSource_Spec_Files) isKnowledgeSource_Spec() {}
 
 // KnowledgeSource_Spec_FileTable selects FileTable for KnowledgeSource.Spec.
+// Specification for a Unity Catalog table that contains file content.
 type KnowledgeSource_Spec_FileTable struct {
 	FileTable FileTableSpec `fieldmask:"file_table"`
 }
@@ -272,14 +283,22 @@ type ListKnowledgeAssistantsResponse struct {
 type ListKnowledgeSourcesRequest struct {
 	// Parent resource to list from. Format:
 	// knowledge-assistants/{knowledge_assistant_id}
-	Parent    *string
-	PageSize  *int
+	Parent *string
+	// The maximum number of knowledge sources to return. If unspecified, at most
+	// 100 knowledge sources will be returned. The maximum value is 100; values
+	// above 100 will be coerced to 100.
+	PageSize *int
+	// A page token, received from a previous `ListKnowledgeSources` call. Provide
+	// this to retrieve the subsequent page. If unspecified, the first page will be
+	// returned.
 	PageToken *string
 }
 
 type ListKnowledgeSourcesResponse struct {
 	KnowledgeSources []KnowledgeSource
-	NextPageToken    *string
+	// A token that can be sent as `page_token` to retrieve the next page. If this
+	// field is omitted, there are no subsequent pages.
+	NextPageToken *string
 }
 
 type SyncKnowledgeSourcesRequest struct {

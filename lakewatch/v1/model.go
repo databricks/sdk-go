@@ -1424,7 +1424,9 @@ type RuleOutput struct {
 // rejects any other combination. `enabled` is orthogonal to the timing..
 type RuleSchedule struct {
 	Timing isRuleSchedule_Timing
-	// Sets whether the job is scheduled to run. Defaults to true.
+	// Deprecated: use the rule's top-level `enabled`. Whether the rule is active;
+	// defaults to true. While both are accepted, the two always hold the same
+	// value.
 	Enabled *bool                                  `fieldmask:"enabled"`
 	_       [0]ruleScheduleTimingFieldMaskMetadata `fieldmask_oneof:"Timing"`
 }

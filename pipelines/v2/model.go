@@ -89,6 +89,7 @@ const (
 	IngestionSourceType_GoogleAds         IngestionSourceType = "GOOGLE_ADS"
 	IngestionSourceType_TiktokAds         IngestionSourceType = "TIKTOK_ADS"
 	IngestionSourceType_Zendesk           IngestionSourceType = "ZENDESK"
+	IngestionSourceType_Outlook           IngestionSourceType = "OUTLOOK"
 	IngestionSourceType_Smartsheet        IngestionSourceType = "SMARTSHEET"
 	IngestionSourceType_Rabbitmq          IngestionSourceType = "RABBITMQ"
 	IngestionSourceType_Onedrive          IngestionSourceType = "ONEDRIVE"
