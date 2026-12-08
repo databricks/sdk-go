@@ -241,10 +241,11 @@ type GetSandboxRequest struct {
 	Name *string
 }
 
-// Request to list tracked command executions..
+// Request to list tracked command executions, newest first..
 type ListCommandsRequest struct {
-	// Maximum number of commands to return. The server may return fewer. If
-	// unspecified, the server returns all commands.
+	// Maximum number of commands to return. The server may return fewer, even when
+	// more commands remain. If unspecified or 0, the server chooses a default. The
+	// server coerces larger values to its maximum. Must not be negative.
 	PageSize *int
 	// Page token returned by a previous ListCommands call. Use this to retrieve the
 	// next page of results.
@@ -257,7 +258,9 @@ type ListCommandsRequest struct {
 type ListCommandsResponse struct {
 	// Commands in this page of results.
 	Commands []Command
-	// Token to retrieve the next page. Empty when there are no more results.
+	// Token to retrieve the next page. Empty when there are no more results. To
+	// list every command, repeat the request with `page_token` set to this value
+	// until it is empty.
 	NextPageToken *string
 }
 

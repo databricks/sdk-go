@@ -1306,7 +1306,8 @@ func (c *internalClient) ExecuteCommandSync(ctx context.Context, req ExecuteComm
 	return resp, nil
 }
 
-// Lists the tracked command executions (running and completed) in a sandbox.
+// Lists the tracked command executions (running and completed) in a sandbox,
+// newest first.
 func (c *internalClient) ListCommands(ctx context.Context, req ListCommandsRequest, opts ...call.Option) (*ListCommandsResponse, error) {
 	wireReq, err := listCommandsRequestToWire(&req)
 	if err != nil {
