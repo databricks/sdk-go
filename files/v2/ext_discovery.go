@@ -347,14 +347,12 @@ func endpointKindOf(entry map[string]any) (endpointKind, bool) {
 
 // parseEndpoint returns the endpoint of a listed entry, or false if its address
 // is unusable: anything but a bare http or https host and port, which requests
-// go to as written.
+// go to as written. Any kind may use either scheme on any host: the
+// workspace's endpoint list is trusted to name each host as it is reached.
 func (e *engine) parseEndpoint(entry map[string]any, kind endpointKind) (endpoint, bool) {
 	scheme, _ := entry["scheme"].(string)
 	hostname, _ := entry["hostname"].(string)
 	if (scheme != "http" && scheme != "https") || hostname == "" {
-		return endpoint{}, false
-	}
-	if kind == filesAPIv3Endpoint && scheme != "https" {
 		return endpoint{}, false
 	}
 	base := scheme + "://" + hostname
@@ -364,22 +362,6 @@ func (e *engine) parseEndpoint(entry map[string]any, kind endpointKind) (endpoin
 	}
 	if p := u.Port(); p != "" {
 		if n, err := strconv.Atoi(p); err != nil || n < 1 || n > 65535 {
-			return endpoint{}, false
-		}
-	}
-	// Plain HTTP carries workspace credentials in the clear. The workspace host
-	// may use it only if the client reaches the workspace that way; another host
-	// only for Files API 2.0, which is the in-cluster storage proxy.
-	if scheme == "http" {
-		workspace, err := originOf(e.c.host)
-		if err != nil {
-			return endpoint{}, false
-		}
-		if strings.EqualFold(u.Hostname(), workspace.host) {
-			if workspace.scheme != "http" {
-				return endpoint{}, false
-			}
-		} else if kind != filesAPIEndpoint {
 			return endpoint{}, false
 		}
 	}

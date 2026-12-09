@@ -33,8 +33,9 @@ const (
 	filesAPIEndpoint
 	// filesAPIv3Endpoint (FILES_API 3.0) is the 2.0 protocol under /api/3.0,
 	// with an upload_id for the session token and parts of at most
-	// filesAPIv3MaxPartSize. It is reached with credentials over the internet,
-	// so only over https.
+	// filesAPIv3MaxPartSize. It is reached with credentials. Over plain http Go's
+	// client speaks only HTTP/1.1, which a 3.0 host closes for downloads, so a
+	// host listed over http has to accept HTTP/1.1.
 	filesAPIv3Endpoint
 )
 

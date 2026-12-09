@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
+
+	"github.com/databricks/sdk-go/core/types"
 )
 
 type wireInt64 int64
@@ -296,6 +298,7 @@ type customOAuthAppIntegrationWire struct {
 	CreateTime           *string                `json:"create_time,omitempty"`
 	CreatorUsername      *string                `json:"creator_username,omitempty"`
 	UserAuthorizedScopes []string               `json:"user_authorized_scopes,omitempty"`
+	PrincipalId          *wireInt64             `json:"principal_id,omitempty"`
 }
 
 func customOAuthAppIntegrationToWire(v *CustomOAuthAppIntegration) (*customOAuthAppIntegrationWire, error) {
@@ -310,6 +313,10 @@ func customOAuthAppIntegrationToWire(v *CustomOAuthAppIntegration) (*customOAuth
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "CustomOAuthAppIntegration.CreatedBy", err)
 	}
+	principalIdWireValue, err := int64ToWire(v.PrincipalId)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CustomOAuthAppIntegration.PrincipalId", err)
+	}
 	return &customOAuthAppIntegrationWire{
 		IntegrationId:        v.IntegrationId,
 		ClientId:             v.ClientId,
@@ -322,6 +329,7 @@ func customOAuthAppIntegrationToWire(v *CustomOAuthAppIntegration) (*customOAuth
 		CreateTime:           v.CreateTime,
 		CreatorUsername:      v.CreatorUsername,
 		UserAuthorizedScopes: v.UserAuthorizedScopes,
+		PrincipalId:          principalIdWireValue,
 	}, nil
 }
 
@@ -337,6 +345,10 @@ func customOAuthAppIntegrationFromWire(w *customOAuthAppIntegrationWire) (*Custo
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "CustomOAuthAppIntegration.CreatedBy", err)
 	}
+	principalIdPublicValue, err := int64FromWire(w.PrincipalId)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CustomOAuthAppIntegration.PrincipalId", err)
+	}
 	return &CustomOAuthAppIntegration{
 		IntegrationId:        w.IntegrationId,
 		ClientId:             w.ClientId,
@@ -349,6 +361,7 @@ func customOAuthAppIntegrationFromWire(w *customOAuthAppIntegrationWire) (*Custo
 		CreateTime:           w.CreateTime,
 		CreatorUsername:      w.CreatorUsername,
 		UserAuthorizedScopes: w.UserAuthorizedScopes,
+		PrincipalId:          principalIdPublicValue,
 	}, nil
 }
 
@@ -377,19 +390,27 @@ func (v *CustomOAuthAppIntegration) UnmarshalJSON(data []byte) error {
 }
 
 type customOAuthAppIntegrationSecretWire struct {
-	IntegrationId *string `json:"integration_id,omitempty"`
-	ClientId      *string `json:"client_id,omitempty"`
-	ClientSecret  *string `json:"client_secret,omitempty"`
+	IntegrationId          *string     `json:"integration_id,omitempty"`
+	ClientId               *string     `json:"client_id,omitempty"`
+	ClientSecret           *string     `json:"client_secret,omitempty"`
+	PrincipalId            *wireInt64  `json:"principal_id,omitempty"`
+	ClientSecretExpireTime *types.Time `json:"client_secret_expire_time,omitempty"`
 }
 
 func customOAuthAppIntegrationSecretToWire(v *CustomOAuthAppIntegrationSecret) (*customOAuthAppIntegrationSecretWire, error) {
 	if v == nil {
 		return nil, nil
 	}
+	principalIdWireValue, err := int64ToWire(v.PrincipalId)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CustomOAuthAppIntegrationSecret.PrincipalId", err)
+	}
 	return &customOAuthAppIntegrationSecretWire{
-		IntegrationId: v.IntegrationId,
-		ClientId:      v.ClientId,
-		ClientSecret:  v.ClientSecret,
+		IntegrationId:          v.IntegrationId,
+		ClientId:               v.ClientId,
+		ClientSecret:           v.ClientSecret,
+		PrincipalId:            principalIdWireValue,
+		ClientSecretExpireTime: v.ClientSecretExpireTime,
 	}, nil
 }
 
@@ -397,10 +418,16 @@ func customOAuthAppIntegrationSecretFromWire(w *customOAuthAppIntegrationSecretW
 	if w == nil {
 		return nil, nil
 	}
+	principalIdPublicValue, err := int64FromWire(w.PrincipalId)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CustomOAuthAppIntegrationSecret.PrincipalId", err)
+	}
 	return &CustomOAuthAppIntegrationSecret{
-		IntegrationId: w.IntegrationId,
-		ClientId:      w.ClientId,
-		ClientSecret:  w.ClientSecret,
+		IntegrationId:          w.IntegrationId,
+		ClientId:               w.ClientId,
+		ClientSecret:           w.ClientSecret,
+		PrincipalId:            principalIdPublicValue,
+		ClientSecretExpireTime: w.ClientSecretExpireTime,
 	}, nil
 }
 

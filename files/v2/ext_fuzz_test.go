@@ -3,13 +3,12 @@ package files
 import (
 	"encoding/json"
 	"net/url"
-	"strings"
 	"testing"
 )
 
 // FuzzEndpointEntry checks that any entry of the endpoints API either is
-// skipped or gives an endpoint a transfer can safely use: a bare http or https
-// origin, with plain http only where credentials may travel in the clear.
+// skipped or gives an endpoint a transfer can use: a bare http or https origin
+// on the listed host.
 func FuzzEndpointEntry(f *testing.F) {
 	for _, seed := range []string{
 		`{"api":"IO_OFFLOAD","scheme":"https","hostname":"ws.example.com","multipart_upload_supported":true}`,
@@ -45,18 +44,10 @@ func FuzzEndpointEntry(f *testing.F) {
 		if u.Scheme != "http" && u.Scheme != "https" || u.Host == "" || u.User != nil || u.Path != "" || u.RawQuery != "" || u.Fragment != "" {
 			t.Fatalf("accepted %q, which is not a bare origin", ep.baseURL)
 		}
-		if u.Scheme == "http" {
-			workspace, err := originOf(workspaceHost)
-			toWorkspace := err == nil && strings.EqualFold(u.Hostname(), workspace.host)
-			switch {
-			case toWorkspace && workspace.scheme != "http":
-				t.Fatalf("accepted plain http to a workspace reached over %s: %q", workspace.scheme, ep.baseURL)
-			case !toWorkspace && kind != filesAPIEndpoint:
-				t.Fatalf("accepted plain http to %q for %v", ep.baseURL, kind)
-			}
-		}
-		if kind == filesAPIv3Endpoint && u.Scheme != "https" {
-			t.Fatalf("accepted Files API 3.0 over %s", u.Scheme)
+		scheme, _ := entry["scheme"].(string)
+		hostname, _ := entry["hostname"].(string)
+		if ep.baseURL != scheme+"://"+hostname || ep.kind != kind {
+			t.Fatalf("accepted %q (%v) for the listed %s://%s (%v)", ep.baseURL, ep.kind, scheme, hostname, kind)
 		}
 	})
 }

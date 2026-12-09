@@ -68,15 +68,13 @@ type ComputeSpec struct {
 	// disables inactivity auto-stop. Negative values are rejected. Can be changed
 	// on an existing sandbox with UpdateSandbox.
 	InactivityTimeout *types.Duration `fieldmask:"inactivity_timeout"`
-	// Requested vCPUs, for example 8. If this is unset and memory_mib is set, the
-	// sandbox gets one vCPU per 4096 MiB. Currently, CPU must be a whole number and
-	// CPU and memory must match a supported regional configuration at this ratio.
-	// Supported only for Lakebox MicroVM sandboxes. Cannot be combined with
-	// sandbox_size. Both fields are create-only. Reads return both resolved values
-	// for explicitly sized sandboxes.
+	// Number of vCPUs, set at creation. See [compute sizes].
+	//
+	// [compute sizes]: https://docs.databricks.com/en/compute/serverless/sandbox#compute-size
 	Cpu *float64 `fieldmask:"cpu"`
-	// Requested memory in MiB. If this is unset and cpu is set, the sandbox gets
-	// 4096 MiB per vCPU. The same restrictions apply as for cpu.
+	// Memory in MiB, set at creation. See [compute sizes].
+	//
+	// [compute sizes]: https://docs.databricks.com/en/compute/serverless/sandbox#compute-size
 	MemoryMib *int `fieldmask:"memory_mib"`
 }
 
@@ -85,7 +83,8 @@ type CreateDirectoryRequest struct {
 	Parent *string
 	// Absolute UTF-8 path of the directory.
 	Path *string
-	// Defaults to true, which also succeeds when the directory already exists.
+	// Whether to create missing parent directories. Defaults to true. When true,
+	// succeeds if the directory already exists.
 	Parents *bool
 }
 
@@ -131,8 +130,10 @@ type DownloadFileRequest struct {
 	Parent *string
 	// The absolute UTF-8 path of the file inside the sandbox.
 	Path *string
-	// A single byte range, such as bytes=0-1023 or bytes=-1024. Equivalent to the
-	// Range header.
+	// A single byte range, such as `bytes=0-1023` or `bytes=-1024`. Equivalent to
+	// the Range header. Returns 206 for a partial download, 416 for an
+	// unsatisfiable range, or 400 for multiple ranges. Invalid ranges and ranges
+	// for empty files are ignored.
 	Range *string
 	// A strong entity tag. A mismatch, weak entity tag, or HTTP-date causes a full
 	// download. Equivalent to the If-Range header.
@@ -154,7 +155,7 @@ type DownloadFileRequest struct {
 
 // A streamed file body and its HTTP response headers..
 type DownloadFileResponse struct {
-	// The full file or the requested byte range.
+	// The file contents or requested byte range, as raw bytes.
 	Contents io.ReadCloser
 	// The length of the response body in bytes.
 	ContentLength *int64
@@ -192,10 +193,8 @@ type ExecuteCommandSyncRequest struct {
 	// Extra environment variables for the command's process, merged over the
 	// sandbox's default environment.
 	Envs map[string]string
-	// Maximum time to wait for the command to finish. When it elapses the command
-	// is terminated and the response carries status `TIMED_OUT`. The server applies
-	// a default when unset and clamps to an upper bound; negative or otherwise
-	// invalid durations are rejected with `INVALID_ARGUMENT`.
+	// Maximum time to wait for the command to finish; expiration returns TIMED_OUT.
+	// Zero, negative or invalid durations are rejected with INVALID_ARGUMENT.
 	ExecutionTimeout *types.Duration
 }
 
@@ -216,9 +215,7 @@ type ExecuteCommandSyncResponse struct {
 	// Daemon-generated identifier for this command execution, for correlation (for
 	// example in `ListCommands`).
 	CommandId *string
-	// True when `stdout` / `stderr` were truncated because the captured output
-	// exceeded the server's per-response size cap. The dropped output is not
-	// included in this response and is not recoverable through this unary API.
+	// True when stdout or stderr exceeded its independent 512 KiB capture cap.
 	Truncated *bool
 }
 
@@ -305,9 +302,10 @@ type ListSandboxesResponse struct {
 
 // Network configuration for the sandbox..
 type NetworkSpec struct {
-	// Whether the sandbox can reach the public internet. Defaults to true.
-	// Control-plane, PrivateLink, and workspace/UC/Delta-shared storage stay
-	// reachable either way.
+	// Whether the sandbox can access the public internet. Defaults to true. See
+	// [networking].
+	//
+	// [networking]: https://docs.databricks.com/en/compute/serverless/sandbox#networking
 	InternetAccess *bool `fieldmask:"internet_access"`
 }
 
@@ -325,11 +323,7 @@ type RenamePathRequest struct {
 type RenamePathResponse struct {
 }
 
-// An isolated, pre-configured, low-latency Serverless compute environment for
-// running code. Create a sandbox, wait until its state is
-// `SANDBOX_STATE_RUNNING`, then run commands in it with ExecuteCommandSync. The
-// data in its home directory persists across stop and start and is removed when
-// the sandbox is deleted. See [Databricks Sandbox].
+// An isolated environment for running code. See [Databricks Sandbox].
 //
 // [Databricks Sandbox]: https://docs.databricks.com/en/compute/serverless/sandbox.
 type Sandbox struct {
@@ -386,15 +380,7 @@ type SandboxSpec struct {
 }
 
 type SandboxStatus struct {
-	// Lifecycle state of the sandbox.
-	//
-	// - `SANDBOX_STATE_PENDING`: The sandbox is being provisioned after a create or
-	// start request and cannot run commands yet. - `SANDBOX_STATE_RUNNING`: The
-	// sandbox is ready and commands can run in it. - `SANDBOX_STATE_STOPPING`: The
-	// sandbox is shutting down. It settles to `SANDBOX_STATE_STOPPED`, or
-	// disappears if it is being deleted. - `SANDBOX_STATE_STOPPED`: The sandbox is
-	// stopped, by a stop request, inactivity auto-stop, or a failed provisioning.
-	// Its home directory is kept and it can be started again with StartSandbox.
+	// The current lifecycle state of the sandbox.
 	State SandboxState `fieldmask:"state"`
 }
 
@@ -412,11 +398,10 @@ type StopSandboxRequest struct {
 
 // Storage configuration for the sandbox..
 type StorageSpec struct {
-	// Whether sandbox files persist across stop and start. If omitted, the service
-	// selects a default for the workspace and sandbox creator. This setting is
-	// fixed when the sandbox is created. When false, no persistent volume is
-	// allocated, and StopSandbox and StartSandbox are unavailable. Use
-	// CreateSandbox and DeleteSandbox for these sandboxes.
+	// Whether the home directory persists when the sandbox stops. Set at creation.
+	// See [storage].
+	//
+	// [storage]: https://docs.databricks.com/en/compute/serverless/sandbox#storage
 	PersistenceEnabled *bool `fieldmask:"persistence_enabled"`
 }
 
@@ -439,12 +424,11 @@ type UploadFileRequest struct {
 	Parent *string
 	// The absolute UTF-8 destination path inside the sandbox.
 	Path *string
-	// The complete file contents. An empty body creates an empty file.
+	// The file contents as raw bytes. An empty body creates an empty file.
 	Contents io.ReadCloser
-	// Whether to replace an existing file. Defaults to true when omitted. If false,
-	// the upload atomically creates the file only if the destination does not
-	// exist, equivalent to If-None-Match: *. An existing entry returns 412
-	// Precondition Failed. Explicit true conflicts with If-None-Match: *.
+	// Whether to replace an existing file. Defaults to true. When false, an
+	// existing destination returns 412 Precondition Failed. Equivalent to
+	// `If-None-Match: *`; conflicting options return 400.
 	Overwrite *bool
 }
 

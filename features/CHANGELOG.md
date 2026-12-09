@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.29.0 (2026-12-09)
+
+### API Changes
+* [Breaking] Remove `Step` field for [v1.SawtoothWindow](https://pkg.go.dev/github.com/databricks/sdk-go/features/v1#SawtoothWindow).
+
 ## Release v0.28.0 (2026-12-07)
 
 ## Release v0.27.0 (2026-12-03)

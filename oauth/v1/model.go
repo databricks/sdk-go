@@ -2,6 +2,10 @@
 
 package oauth
 
+import (
+	"github.com/databricks/sdk-go/core/types"
+)
+
 // The type of token request. As of now, only `AZURE_ACTIVE_DIRECTORY_TOKEN` is
 // supported.
 type ExchangeTokenType string
@@ -98,6 +102,8 @@ type CustomOAuthAppIntegration struct {
 	// If the user does not authorize the access token will not be minted. Must be a
 	// subset of scopes.
 	UserAuthorizedScopes []string
+	// The principal id of the service principal associated with this OAuth app.
+	PrincipalId *int64
 }
 
 type CustomOAuthAppIntegrationSecret struct {
@@ -109,6 +115,11 @@ type CustomOAuthAppIntegrationSecret struct {
 	// for public apps. It is only returned in this response and cannot be retrieved
 	// later, so store it securely.
 	ClientSecret *string
+	// The principal id of the service principal associated with this OAuth app.
+	PrincipalId *int64
+	// The expiration time of the client secret. If not present, the secret does not
+	// expire.
+	ClientSecretExpireTime *types.Time
 }
 
 type DeleteCustomOAuthAppIntegrationRequest struct {
