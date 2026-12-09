@@ -1,5 +1,7 @@
 # Version changelog
 
+## Release v0.13.0 (2026-12-09)
+
 ## Release v0.12.0 (2026-12-07)
 
 ### Bug Fixes

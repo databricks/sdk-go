@@ -7941,7 +7941,6 @@ func (v *RollingWindow) UnmarshalJSON(data []byte) error {
 type sawtoothWindowWire struct {
 	WindowDuration *types.Duration `json:"window_duration,omitempty"`
 	Delay          *types.Duration `json:"delay,omitempty"`
-	Step           *types.Duration `json:"step,omitempty"`
 }
 
 func sawtoothWindowToWire(v *SawtoothWindow) (*sawtoothWindowWire, error) {
@@ -7951,7 +7950,6 @@ func sawtoothWindowToWire(v *SawtoothWindow) (*sawtoothWindowWire, error) {
 	return &sawtoothWindowWire{
 		WindowDuration: v.WindowDuration,
 		Delay:          v.Delay,
-		Step:           v.Step,
 	}, nil
 }
 
@@ -7962,7 +7960,6 @@ func sawtoothWindowFromWire(w *sawtoothWindowWire) (*SawtoothWindow, error) {
 	return &SawtoothWindow{
 		WindowDuration: w.WindowDuration,
 		Delay:          w.Delay,
-		Step:           w.Step,
 	}, nil
 }
 

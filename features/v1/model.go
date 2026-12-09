@@ -2693,11 +2693,6 @@ type SawtoothWindow struct {
 	WindowDuration *types.Duration `fieldmask:"window_duration"`
 	// Delay is not currently supported for Sawtooth windows.
 	Delay *types.Duration `fieldmask:"delay"`
-	// How often the batch-computed part of the window refreshes. The served window
-	// covers between window_duration - step and window_duration of data. Must be
-	// one of 1h, 2h, 3h, 4h, 6h, 8h, 12h or 24h, and window_duration must be more
-	// than twice the step. Defaults to 24h.
-	Step *types.Duration `fieldmask:"step"`
 }
 
 type SchemaConfig struct {

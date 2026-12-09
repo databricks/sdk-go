@@ -1,5 +1,11 @@
 # Version changelog
 
+## Release v0.11.0 (2026-12-09)
+
+### API Changes
+* Add `PrincipalId` field for [v1.CustomOAuthAppIntegration](https://pkg.go.dev/github.com/databricks/sdk-go/oauth/v1#CustomOAuthAppIntegration).
+* Add `PrincipalId` and `ClientSecretExpireTime` fields for [v1.CustomOAuthAppIntegrationSecret](https://pkg.go.dev/github.com/databricks/sdk-go/oauth/v1#CustomOAuthAppIntegrationSecret).
+
 ## Release v0.10.0 (2026-12-02)
 
 ## Release v0.9.0 (2026-11-23)

@@ -2300,11 +2300,13 @@ type PipelineStateInfo struct {
 // The packages that a pipeline's tests need in addition to the pipeline's
 // environment..
 type PipelineTestEnvironment struct {
-	// A list of files that declare the packages the tests need: a project folder, a
-	// requirements file, or a wheel, in the workspace or a UC volume. A project
+	// A list of files that declare the packages the tests need, each an absolute
+	// path that starts with `/Workspace/` or `/Volumes/`: a project folder, a
+	// wheel, or a requirements file after `-r`, for example `-r
+	// /Workspace/Users/someone@example.com/orders/requirements-test.txt`. A project
 	// folder can take `--editable` and an extra, for example `--editable
 	// /Workspace/Users/someone@example.com/orders[test]`. Package names, such as
-	// `faker==33.0`, and URLs are rejected.
+	// `faker==33.0`, URLs, and other pip options are rejected.
 	Dependencies []string
 }
 
@@ -2313,8 +2315,10 @@ type PipelineTestOptions struct {
 	// A list of test files or folders to run, as absolute workspace paths inside
 	// the pipeline's test sources. A path outside the test sources is rejected. To
 	// run one test, append `::` and the test name to a file path, for example
-	// `/Workspace/orders/tests/test_orders.py::test_backfill`. When empty, every
-	// test in the test sources runs.
+	// `/Workspace/orders/tests/test_orders.py::test_backfill`. When empty, pytest
+	// collects tests from all declared test sources (still filtered by
+	// `pytest_args` if set). The list supports at most 1000 entries, each up to
+	// 4096 characters.
 	TestSelection []string
 	// A list of arguments to pass to pytest, for example `["-m", "slow"]`. Only
 	// `-k` and `-m` are accepted, each followed by its value. Other arguments are
@@ -2332,7 +2336,8 @@ type isPipelineTestSource_Source interface {
 }
 
 // PipelineTestSource_Source_Glob selects Glob for PipelineTestSource.Source.
-// An absolute workspace path to a test file, or to a folder followed by `/**`.
+// An absolute workspace path to a `.py` test file, or to a folder followed by
+// `/**`.
 type PipelineTestSource_Source_Glob struct {
 	Glob PathPattern
 }
@@ -2944,11 +2949,14 @@ type StartUpdateRequest struct {
 	// but does not materialize or publish any datasets.
 	ValidateOnly *bool
 	// If true, this is a test-only update: it runs the pipeline's tests and does
-	// not update the pipeline's datasets. A failing test does not stop the other
-	// tests. The update is `COMPLETED` if at least one test runs and no test fails
-	// or errors. Otherwise the update is `FAILED`, including when no tests are
-	// found. Cannot be combined with `validate_only`, `explore_only`, or
-	// `rewind_spec`.
+	// not update the pipeline's datasets. Requires a triggered pipeline with
+	// `testing.sources` declared. A failing test does not stop the other tests. The
+	// update is `COMPLETED` if at least one test is collected and no test fails or
+	// errors (skipped tests count as collected). Otherwise the update is `FAILED`,
+	// including when no tests are collected. Cannot be combined with
+	// `full_refresh`, `refresh_selection`, `full_refresh_selection`,
+	// `validate_only`, or `explore_only`. Use `test_options.test_selection` to
+	// select tests rather than pipeline tables.
 	TestOnly *bool
 	// Options for selecting the tests that this test-only update runs. Requires
 	// `test_only`. When absent, every test in the pipeline's test sources runs.
@@ -3125,7 +3133,8 @@ type UpdateInfo struct {
 	Mode UpdateMode
 	// Key/value map of parameters used to initiate the update
 	Parameters map[string]string
-	// If true, this update is a test-only update. Absent for other updates.
+	// If true, this update is a test-only update. False or absent for other
+	// updates.
 	TestOnly *bool
 }
 

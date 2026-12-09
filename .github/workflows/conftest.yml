@@ -15,7 +15,9 @@ env:
 
 jobs:
   conftest:
-    runs-on: linux-ubuntu-latest
+    runs-on:
+      group: databricks-ghec-untrusted-runner-group
+      labels: linux-ubuntu-latest-untrusted-2core-8gb
 
     steps:
       - name: Checkout
