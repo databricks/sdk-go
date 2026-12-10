@@ -135,7 +135,7 @@ func (c *internalClient) CreateAccountsStorageCredential(ctx context.Context, re
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -144,7 +144,7 @@ func (c *internalClient) CreateAccountsStorageCredential(ctx context.Context, re
 			return err
 		}
 		var wireResp accountsCreateStorageCredentialResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountsCreateStorageCredentialResponseFromWire(&wireResp)
@@ -281,7 +281,7 @@ func (c *internalClient) GetAccountsStorageCredential(ctx context.Context, req A
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -290,7 +290,7 @@ func (c *internalClient) GetAccountsStorageCredential(ctx context.Context, req A
 			return err
 		}
 		var wireResp accountsGetStorageCredentialResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountsGetStorageCredentialResponseFromWire(&wireResp)
@@ -349,7 +349,7 @@ func (c *internalClient) ListAccountsStorageCredentials(ctx context.Context, req
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -358,7 +358,7 @@ func (c *internalClient) ListAccountsStorageCredentials(ctx context.Context, req
 			return err
 		}
 		var wireResp accountsListStorageCredentialsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountsListStorageCredentialsResponseFromWire(&wireResp)
@@ -432,7 +432,7 @@ func (c *internalClient) UpdateAccountsStorageCredential(ctx context.Context, re
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -441,7 +441,7 @@ func (c *internalClient) UpdateAccountsStorageCredential(ctx context.Context, re
 			return err
 		}
 		var wireResp accountsUpdateStorageCredentialResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountsUpdateStorageCredentialResponseFromWire(&wireResp)
@@ -503,7 +503,7 @@ func (c *internalClient) CreateCredential(ctx context.Context, req CreateCredent
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -512,7 +512,7 @@ func (c *internalClient) CreateCredential(ctx context.Context, req CreateCredent
 			return err
 		}
 		var wireResp storageCredentialInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = storageCredentialInfoFromWire(&wireResp)
@@ -572,7 +572,7 @@ func (c *internalClient) CreateStorageCredential(ctx context.Context, req Create
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -581,7 +581,7 @@ func (c *internalClient) CreateStorageCredential(ctx context.Context, req Create
 			return err
 		}
 		var wireResp storageCredentialInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = storageCredentialInfoFromWire(&wireResp)
@@ -775,7 +775,7 @@ func (c *internalClient) GenerateTemporaryPathCredential(ctx context.Context, re
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -784,7 +784,7 @@ func (c *internalClient) GenerateTemporaryPathCredential(ctx context.Context, re
 			return err
 		}
 		var wireResp generateTemporaryPathCredentialResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = generateTemporaryPathCredentialResponseFromWire(&wireResp)
@@ -843,7 +843,7 @@ func (c *internalClient) GenerateTemporaryServiceCredential(ctx context.Context,
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -852,7 +852,7 @@ func (c *internalClient) GenerateTemporaryServiceCredential(ctx context.Context,
 			return err
 		}
 		var wireResp temporaryCredentialsWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = temporaryCredentialsFromWire(&wireResp)
@@ -913,7 +913,7 @@ func (c *internalClient) GenerateTemporaryTableCredential(ctx context.Context, r
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -922,7 +922,7 @@ func (c *internalClient) GenerateTemporaryTableCredential(ctx context.Context, r
 			return err
 		}
 		var wireResp generateTemporaryTableCredentialResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = generateTemporaryTableCredentialResponseFromWire(&wireResp)
@@ -983,7 +983,7 @@ func (c *internalClient) GenerateTemporaryVolumeCredential(ctx context.Context, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -992,7 +992,7 @@ func (c *internalClient) GenerateTemporaryVolumeCredential(ctx context.Context, 
 			return err
 		}
 		var wireResp generateTemporaryVolumeCredentialResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = generateTemporaryVolumeCredentialResponseFromWire(&wireResp)
@@ -1047,7 +1047,7 @@ func (c *internalClient) GetCredential(ctx context.Context, req GetCredentialReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1056,7 +1056,7 @@ func (c *internalClient) GetCredential(ctx context.Context, req GetCredentialReq
 			return err
 		}
 		var wireResp storageCredentialInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = storageCredentialInfoFromWire(&wireResp)
@@ -1111,7 +1111,7 @@ func (c *internalClient) GetStorageCredential(ctx context.Context, req GetStorag
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1120,7 +1120,7 @@ func (c *internalClient) GetStorageCredential(ctx context.Context, req GetStorag
 			return err
 		}
 		var wireResp storageCredentialInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = storageCredentialInfoFromWire(&wireResp)
@@ -1190,7 +1190,7 @@ func (c *internalClient) ListCredentials(ctx context.Context, req ListCredential
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1199,7 +1199,7 @@ func (c *internalClient) ListCredentials(ctx context.Context, req ListCredential
 			return err
 		}
 		var wireResp listCredentialsRequest_ResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listCredentialsRequest_ResponseFromWire(&wireResp)
@@ -1312,7 +1312,7 @@ func (c *internalClient) ListStorageCredentials(ctx context.Context, req ListSto
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1321,7 +1321,7 @@ func (c *internalClient) ListStorageCredentials(ctx context.Context, req ListSto
 			return err
 		}
 		var wireResp listStorageCredentialsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listStorageCredentialsResponseFromWire(&wireResp)
@@ -1429,7 +1429,7 @@ func (c *internalClient) UpdateCredential(ctx context.Context, req UpdateCredent
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1438,7 +1438,7 @@ func (c *internalClient) UpdateCredential(ctx context.Context, req UpdateCredent
 			return err
 		}
 		var wireResp storageCredentialInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = storageCredentialInfoFromWire(&wireResp)
@@ -1504,7 +1504,7 @@ func (c *internalClient) UpdateStorageCredential(ctx context.Context, req Update
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1513,7 +1513,7 @@ func (c *internalClient) UpdateStorageCredential(ctx context.Context, req Update
 			return err
 		}
 		var wireResp storageCredentialInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = storageCredentialInfoFromWire(&wireResp)
@@ -1580,7 +1580,7 @@ func (c *internalClient) ValidateCredential(ctx context.Context, req ValidateCre
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1589,7 +1589,7 @@ func (c *internalClient) ValidateCredential(ctx context.Context, req ValidateCre
 			return err
 		}
 		var wireResp validateCredentialResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = validateCredentialResponseFromWire(&wireResp)
@@ -1654,7 +1654,7 @@ func (c *internalClient) ValidateStorageCredential(ctx context.Context, req Vali
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1663,7 +1663,7 @@ func (c *internalClient) ValidateStorageCredential(ctx context.Context, req Vali
 			return err
 		}
 		var wireResp validateStorageCredentialResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = validateStorageCredentialResponseFromWire(&wireResp)
@@ -1739,7 +1739,7 @@ func (c *internalClient) CreateCredentialsPublic(ctx context.Context, req Create
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1748,7 +1748,7 @@ func (c *internalClient) CreateCredentialsPublic(ctx context.Context, req Create
 			return err
 		}
 		var wireResp credentialsWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = credentialsFromWire(&wireResp)
@@ -1807,7 +1807,7 @@ func (c *internalClient) DeleteCredentialsPublic(ctx context.Context, req Delete
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1816,7 +1816,7 @@ func (c *internalClient) DeleteCredentialsPublic(ctx context.Context, req Delete
 			return err
 		}
 		var wireResp credentialsWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = credentialsFromWire(&wireResp)
@@ -1874,7 +1874,7 @@ func (c *internalClient) GetCredentialsPublic(ctx context.Context, req GetCreden
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1883,7 +1883,7 @@ func (c *internalClient) GetCredentialsPublic(ctx context.Context, req GetCreden
 			return err
 		}
 		var wireResp credentialsWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = credentialsFromWire(&wireResp)
@@ -1937,7 +1937,7 @@ func (c *internalClient) ListCredentialsPublic(ctx context.Context, req ListCred
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1946,7 +1946,7 @@ func (c *internalClient) ListCredentialsPublic(ctx context.Context, req ListCred
 			return err
 		}
 		var wireResp []credentialsWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		convertedResponseBody, err := convertSlice(wireResp, credentialsFromWire)

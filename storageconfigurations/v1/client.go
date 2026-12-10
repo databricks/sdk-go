@@ -124,7 +124,7 @@ func (c *internalClient) CreateStorageConfigurationPublic(ctx context.Context, r
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -133,7 +133,7 @@ func (c *internalClient) CreateStorageConfigurationPublic(ctx context.Context, r
 			return err
 		}
 		var wireResp storageConfigurationWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = storageConfigurationFromWire(&wireResp)
@@ -191,7 +191,7 @@ func (c *internalClient) DeleteStorageConfigurationPublic(ctx context.Context, r
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -200,7 +200,7 @@ func (c *internalClient) DeleteStorageConfigurationPublic(ctx context.Context, r
 			return err
 		}
 		var wireResp storageConfigurationWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = storageConfigurationFromWire(&wireResp)
@@ -258,7 +258,7 @@ func (c *internalClient) GetStorageConfigurationPublic(ctx context.Context, req 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -267,7 +267,7 @@ func (c *internalClient) GetStorageConfigurationPublic(ctx context.Context, req 
 			return err
 		}
 		var wireResp storageConfigurationWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = storageConfigurationFromWire(&wireResp)
@@ -320,7 +320,7 @@ func (c *internalClient) ListStorageConfigurationPublic(ctx context.Context, req
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -329,7 +329,7 @@ func (c *internalClient) ListStorageConfigurationPublic(ctx context.Context, req
 			return err
 		}
 		var wireResp []storageConfigurationWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		convertedResponseBody, err := convertSlice(wireResp, storageConfigurationFromWire)

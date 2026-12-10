@@ -33,6 +33,10 @@ type httpError struct {
 	statusCode int
 	body       []byte
 	header     http.Header
+
+	// The method and URL path of the request, empty when unknown.
+	method string
+	path   string
 }
 
 func (e *APIError) Error() string {
@@ -86,6 +90,26 @@ func (e *APIError) HTTPBody() []byte {
 	return e.httpErr.body
 }
 
+// HTTPMethod returns the method of the HTTP request that failed, such as
+// "GET". It returns "" if the APIError is not an HTTP error or was built
+// without its request.
+func (e *APIError) HTTPMethod() string {
+	if e.httpErr == nil {
+		return ""
+	}
+	return e.httpErr.method
+}
+
+// HTTPPath returns the URL path of the HTTP request that failed, such as
+// "/api/2.0/clusters/get". It returns "" if the APIError is not an HTTP error
+// or was built without its request.
+func (e *APIError) HTTPPath() string {
+	if e.httpErr == nil {
+		return ""
+	}
+	return e.httpErr.path
+}
+
 // Code returns the error code from err if it's an APIError (or wraps one).
 // It returns codes.Unknown for non-APIError errors, codes.OK for nil.
 func Code(err error) codes.Code {
@@ -98,32 +122,51 @@ func Code(err error) codes.Code {
 	return codes.Unknown
 }
 
-// FromHTTPError parses an HTTP error response into an APIError; it returns
-// nil if the status code is 2xx or 3xx.
-func FromHTTPError(statusCode int, header http.Header, body []byte) *APIError {
-	if 200 <= statusCode && statusCode < 400 {
+// HTTPInput holds the HTTP response data and optional request used by
+// [FromHTTP] to construct an [APIError].
+type HTTPInput struct {
+	// Request is the HTTP request that produced the response. When non-nil,
+	// its method and URL path are recorded on the APIError.
+	Request    *http.Request
+	StatusCode int
+	Header     http.Header
+	Body       []byte
+}
+
+// FromHTTP parses an HTTP error response into an APIError; it returns nil if
+// the status code is 2xx or 3xx.
+func FromHTTP(in HTTPInput) *APIError {
+	if 200 <= in.StatusCode && in.StatusCode < 400 {
 		return nil
 	}
 
-	apiErr := &APIError{
-		httpErr: &httpError{
-			statusCode: statusCode,
-			header:     header,
-			body:       body,
-		},
+	httpErr := &httpError{
+		statusCode: in.StatusCode,
+		header:     in.Header,
+		body:       in.Body,
+	}
+	if in.Request != nil {
+		httpErr.method = in.Request.Method
+		if in.Request.URL != nil {
+			httpErr.path = in.Request.URL.Path
+		}
 	}
 
-	if len(body) == 0 {
-		apiErr.code = toCode(statusCode)
+	apiErr := &APIError{
+		httpErr: httpErr,
+	}
+
+	if len(in.Body) == 0 {
+		apiErr.code = toCode(in.StatusCode)
 		return apiErr
 	}
 
 	var errResp errorResponse
-	if err := json.Unmarshal(body, &errResp); err != nil {
+	if err := json.Unmarshal(in.Body, &errResp); err != nil {
 		// The JSON error is simply swallowed, this typically happens when the
 		// error does not come directly from a Databricks API. A typical example
 		// is when the error is returned by a proxy.
-		apiErr.code = toCode(statusCode)
+		apiErr.code = toCode(in.StatusCode)
 		apiErr.wrapped = err // retain the JSON parsing error
 		return apiErr
 	}
@@ -134,7 +177,7 @@ func FromHTTPError(statusCode int, header http.Header, body []byte) *APIError {
 	case string:
 		apiErr.code = codes.FromString(v)
 	default:
-		apiErr.code = toCode(statusCode)
+		apiErr.code = toCode(in.StatusCode)
 	}
 
 	switch {
@@ -151,6 +194,19 @@ func FromHTTPError(statusCode int, header http.Header, body []byte) *APIError {
 	apiErr.details = parseErrorDetails(errResp.RawDetails)
 
 	return apiErr
+}
+
+// FromHTTPError parses an HTTP error response into an APIError; it returns
+// nil if the status code is 2xx or 3xx. The APIError has no request method or
+// path.
+//
+// Deprecated: Use [FromHTTP] instead.
+func FromHTTPError(statusCode int, header http.Header, body []byte) *APIError {
+	return FromHTTP(HTTPInput{
+		StatusCode: statusCode,
+		Header:     header,
+		Body:       body,
+	})
 }
 
 type errorResponse struct {

@@ -123,7 +123,7 @@ func (c *internalClient) EnforcePolicyComplianceForJob(ctx context.Context, req 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -132,7 +132,7 @@ func (c *internalClient) EnforcePolicyComplianceForJob(ctx context.Context, req 
 			return err
 		}
 		var wireResp enforcePolicyComplianceResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = enforcePolicyComplianceResponseFromWire(&wireResp)
@@ -189,7 +189,7 @@ func (c *internalClient) GetPolicyComplianceForJob(ctx context.Context, req GetP
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -198,7 +198,7 @@ func (c *internalClient) GetPolicyComplianceForJob(ctx context.Context, req GetP
 			return err
 		}
 		var wireResp getPolicyComplianceForJobResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getPolicyComplianceForJobResponseFromWire(&wireResp)
@@ -261,7 +261,7 @@ func (c *internalClient) ListJobComplianceForPolicy(ctx context.Context, req Lis
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -270,7 +270,7 @@ func (c *internalClient) ListJobComplianceForPolicy(ctx context.Context, req Lis
 			return err
 		}
 		var wireResp listJobComplianceResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listJobComplianceResponseFromWire(&wireResp)
@@ -584,7 +584,7 @@ func (c *internalClient) CreateJob(ctx context.Context, req CreateJobRequest, op
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -593,7 +593,7 @@ func (c *internalClient) CreateJob(ctx context.Context, req CreateJobRequest, op
 			return err
 		}
 		var wireResp createJobResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createJobResponseFromWire(&wireResp)
@@ -774,7 +774,7 @@ func (c *internalClient) ExportRun(ctx context.Context, req ExportRunRequest, op
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -783,7 +783,7 @@ func (c *internalClient) ExportRun(ctx context.Context, req ExportRunRequest, op
 			return err
 		}
 		var wireResp exportRunResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = exportRunResponseFromWire(&wireResp)
@@ -852,7 +852,7 @@ func (c *internalClient) GetJob(ctx context.Context, req GetJobRequest, opts ...
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -861,7 +861,7 @@ func (c *internalClient) GetJob(ctx context.Context, req GetJobRequest, opts ...
 			return err
 		}
 		var wireResp getJobResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getJobResponseFromWire(&wireResp)
@@ -933,7 +933,7 @@ func (c *internalClient) GetRun(ctx context.Context, req GetRunRequest, opts ...
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -942,7 +942,7 @@ func (c *internalClient) GetRun(ctx context.Context, req GetRunRequest, opts ...
 			return err
 		}
 		var wireResp getRunResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getRunResponseFromWire(&wireResp)
@@ -1005,7 +1005,7 @@ func (c *internalClient) GetRunOutput(ctx context.Context, req GetRunOutputReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1014,7 +1014,7 @@ func (c *internalClient) GetRunOutput(ctx context.Context, req GetRunOutputReque
 			return err
 		}
 		var wireResp getRunOutputResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getRunOutputResponseFromWire(&wireResp)
@@ -1080,7 +1080,7 @@ func (c *internalClient) ListJobs(ctx context.Context, req ListJobsRequest, opts
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1089,7 +1089,7 @@ func (c *internalClient) ListJobs(ctx context.Context, req ListJobsRequest, opts
 			return err
 		}
 		var wireResp listJobsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listJobsResponseFromWire(&wireResp)
@@ -1213,7 +1213,7 @@ func (c *internalClient) ListRuns(ctx context.Context, req ListRunsRequest, opts
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1222,7 +1222,7 @@ func (c *internalClient) ListRuns(ctx context.Context, req ListRunsRequest, opts
 			return err
 		}
 		var wireResp listRunsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listRunsResponseFromWire(&wireResp)
@@ -1322,7 +1322,7 @@ func (c *internalClient) repairBase(ctx context.Context, req RepairRunRequest, o
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1331,7 +1331,7 @@ func (c *internalClient) repairBase(ctx context.Context, req RepairRunRequest, o
 			return err
 		}
 		var wireResp repairRunResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = repairRunResponseFromWire(&wireResp)
@@ -1544,7 +1544,7 @@ func (c *internalClient) runNowBase(ctx context.Context, req RunNowRequest, opts
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1553,7 +1553,7 @@ func (c *internalClient) runNowBase(ctx context.Context, req RunNowRequest, opts
 			return err
 		}
 		var wireResp runNowResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = runNowResponseFromWire(&wireResp)
@@ -1713,7 +1713,7 @@ func (c *internalClient) submitRunBase(ctx context.Context, req SubmitRunRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1722,7 +1722,7 @@ func (c *internalClient) submitRunBase(ctx context.Context, req SubmitRunRequest
 			return err
 		}
 		var wireResp submitRunResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = submitRunResponseFromWire(&wireResp)

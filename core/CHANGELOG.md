@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.3.0 (2026-12-10)
+
+### New Features and Improvements
+* `apierr.APIError` now has `HTTPMethod` and `HTTPPath`, which return the method and URL path of the request that failed, such as `GET` and `/api/2.0/clusters/get`. The new `apierr.FromHTTP(apierr.HTTPInput{...})` builds an `APIError` that keeps them, and the SDK's clients now use it. `apierr.FromHTTPError` is deprecated in favor of `apierr.FromHTTP` and still builds an `APIError` without request metadata.
+
 ## Release v0.2.0 (2026-12-02)
 
 ### New Features and Improvements

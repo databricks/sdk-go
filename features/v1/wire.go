@@ -7939,8 +7939,11 @@ func (v *RollingWindow) UnmarshalJSON(data []byte) error {
 }
 
 type sawtoothWindowWire struct {
-	WindowDuration *types.Duration `json:"window_duration,omitempty"`
-	Delay          *types.Duration `json:"delay,omitempty"`
+	WindowDuration        *types.Duration           `json:"window_duration,omitempty"`
+	Delay                 *types.Duration           `json:"delay,omitempty"`
+	StepDuration          *types.Duration           `json:"step_duration,omitempty"`
+	StepPolicy            SawtoothWindow_StepPolicy `json:"step_policy,omitempty"`
+	EffectiveStepDuration *types.Duration           `json:"effective_step_duration,omitempty"`
 }
 
 func sawtoothWindowToWire(v *SawtoothWindow) (*sawtoothWindowWire, error) {
@@ -7948,8 +7951,11 @@ func sawtoothWindowToWire(v *SawtoothWindow) (*sawtoothWindowWire, error) {
 		return nil, nil
 	}
 	return &sawtoothWindowWire{
-		WindowDuration: v.WindowDuration,
-		Delay:          v.Delay,
+		WindowDuration:        v.WindowDuration,
+		Delay:                 v.Delay,
+		StepDuration:          v.StepDuration,
+		StepPolicy:            v.StepPolicy,
+		EffectiveStepDuration: v.EffectiveStepDuration,
 	}, nil
 }
 
@@ -7958,8 +7964,11 @@ func sawtoothWindowFromWire(w *sawtoothWindowWire) (*SawtoothWindow, error) {
 		return nil, nil
 	}
 	return &SawtoothWindow{
-		WindowDuration: w.WindowDuration,
-		Delay:          w.Delay,
+		WindowDuration:        w.WindowDuration,
+		Delay:                 w.Delay,
+		StepDuration:          w.StepDuration,
+		StepPolicy:            w.StepPolicy,
+		EffectiveStepDuration: w.EffectiveStepDuration,
 	}, nil
 }
 

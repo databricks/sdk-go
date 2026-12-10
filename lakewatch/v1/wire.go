@@ -1739,6 +1739,55 @@ func (v *ExportConfig) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type fileArrivalScheduleWire struct {
+	MinTimeBetweenTriggers *string `json:"min_time_between_triggers,omitempty"`
+	WaitAfterLastChange    *string `json:"wait_after_last_change,omitempty"`
+}
+
+func fileArrivalScheduleToWire(v *FileArrivalSchedule) (*fileArrivalScheduleWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &fileArrivalScheduleWire{
+		MinTimeBetweenTriggers: v.MinTimeBetweenTriggers,
+		WaitAfterLastChange:    v.WaitAfterLastChange,
+	}, nil
+}
+
+func fileArrivalScheduleFromWire(w *fileArrivalScheduleWire) (*FileArrivalSchedule, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &FileArrivalSchedule{
+		MinTimeBetweenTriggers: w.MinTimeBetweenTriggers,
+		WaitAfterLastChange:    w.WaitAfterLastChange,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v FileArrivalSchedule) MarshalJSON() ([]byte, error) {
+	w, err := fileArrivalScheduleToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *FileArrivalSchedule) UnmarshalJSON(data []byte) error {
+	var w fileArrivalScheduleWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := fileArrivalScheduleFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type getAlertConfigRequestWire struct {
 	Name *string `json:"name,omitempty"`
 }
@@ -4307,11 +4356,12 @@ func (v *RuleTimeRange) UnmarshalJSON(data []byte) error {
 }
 
 type scheduleWire struct {
-	AtLeastEvery   *string `json:"at_least_every,omitempty"`
-	CronExpression *string `json:"cron_expression,omitempty"`
-	Continuous     *bool   `json:"continuous,omitempty"`
-	ComputeGroup   *string `json:"compute_group,omitempty"`
-	Enabled        *bool   `json:"enabled,omitempty"`
+	AtLeastEvery   *string                  `json:"at_least_every,omitempty"`
+	CronExpression *string                  `json:"cron_expression,omitempty"`
+	Continuous     *bool                    `json:"continuous,omitempty"`
+	FileArrival    *fileArrivalScheduleWire `json:"file_arrival,omitempty"`
+	ComputeGroup   *string                  `json:"compute_group,omitempty"`
+	Enabled        *bool                    `json:"enabled,omitempty"`
 }
 
 func scheduleToWire(v *Schedule) (*scheduleWire, error) {
@@ -4321,6 +4371,7 @@ func scheduleToWire(v *Schedule) (*scheduleWire, error) {
 	var timingAtLeastEveryWire *string
 	var timingCronExpressionWire *string
 	var timingContinuousWire *bool
+	var timingFileArrivalWire *fileArrivalScheduleWire
 	switch value := v.Timing.(type) {
 	case nil:
 	case *Schedule_Timing_AtLeastEvery:
@@ -4335,6 +4386,14 @@ func scheduleToWire(v *Schedule) (*scheduleWire, error) {
 		if value != nil {
 			timingContinuousWire = new(value.Continuous)
 		}
+	case *Schedule_Timing_FileArrival:
+		if value != nil {
+			timingFileArrivalConverted, err := fileArrivalScheduleToWire(&value.FileArrival)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "Schedule.Timing.FileArrival", err)
+			}
+			timingFileArrivalWire = timingFileArrivalConverted
+		}
 	default:
 		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "Schedule.Timing", value)
 	}
@@ -4342,6 +4401,7 @@ func scheduleToWire(v *Schedule) (*scheduleWire, error) {
 		AtLeastEvery:   timingAtLeastEveryWire,
 		CronExpression: timingCronExpressionWire,
 		Continuous:     timingContinuousWire,
+		FileArrival:    timingFileArrivalWire,
 		ComputeGroup:   v.ComputeGroup,
 		Enabled:        v.Enabled,
 	}, nil
@@ -4361,6 +4421,9 @@ func scheduleFromWire(w *scheduleWire) (*Schedule, error) {
 	if w.Continuous != nil {
 		timingMembers++
 	}
+	if w.FileArrival != nil {
+		timingMembers++
+	}
 	if timingMembers > 1 {
 		return nil, fmt.Errorf("%s: multiple oneof members set", "Schedule.Timing")
 	}
@@ -4372,6 +4435,12 @@ func scheduleFromWire(w *scheduleWire) (*Schedule, error) {
 		timingSelection = &Schedule_Timing_CronExpression{CronExpression: *w.CronExpression}
 	case w.Continuous != nil:
 		timingSelection = &Schedule_Timing_Continuous{Continuous: *w.Continuous}
+	case w.FileArrival != nil:
+		timingFileArrivalConverted, err := fileArrivalScheduleFromWire(w.FileArrival)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "Schedule.Timing.FileArrival", err)
+		}
+		timingSelection = &Schedule_Timing_FileArrival{FileArrival: *timingFileArrivalConverted}
 	}
 	return &Schedule{
 		ComputeGroup: w.ComputeGroup,

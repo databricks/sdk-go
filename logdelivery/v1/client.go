@@ -149,7 +149,7 @@ func (c *internalClient) CreateLogDeliveryConfiguration(ctx context.Context, req
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -158,7 +158,7 @@ func (c *internalClient) CreateLogDeliveryConfiguration(ctx context.Context, req
 			return err
 		}
 		var wireResp createLogDeliveryConfigurationResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createLogDeliveryConfigurationResponseFromWire(&wireResp)
@@ -216,7 +216,7 @@ func (c *internalClient) GetLogDeliveryConfiguration(ctx context.Context, req Ge
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -225,7 +225,7 @@ func (c *internalClient) GetLogDeliveryConfiguration(ctx context.Context, req Ge
 			return err
 		}
 		var wireResp getLogDeliveryConfigurationResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getLogDeliveryConfigurationResponseFromWire(&wireResp)
@@ -297,7 +297,7 @@ func (c *internalClient) ListLogDeliveryConfiguration(ctx context.Context, req L
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -306,7 +306,7 @@ func (c *internalClient) ListLogDeliveryConfiguration(ctx context.Context, req L
 			return err
 		}
 		var wireResp listLogDeliveryConfigurationResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listLogDeliveryConfigurationResponseFromWire(&wireResp)

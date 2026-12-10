@@ -312,7 +312,7 @@ func (c *internalClient) createBase(ctx context.Context, req CreateContextReques
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -321,7 +321,7 @@ func (c *internalClient) createBase(ctx context.Context, req CreateContextReques
 			return err
 		}
 		var wireResp createResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createResponseFromWire(&wireResp)
@@ -550,7 +550,7 @@ func (c *internalClient) executeBase(ctx context.Context, req ExecuteCommandRequ
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -559,7 +559,7 @@ func (c *internalClient) executeBase(ctx context.Context, req ExecuteCommandRequ
 			return err
 		}
 		var wireResp createResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createResponseFromWire(&wireResp)
@@ -740,7 +740,7 @@ func (c *internalClient) GetCommandStatus(ctx context.Context, req GetCommandSta
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -749,7 +749,7 @@ func (c *internalClient) GetCommandStatus(ctx context.Context, req GetCommandSta
 			return err
 		}
 		var wireResp getCommandStatusResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getCommandStatusResponseFromWire(&wireResp)
@@ -810,7 +810,7 @@ func (c *internalClient) GetContextStatus(ctx context.Context, req GetContextSta
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -819,7 +819,7 @@ func (c *internalClient) GetContextStatus(ctx context.Context, req GetContextSta
 			return err
 		}
 		var wireResp getContextStatusResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getContextStatusResponseFromWire(&wireResp)

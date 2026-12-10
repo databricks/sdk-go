@@ -41,6 +41,11 @@ type Response struct {
 	StatusCode int
 	Header     http.Header
 	Body       []byte
+
+	// method and path identify the request without retaining it: a presigned
+	// URL's query is a credential and must not live on the returned Response.
+	method string
+	path   string
 }
 
 // Client issues requests to cloud object storage over presigned URLs. It holds
@@ -166,7 +171,20 @@ func (c *Client) Attempt(ctx context.Context, method, url string, headers map[st
 		"method", method, "host", req.URL.Host, "status", resp.StatusCode, "proto", resp.Proto,
 		"conn_reused", connReused, "conn_was_idle", connWasIdle, "req_bytes", bodyLen,
 		"duration_ms", duration.Milliseconds())
-	return &Response{StatusCode: resp.StatusCode, Header: resp.Header, Body: respBody}, nil
+	var reqMethod, reqPath string
+	if resp.Request != nil {
+		reqMethod = resp.Request.Method
+		if resp.Request.URL != nil {
+			reqPath = resp.Request.URL.Path
+		}
+	}
+	return &Response{
+		StatusCode: resp.StatusCode,
+		Header:     resp.Header,
+		Body:       respBody,
+		method:     reqMethod,
+		path:       reqPath,
+	}, nil
 }
 
 // Send performs Attempt and retries it up to retries times: transient network
@@ -175,10 +193,10 @@ func (c *Client) Attempt(ctx context.Context, method, url string, headers map[st
 // count, as it depends on where the transfer stands. A fresh request and body reader
 // are built per attempt, so no explicit rewind is needed. Exhausting retries on
 // a retryable status returns that status as an error.
-func (c *Client) Send(ctx context.Context, method, url string, headers map[string]string, body Body, retries int) (*Response, error) {
+func (c *Client) Send(ctx context.Context, method, rawURL string, headers map[string]string, body Body, retries int) (*Response, error) {
 	var result *Response
 	op := func(ctx context.Context) error {
-		resp, err := c.Attempt(ctx, method, url, headers, body)
+		resp, err := c.Attempt(ctx, method, rawURL, headers, body)
 		if err != nil {
 			return err // network error or inactivity cut; the retrier decides
 		}
@@ -187,9 +205,18 @@ func (c *Client) Send(ctx context.Context, method, url string, headers map[strin
 		// transport failures, and returns everything else. A non-retryable status
 		// (403 URL expired, 412 already exists, ...) therefore reaches the caller as
 		// this error, which carries the status, headers, and body for inspection.
-		// FromHTTPError returns nil for 2xx and 3xx, so both pass through as a
+		// FromHTTP returns nil for 2xx and 3xx, so both pass through as a
 		// successful response (the http.Client already follows real redirects).
-		if apiErr := apierr.FromHTTPError(resp.StatusCode, resp.Header, resp.Body); apiErr != nil {
+		var apiReq *http.Request
+		if resp.method != "" || resp.path != "" {
+			apiReq = &http.Request{Method: resp.method, URL: &url.URL{Path: resp.path}}
+		}
+		if apiErr := apierr.FromHTTP(apierr.HTTPInput{
+			Request:    apiReq,
+			StatusCode: resp.StatusCode,
+			Header:     resp.Header,
+			Body:       resp.Body,
+		}); apiErr != nil {
 			return apiErr
 		}
 		result = resp

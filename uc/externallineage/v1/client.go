@@ -119,7 +119,7 @@ func (c *internalClient) CreateExternalLineageRelationship(ctx context.Context, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -128,7 +128,7 @@ func (c *internalClient) CreateExternalLineageRelationship(ctx context.Context, 
 			return err
 		}
 		var wireResp externalLineageRelationshipWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = externalLineageRelationshipFromWire(&wireResp)
@@ -249,7 +249,7 @@ func (c *internalClient) ListExternalLineageRelationships(ctx context.Context, r
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -258,7 +258,7 @@ func (c *internalClient) ListExternalLineageRelationships(ctx context.Context, r
 			return err
 		}
 		var wireResp listExternalLineageRelationshipsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listExternalLineageRelationshipsResponseFromWire(&wireResp)
@@ -360,7 +360,7 @@ func (c *internalClient) UpdateExternalLineageRelationship(ctx context.Context, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -369,7 +369,7 @@ func (c *internalClient) UpdateExternalLineageRelationship(ctx context.Context, 
 			return err
 		}
 		var wireResp externalLineageRelationshipWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = externalLineageRelationshipFromWire(&wireResp)

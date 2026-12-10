@@ -190,7 +190,7 @@ func (c *internalClient) CreateBatch(ctx context.Context, req CreateBatchRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -199,7 +199,7 @@ func (c *internalClient) CreateBatch(ctx context.Context, req CreateBatchRequest
 			return err
 		}
 		var wireResp batchWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = batchFromWire(&wireResp)
@@ -252,7 +252,7 @@ func (c *internalClient) GetBatch(ctx context.Context, req GetBatchRequest, opts
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -261,7 +261,7 @@ func (c *internalClient) GetBatch(ctx context.Context, req GetBatchRequest, opts
 			return err
 		}
 		var wireResp batchWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = batchFromWire(&wireResp)
@@ -318,7 +318,7 @@ func (c *internalClient) ListBatches(ctx context.Context, req ListBatchesRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -327,7 +327,7 @@ func (c *internalClient) ListBatches(ctx context.Context, req ListBatchesRequest
 			return err
 		}
 		var wireResp listBatchesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listBatchesResponseFromWire(&wireResp)
@@ -427,7 +427,7 @@ func (c *internalClient) AiClassify(ctx context.Context, req AiClassifyRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -436,7 +436,7 @@ func (c *internalClient) AiClassify(ctx context.Context, req AiClassifyRequest, 
 			return err
 		}
 		var wireResp aiClassifyResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = aiClassifyResponseFromWire(&wireResp)
@@ -503,7 +503,7 @@ func (c *internalClient) AiDecide(ctx context.Context, req AiDecideRequest, opts
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -512,7 +512,7 @@ func (c *internalClient) AiDecide(ctx context.Context, req AiDecideRequest, opts
 			return err
 		}
 		var wireResp aiDecideResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = aiDecideResponseFromWire(&wireResp)
@@ -571,7 +571,7 @@ func (c *internalClient) AiExtract(ctx context.Context, req AiExtractRequest, op
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -580,7 +580,7 @@ func (c *internalClient) AiExtract(ctx context.Context, req AiExtractRequest, op
 			return err
 		}
 		var wireResp aiExtractResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = aiExtractResponseFromWire(&wireResp)
@@ -637,7 +637,7 @@ func (c *internalClient) AiParseDocument(ctx context.Context, req AiParseDocumen
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -646,7 +646,7 @@ func (c *internalClient) AiParseDocument(ctx context.Context, req AiParseDocumen
 			return err
 		}
 		var wireResp aiParseDocumentResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = aiParseDocumentResponseFromWire(&wireResp)

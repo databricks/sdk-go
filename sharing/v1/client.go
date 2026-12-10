@@ -152,7 +152,7 @@ func (c *internalClient) CreateFederationPolicy(ctx context.Context, req CreateF
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -161,7 +161,7 @@ func (c *internalClient) CreateFederationPolicy(ctx context.Context, req CreateF
 			return err
 		}
 		var wireResp federationPolicyWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = federationPolicyFromWire(&wireResp)
@@ -219,7 +219,7 @@ func (c *internalClient) CreateProvider(ctx context.Context, req CreateProviderR
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -228,7 +228,7 @@ func (c *internalClient) CreateProvider(ctx context.Context, req CreateProviderR
 			return err
 		}
 		var wireResp providerInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = providerInfoFromWire(&wireResp)
@@ -287,7 +287,7 @@ func (c *internalClient) CreateRecipient(ctx context.Context, req CreateRecipien
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -296,7 +296,7 @@ func (c *internalClient) CreateRecipient(ctx context.Context, req CreateRecipien
 			return err
 		}
 		var wireResp recipientInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = recipientInfoFromWire(&wireResp)
@@ -355,7 +355,7 @@ func (c *internalClient) CreateShare(ctx context.Context, req CreateShareRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -364,7 +364,7 @@ func (c *internalClient) CreateShare(ctx context.Context, req CreateShareRequest
 			return err
 		}
 		var wireResp shareInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = shareInfoFromWire(&wireResp)
@@ -710,7 +710,7 @@ func (c *internalClient) GetFederationPolicy(ctx context.Context, req GetFederat
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -719,7 +719,7 @@ func (c *internalClient) GetFederationPolicy(ctx context.Context, req GetFederat
 			return err
 		}
 		var wireResp federationPolicyWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = federationPolicyFromWire(&wireResp)
@@ -774,7 +774,7 @@ func (c *internalClient) GetProvider(ctx context.Context, req GetProviderRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -783,7 +783,7 @@ func (c *internalClient) GetProvider(ctx context.Context, req GetProviderRequest
 			return err
 		}
 		var wireResp providerInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = providerInfoFromWire(&wireResp)
@@ -838,7 +838,7 @@ func (c *internalClient) GetRecipient(ctx context.Context, req GetRecipientReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -847,7 +847,7 @@ func (c *internalClient) GetRecipient(ctx context.Context, req GetRecipientReque
 			return err
 		}
 		var wireResp recipientInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = recipientInfoFromWire(&wireResp)
@@ -908,7 +908,7 @@ func (c *internalClient) GetShare(ctx context.Context, req GetShareRequest, opts
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -917,7 +917,7 @@ func (c *internalClient) GetShare(ctx context.Context, req GetShareRequest, opts
 			return err
 		}
 		var wireResp shareInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = shareInfoFromWire(&wireResp)
@@ -983,7 +983,7 @@ func (c *internalClient) ListFederationPolicies(ctx context.Context, req ListFed
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -992,7 +992,7 @@ func (c *internalClient) ListFederationPolicies(ctx context.Context, req ListFed
 			return err
 		}
 		var wireResp listFederationPoliciesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listFederationPoliciesResponseFromWire(&wireResp)
@@ -1111,7 +1111,7 @@ func (c *internalClient) ListProviderShareAssets(ctx context.Context, req ListPr
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1120,7 +1120,7 @@ func (c *internalClient) ListProviderShareAssets(ctx context.Context, req ListPr
 			return err
 		}
 		var wireResp listProviderShareAssetsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listProviderShareAssetsResponseFromWire(&wireResp)
@@ -1185,7 +1185,7 @@ func (c *internalClient) ListProviderShares(ctx context.Context, req ListProvide
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1194,7 +1194,7 @@ func (c *internalClient) ListProviderShares(ctx context.Context, req ListProvide
 			return err
 		}
 		var wireResp listProviderSharesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listProviderSharesResponseFromWire(&wireResp)
@@ -1300,7 +1300,7 @@ func (c *internalClient) ListProviders(ctx context.Context, req ListProvidersReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1309,7 +1309,7 @@ func (c *internalClient) ListProviders(ctx context.Context, req ListProvidersReq
 			return err
 		}
 		var wireResp listProvidersResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listProvidersResponseFromWire(&wireResp)
@@ -1416,7 +1416,7 @@ func (c *internalClient) ListRecipientSharePermissions(ctx context.Context, req 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1425,7 +1425,7 @@ func (c *internalClient) ListRecipientSharePermissions(ctx context.Context, req 
 			return err
 		}
 		var wireResp getRecipientSharePermissionsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getRecipientSharePermissionsResponseFromWire(&wireResp)
@@ -1487,7 +1487,7 @@ func (c *internalClient) ListRecipients(ctx context.Context, req ListRecipientsR
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1496,7 +1496,7 @@ func (c *internalClient) ListRecipients(ctx context.Context, req ListRecipientsR
 			return err
 		}
 		var wireResp listRecipientsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listRecipientsResponseFromWire(&wireResp)
@@ -1602,7 +1602,7 @@ func (c *internalClient) ListSharePermissions(ctx context.Context, req ListShare
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1611,7 +1611,7 @@ func (c *internalClient) ListSharePermissions(ctx context.Context, req ListShare
 			return err
 		}
 		var wireResp getSharePermissionsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getSharePermissionsResponseFromWire(&wireResp)
@@ -1671,7 +1671,7 @@ func (c *internalClient) ListShares(ctx context.Context, req ListSharesRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1680,7 +1680,7 @@ func (c *internalClient) ListShares(ctx context.Context, req ListSharesRequest, 
 			return err
 		}
 		var wireResp listSharesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSharesResponseFromWire(&wireResp)
@@ -1775,7 +1775,7 @@ func (c *internalClient) RetrieveAccessToken(ctx context.Context, req RetrieveTo
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1784,7 +1784,7 @@ func (c *internalClient) RetrieveAccessToken(ctx context.Context, req RetrieveTo
 			return err
 		}
 		var wireResp retrieveTokenResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = retrieveTokenResponseFromWire(&wireResp)
@@ -1853,7 +1853,7 @@ func (c *internalClient) RotateRecipientToken(ctx context.Context, req RotateRec
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1862,7 +1862,7 @@ func (c *internalClient) RotateRecipientToken(ctx context.Context, req RotateRec
 			return err
 		}
 		var wireResp recipientInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = recipientInfoFromWire(&wireResp)
@@ -1928,7 +1928,7 @@ func (c *internalClient) UpdateProvider(ctx context.Context, req UpdateProviderR
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1937,7 +1937,7 @@ func (c *internalClient) UpdateProvider(ctx context.Context, req UpdateProviderR
 			return err
 		}
 		var wireResp providerInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = providerInfoFromWire(&wireResp)
@@ -2003,7 +2003,7 @@ func (c *internalClient) UpdateRecipient(ctx context.Context, req UpdateRecipien
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2012,7 +2012,7 @@ func (c *internalClient) UpdateRecipient(ctx context.Context, req UpdateRecipien
 			return err
 		}
 		var wireResp recipientInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = recipientInfoFromWire(&wireResp)
@@ -2086,7 +2086,7 @@ func (c *internalClient) UpdateShare(ctx context.Context, req UpdateShareRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2095,7 +2095,7 @@ func (c *internalClient) UpdateShare(ctx context.Context, req UpdateShareRequest
 			return err
 		}
 		var wireResp shareInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = shareInfoFromWire(&wireResp)
@@ -2164,7 +2164,7 @@ func (c *internalClient) UpdateSharePermissions(ctx context.Context, req UpdateS
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2173,7 +2173,7 @@ func (c *internalClient) UpdateSharePermissions(ctx context.Context, req UpdateS
 			return err
 		}
 		var wireResp updateSharePermissionsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = updateSharePermissionsResponseFromWire(&wireResp)

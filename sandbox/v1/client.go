@@ -129,7 +129,7 @@ func (c *internalClient) CreateSandbox(ctx context.Context, req CreateSandboxReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -138,7 +138,7 @@ func (c *internalClient) CreateSandbox(ctx context.Context, req CreateSandboxReq
 			return err
 		}
 		var wireResp sandboxWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = sandboxFromWire(&wireResp)
@@ -247,7 +247,7 @@ func (c *internalClient) GetSandbox(ctx context.Context, req GetSandboxRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -256,7 +256,7 @@ func (c *internalClient) GetSandbox(ctx context.Context, req GetSandboxRequest, 
 			return err
 		}
 		var wireResp sandboxWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = sandboxFromWire(&wireResp)
@@ -315,7 +315,7 @@ func (c *internalClient) ListSandboxes(ctx context.Context, req ListSandboxesReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -324,7 +324,7 @@ func (c *internalClient) ListSandboxes(ctx context.Context, req ListSandboxesReq
 			return err
 		}
 		var wireResp listSandboxesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSandboxesResponseFromWire(&wireResp)
@@ -431,7 +431,7 @@ func (c *internalClient) StartSandbox(ctx context.Context, req StartSandboxReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -440,7 +440,7 @@ func (c *internalClient) StartSandbox(ctx context.Context, req StartSandboxReque
 			return err
 		}
 		var wireResp sandboxWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = sandboxFromWire(&wireResp)
@@ -507,7 +507,7 @@ func (c *internalClient) StopSandbox(ctx context.Context, req StopSandboxRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -516,7 +516,7 @@ func (c *internalClient) StopSandbox(ctx context.Context, req StopSandboxRequest
 			return err
 		}
 		var wireResp sandboxWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = sandboxFromWire(&wireResp)
@@ -586,7 +586,7 @@ func (c *internalClient) UpdateSandbox(ctx context.Context, req UpdateSandboxReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -595,7 +595,7 @@ func (c *internalClient) UpdateSandbox(ctx context.Context, req UpdateSandboxReq
 			return err
 		}
 		var wireResp sandboxWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = sandboxFromWire(&wireResp)
@@ -792,7 +792,7 @@ func (c *internalClient) GetMetadata(ctx context.Context, req GetMetadataRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -801,7 +801,7 @@ func (c *internalClient) GetMetadata(ctx context.Context, req GetMetadataRequest
 			return err
 		}
 		var wireResp getMetadataResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getMetadataResponseFromWire(&wireResp)
@@ -869,7 +869,7 @@ func (c *internalClient) ListDirectoryContents(ctx context.Context, req ListDire
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -878,7 +878,7 @@ func (c *internalClient) ListDirectoryContents(ctx context.Context, req ListDire
 			return err
 		}
 		var wireResp listDirectoryContentsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listDirectoryContentsResponseFromWire(&wireResp)
@@ -1255,7 +1255,7 @@ func (c *internalClient) ExecuteCommandSync(ctx context.Context, req ExecuteComm
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1264,7 +1264,7 @@ func (c *internalClient) ExecuteCommandSync(ctx context.Context, req ExecuteComm
 			return err
 		}
 		var wireResp executeCommandSyncResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = executeCommandSyncResponseFromWire(&wireResp)
@@ -1330,7 +1330,7 @@ func (c *internalClient) ListCommands(ctx context.Context, req ListCommandsReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1339,7 +1339,7 @@ func (c *internalClient) ListCommands(ctx context.Context, req ListCommandsReque
 			return err
 		}
 		var wireResp listCommandsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listCommandsResponseFromWire(&wireResp)

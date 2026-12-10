@@ -133,7 +133,7 @@ func (c *internalClient) CreateMcpService(ctx context.Context, req CreateMcpServ
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -142,7 +142,7 @@ func (c *internalClient) CreateMcpService(ctx context.Context, req CreateMcpServ
 			return err
 		}
 		var wireResp mcpServiceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = mcpServiceFromWire(&wireResp)
@@ -211,7 +211,7 @@ func (c *internalClient) CreateMcpServiceUserMappedCredential(ctx context.Contex
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -220,7 +220,7 @@ func (c *internalClient) CreateMcpServiceUserMappedCredential(ctx context.Contex
 			return err
 		}
 		var wireResp mcpServiceUserMappedCredentialWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = mcpServiceUserMappedCredentialFromWire(&wireResp)
@@ -293,7 +293,7 @@ func (c *internalClient) CreateModelProviderService(ctx context.Context, req Cre
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -302,7 +302,7 @@ func (c *internalClient) CreateModelProviderService(ctx context.Context, req Cre
 			return err
 		}
 		var wireResp modelProviderServiceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = modelProviderServiceFromWire(&wireResp)
@@ -375,7 +375,7 @@ func (c *internalClient) CreateModelService(ctx context.Context, req CreateModel
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -384,7 +384,7 @@ func (c *internalClient) CreateModelService(ctx context.Context, req CreateModel
 			return err
 		}
 		var wireResp modelServiceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = modelServiceFromWire(&wireResp)
@@ -462,7 +462,7 @@ func (c *internalClient) CreateSkill(ctx context.Context, req CreateSkillRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -471,7 +471,7 @@ func (c *internalClient) CreateSkill(ctx context.Context, req CreateSkillRequest
 			return err
 		}
 		var wireResp skillWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = skillFromWire(&wireResp)
@@ -859,7 +859,7 @@ func (c *internalClient) FinalizeSkill(ctx context.Context, req FinalizeSkillReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -868,7 +868,7 @@ func (c *internalClient) FinalizeSkill(ctx context.Context, req FinalizeSkillReq
 			return err
 		}
 		var wireResp skillWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = skillFromWire(&wireResp)
@@ -925,7 +925,7 @@ func (c *internalClient) GetMcpService(ctx context.Context, req GetMcpServiceReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -934,7 +934,7 @@ func (c *internalClient) GetMcpService(ctx context.Context, req GetMcpServiceReq
 			return err
 		}
 		var wireResp mcpServiceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = mcpServiceFromWire(&wireResp)
@@ -996,7 +996,7 @@ func (c *internalClient) GetMcpServiceUserMappedCredential(ctx context.Context, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1005,7 +1005,7 @@ func (c *internalClient) GetMcpServiceUserMappedCredential(ctx context.Context, 
 			return err
 		}
 		var wireResp mcpServiceUserMappedCredentialWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = mcpServiceUserMappedCredentialFromWire(&wireResp)
@@ -1062,7 +1062,7 @@ func (c *internalClient) GetModelProviderService(ctx context.Context, req GetMod
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1071,7 +1071,7 @@ func (c *internalClient) GetModelProviderService(ctx context.Context, req GetMod
 			return err
 		}
 		var wireResp modelProviderServiceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = modelProviderServiceFromWire(&wireResp)
@@ -1128,7 +1128,7 @@ func (c *internalClient) GetModelService(ctx context.Context, req GetModelServic
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1137,7 +1137,7 @@ func (c *internalClient) GetModelService(ctx context.Context, req GetModelServic
 			return err
 		}
 		var wireResp modelServiceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = modelServiceFromWire(&wireResp)
@@ -1194,7 +1194,7 @@ func (c *internalClient) GetSkill(ctx context.Context, req GetSkillRequest, opts
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1203,7 +1203,7 @@ func (c *internalClient) GetSkill(ctx context.Context, req GetSkillRequest, opts
 			return err
 		}
 		var wireResp skillWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = skillFromWire(&wireResp)
@@ -1274,7 +1274,7 @@ func (c *internalClient) ListMcpServices(ctx context.Context, req ListMcpService
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1283,7 +1283,7 @@ func (c *internalClient) ListMcpServices(ctx context.Context, req ListMcpService
 			return err
 		}
 		var wireResp listMcpServicesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listMcpServicesResponseFromWire(&wireResp)
@@ -1395,7 +1395,7 @@ func (c *internalClient) ListModelProviderServices(ctx context.Context, req List
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1404,7 +1404,7 @@ func (c *internalClient) ListModelProviderServices(ctx context.Context, req List
 			return err
 		}
 		var wireResp listModelProviderServicesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listModelProviderServicesResponseFromWire(&wireResp)
@@ -1516,7 +1516,7 @@ func (c *internalClient) ListModelServices(ctx context.Context, req ListModelSer
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1525,7 +1525,7 @@ func (c *internalClient) ListModelServices(ctx context.Context, req ListModelSer
 			return err
 		}
 		var wireResp listModelServicesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listModelServicesResponseFromWire(&wireResp)
@@ -1632,7 +1632,7 @@ func (c *internalClient) ListSkills(ctx context.Context, req ListSkillsRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1641,7 +1641,7 @@ func (c *internalClient) ListSkills(ctx context.Context, req ListSkillsRequest, 
 			return err
 		}
 		var wireResp listSkillsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSkillsResponseFromWire(&wireResp)
@@ -1759,7 +1759,7 @@ func (c *internalClient) UpdateMcpService(ctx context.Context, req UpdateMcpServ
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1768,7 +1768,7 @@ func (c *internalClient) UpdateMcpService(ctx context.Context, req UpdateMcpServ
 			return err
 		}
 		var wireResp mcpServiceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = mcpServiceFromWire(&wireResp)
@@ -1849,7 +1849,7 @@ func (c *internalClient) UpdateModelProviderService(ctx context.Context, req Upd
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1858,7 +1858,7 @@ func (c *internalClient) UpdateModelProviderService(ctx context.Context, req Upd
 			return err
 		}
 		var wireResp modelProviderServiceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = modelProviderServiceFromWire(&wireResp)
@@ -1939,7 +1939,7 @@ func (c *internalClient) UpdateModelService(ctx context.Context, req UpdateModel
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1948,7 +1948,7 @@ func (c *internalClient) UpdateModelService(ctx context.Context, req UpdateModel
 			return err
 		}
 		var wireResp modelServiceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = modelServiceFromWire(&wireResp)
@@ -2031,7 +2031,7 @@ func (c *internalClient) UpdateSkill(ctx context.Context, req UpdateSkillRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2040,7 +2040,7 @@ func (c *internalClient) UpdateSkill(ctx context.Context, req UpdateSkillRequest
 			return err
 		}
 		var wireResp skillWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = skillFromWire(&wireResp)

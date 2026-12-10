@@ -122,7 +122,7 @@ func (c *internalClient) CreateDomain(ctx context.Context, req CreateDomainReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -131,7 +131,7 @@ func (c *internalClient) CreateDomain(ctx context.Context, req CreateDomainReque
 			return err
 		}
 		var wireResp domainWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = domainFromWire(&wireResp)
@@ -247,7 +247,7 @@ func (c *internalClient) GetDomain(ctx context.Context, req GetDomainRequest, op
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -256,7 +256,7 @@ func (c *internalClient) GetDomain(ctx context.Context, req GetDomainRequest, op
 			return err
 		}
 		var wireResp domainWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = domainFromWire(&wireResp)
@@ -320,7 +320,7 @@ func (c *internalClient) ListDomains(ctx context.Context, req ListDomainsRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -329,7 +329,7 @@ func (c *internalClient) ListDomains(ctx context.Context, req ListDomainsRequest
 			return err
 		}
 		var wireResp listDomainsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listDomainsResponseFromWire(&wireResp)
@@ -438,7 +438,7 @@ func (c *internalClient) UpdateDomain(ctx context.Context, req UpdateDomainReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -447,7 +447,7 @@ func (c *internalClient) UpdateDomain(ctx context.Context, req UpdateDomainReque
 			return err
 		}
 		var wireResp domainWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = domainFromWire(&wireResp)

@@ -118,7 +118,7 @@ func (c *internalClient) ApproveTransitionRequest(ctx context.Context, req Appro
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -127,7 +127,7 @@ func (c *internalClient) ApproveTransitionRequest(ctx context.Context, req Appro
 			return err
 		}
 		var wireResp approveTransitionResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = approveTransitionResponseFromWire(&wireResp)
@@ -186,7 +186,7 @@ func (c *internalClient) CreateComment(ctx context.Context, req CreateCommentReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -195,7 +195,7 @@ func (c *internalClient) CreateComment(ctx context.Context, req CreateCommentReq
 			return err
 		}
 		var wireResp createCommentResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createCommentResponseFromWire(&wireResp)
@@ -252,7 +252,7 @@ func (c *internalClient) CreateRegistryWebhook(ctx context.Context, req CreateRe
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -261,7 +261,7 @@ func (c *internalClient) CreateRegistryWebhook(ctx context.Context, req CreateRe
 			return err
 		}
 		var wireResp createRegistryWebhookResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createRegistryWebhookResponseFromWire(&wireResp)
@@ -318,7 +318,7 @@ func (c *internalClient) CreateTransitionRequest(ctx context.Context, req Create
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -327,7 +327,7 @@ func (c *internalClient) CreateTransitionRequest(ctx context.Context, req Create
 			return err
 		}
 		var wireResp createTransitionResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createTransitionResponseFromWire(&wireResp)
@@ -507,7 +507,7 @@ func (c *internalClient) DeleteTransitionRequest(ctx context.Context, req Delete
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -516,7 +516,7 @@ func (c *internalClient) DeleteTransitionRequest(ctx context.Context, req Delete
 			return err
 		}
 		var wireResp deleteTransitionResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = deleteTransitionResponseFromWire(&wireResp)
@@ -574,7 +574,7 @@ func (c *internalClient) GetRegisteredModelDatabricks(ctx context.Context, req G
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -583,7 +583,7 @@ func (c *internalClient) GetRegisteredModelDatabricks(ctx context.Context, req G
 			return err
 		}
 		var wireResp getRegisteredModelDatabricksResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getRegisteredModelDatabricksResponseFromWire(&wireResp)
@@ -646,7 +646,7 @@ func (c *internalClient) ListRegistryWebhooks(ctx context.Context, req ListRegis
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -655,7 +655,7 @@ func (c *internalClient) ListRegistryWebhooks(ctx context.Context, req ListRegis
 			return err
 		}
 		var wireResp listRegistryWebhooksResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listRegistryWebhooksResponseFromWire(&wireResp)
@@ -753,7 +753,7 @@ func (c *internalClient) ListTransitionRequests(ctx context.Context, req ListTra
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -762,7 +762,7 @@ func (c *internalClient) ListTransitionRequests(ctx context.Context, req ListTra
 			return err
 		}
 		var wireResp listTransitionResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listTransitionResponseFromWire(&wireResp)
@@ -819,7 +819,7 @@ func (c *internalClient) RejectTransitionRequest(ctx context.Context, req Reject
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -828,7 +828,7 @@ func (c *internalClient) RejectTransitionRequest(ctx context.Context, req Reject
 			return err
 		}
 		var wireResp rejectTransitionResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = rejectTransitionResponseFromWire(&wireResp)
@@ -885,7 +885,7 @@ func (c *internalClient) TestRegistryWebhook(ctx context.Context, req TestRegist
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -894,7 +894,7 @@ func (c *internalClient) TestRegistryWebhook(ctx context.Context, req TestRegist
 			return err
 		}
 		var wireResp testRegistryWebhookResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = testRegistryWebhookResponseFromWire(&wireResp)
@@ -955,7 +955,7 @@ func (c *internalClient) TransitionModelVersionStageDatabricks(ctx context.Conte
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -964,7 +964,7 @@ func (c *internalClient) TransitionModelVersionStageDatabricks(ctx context.Conte
 			return err
 		}
 		var wireResp transitionModelVersionStageDatabricksResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = transitionModelVersionStageDatabricksResponseFromWire(&wireResp)
@@ -1021,7 +1021,7 @@ func (c *internalClient) UpdateComment(ctx context.Context, req UpdateCommentReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1030,7 +1030,7 @@ func (c *internalClient) UpdateComment(ctx context.Context, req UpdateCommentReq
 			return err
 		}
 		var wireResp updateCommentResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = updateCommentResponseFromWire(&wireResp)
@@ -1087,7 +1087,7 @@ func (c *internalClient) UpdateRegistryWebhook(ctx context.Context, req UpdateRe
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1096,7 +1096,7 @@ func (c *internalClient) UpdateRegistryWebhook(ctx context.Context, req UpdateRe
 			return err
 		}
 		var wireResp updateRegistryWebhookResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = updateRegistryWebhookResponseFromWire(&wireResp)
@@ -1153,7 +1153,7 @@ func (c *internalClient) CreateModelVersion(ctx context.Context, req CreateModel
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1162,7 +1162,7 @@ func (c *internalClient) CreateModelVersion(ctx context.Context, req CreateModel
 			return err
 		}
 		var wireResp createModelVersionResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createModelVersionResponseFromWire(&wireResp)
@@ -1221,7 +1221,7 @@ func (c *internalClient) CreateRegisteredModel(ctx context.Context, req CreateRe
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1230,7 +1230,7 @@ func (c *internalClient) CreateRegisteredModel(ctx context.Context, req CreateRe
 			return err
 		}
 		var wireResp createRegisteredModelResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createRegisteredModelResponseFromWire(&wireResp)
@@ -1527,7 +1527,7 @@ func (c *internalClient) GetModelVersion(ctx context.Context, req GetModelVersio
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1536,7 +1536,7 @@ func (c *internalClient) GetModelVersion(ctx context.Context, req GetModelVersio
 			return err
 		}
 		var wireResp getModelVersionResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getModelVersionResponseFromWire(&wireResp)
@@ -1593,7 +1593,7 @@ func (c *internalClient) GetModelVersionDownloadUri(ctx context.Context, req Get
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1602,7 +1602,7 @@ func (c *internalClient) GetModelVersionDownloadUri(ctx context.Context, req Get
 			return err
 		}
 		var wireResp getModelVersionDownloadUriResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getModelVersionDownloadUriResponseFromWire(&wireResp)
@@ -1659,7 +1659,7 @@ func (c *internalClient) ListLatestVersions(ctx context.Context, req ListLatestV
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1668,7 +1668,7 @@ func (c *internalClient) ListLatestVersions(ctx context.Context, req ListLatestV
 			return err
 		}
 		var wireResp getLatestVersionsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getLatestVersionsResponseFromWire(&wireResp)
@@ -1726,7 +1726,7 @@ func (c *internalClient) ListRegisteredModels(ctx context.Context, req ListRegis
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1735,7 +1735,7 @@ func (c *internalClient) ListRegisteredModels(ctx context.Context, req ListRegis
 			return err
 		}
 		var wireResp listRegisteredModelsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listRegisteredModelsResponseFromWire(&wireResp)
@@ -1833,7 +1833,7 @@ func (c *internalClient) RenameRegisteredModel(ctx context.Context, req RenameRe
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1842,7 +1842,7 @@ func (c *internalClient) RenameRegisteredModel(ctx context.Context, req RenameRe
 			return err
 		}
 		var wireResp renameRegisteredModelResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = renameRegisteredModelResponseFromWire(&wireResp)
@@ -1905,7 +1905,7 @@ func (c *internalClient) SearchModelVersions(ctx context.Context, req SearchMode
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1914,7 +1914,7 @@ func (c *internalClient) SearchModelVersions(ctx context.Context, req SearchMode
 			return err
 		}
 		var wireResp searchModelVersionsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = searchModelVersionsResponseFromWire(&wireResp)
@@ -2018,7 +2018,7 @@ func (c *internalClient) SearchRegisteredModels(ctx context.Context, req SearchR
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2027,7 +2027,7 @@ func (c *internalClient) SearchRegisteredModels(ctx context.Context, req SearchR
 			return err
 		}
 		var wireResp searchRegisteredModelsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = searchRegisteredModelsResponseFromWire(&wireResp)
@@ -2245,7 +2245,7 @@ func (c *internalClient) UpdateModelVersion(ctx context.Context, req UpdateModel
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2254,7 +2254,7 @@ func (c *internalClient) UpdateModelVersion(ctx context.Context, req UpdateModel
 			return err
 		}
 		var wireResp updateModelVersionResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = updateModelVersionResponseFromWire(&wireResp)
@@ -2311,7 +2311,7 @@ func (c *internalClient) UpdateRegisteredModel(ctx context.Context, req UpdateRe
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2320,7 +2320,7 @@ func (c *internalClient) UpdateRegisteredModel(ctx context.Context, req UpdateRe
 			return err
 		}
 		var wireResp updateRegisteredModelResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = updateRegisteredModelResponseFromWire(&wireResp)

@@ -125,7 +125,7 @@ func (c *internalClient) CreateDashboard(ctx context.Context, req CreateDashboar
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -134,7 +134,7 @@ func (c *internalClient) CreateDashboard(ctx context.Context, req CreateDashboar
 			return err
 		}
 		var wireResp dashboardWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = dashboardFromWire(&wireResp)
@@ -205,7 +205,7 @@ func (c *internalClient) CreateSchedule(ctx context.Context, req CreateScheduleR
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -214,7 +214,7 @@ func (c *internalClient) CreateSchedule(ctx context.Context, req CreateScheduleR
 			return err
 		}
 		var wireResp scheduleWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = scheduleFromWire(&wireResp)
@@ -299,7 +299,7 @@ func (c *internalClient) CreateSubscription(ctx context.Context, req CreateSubsc
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -308,7 +308,7 @@ func (c *internalClient) CreateSubscription(ctx context.Context, req CreateSubsc
 			return err
 		}
 		var wireResp subscriptionWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = subscriptionFromWire(&wireResp)
@@ -512,7 +512,7 @@ func (c *internalClient) GetDashboard(ctx context.Context, req GetDashboardReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -521,7 +521,7 @@ func (c *internalClient) GetDashboard(ctx context.Context, req GetDashboardReque
 			return err
 		}
 		var wireResp dashboardWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = dashboardFromWire(&wireResp)
@@ -582,7 +582,7 @@ func (c *internalClient) GetPublishedDashboard(ctx context.Context, req GetPubli
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -591,7 +591,7 @@ func (c *internalClient) GetPublishedDashboard(ctx context.Context, req GetPubli
 			return err
 		}
 		var wireResp publishedDashboardWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = publishedDashboardFromWire(&wireResp)
@@ -668,7 +668,7 @@ func (c *internalClient) GetPublishedDashboardTokenInfo(ctx context.Context, req
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -677,7 +677,7 @@ func (c *internalClient) GetPublishedDashboardTokenInfo(ctx context.Context, req
 			return err
 		}
 		var wireResp getPublishedDashboardTokenInfoResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getPublishedDashboardTokenInfoResponseFromWire(&wireResp)
@@ -743,7 +743,7 @@ func (c *internalClient) GetSchedule(ctx context.Context, req GetScheduleRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -752,7 +752,7 @@ func (c *internalClient) GetSchedule(ctx context.Context, req GetScheduleRequest
 			return err
 		}
 		var wireResp scheduleWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = scheduleFromWire(&wireResp)
@@ -823,7 +823,7 @@ func (c *internalClient) GetSubscription(ctx context.Context, req GetSubscriptio
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -832,7 +832,7 @@ func (c *internalClient) GetSubscription(ctx context.Context, req GetSubscriptio
 			return err
 		}
 		var wireResp subscriptionWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = subscriptionFromWire(&wireResp)
@@ -898,7 +898,7 @@ func (c *internalClient) ListDashboards(ctx context.Context, req ListDashboardsR
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -907,7 +907,7 @@ func (c *internalClient) ListDashboards(ctx context.Context, req ListDashboardsR
 			return err
 		}
 		var wireResp listDashboardsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listDashboardsResponseFromWire(&wireResp)
@@ -1020,7 +1020,7 @@ func (c *internalClient) ListSchedules(ctx context.Context, req ListSchedulesReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1029,7 +1029,7 @@ func (c *internalClient) ListSchedules(ctx context.Context, req ListSchedulesReq
 			return err
 		}
 		var wireResp listSchedulesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSchedulesResponseFromWire(&wireResp)
@@ -1147,7 +1147,7 @@ func (c *internalClient) ListSubscriptions(ctx context.Context, req ListSubscrip
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1156,7 +1156,7 @@ func (c *internalClient) ListSubscriptions(ctx context.Context, req ListSubscrip
 			return err
 		}
 		var wireResp listSubscriptionsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSubscriptionsResponseFromWire(&wireResp)
@@ -1255,7 +1255,7 @@ func (c *internalClient) MigrateDashboard(ctx context.Context, req MigrateDashbo
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1264,7 +1264,7 @@ func (c *internalClient) MigrateDashboard(ctx context.Context, req MigrateDashbo
 			return err
 		}
 		var wireResp dashboardWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = dashboardFromWire(&wireResp)
@@ -1328,7 +1328,7 @@ func (c *internalClient) PublishDashboard(ctx context.Context, req PublishDashbo
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1337,7 +1337,7 @@ func (c *internalClient) PublishDashboard(ctx context.Context, req PublishDashbo
 			return err
 		}
 		var wireResp publishedDashboardWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = publishedDashboardFromWire(&wireResp)
@@ -1405,7 +1405,7 @@ func (c *internalClient) RevertDashboard(ctx context.Context, req RevertDashboar
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1414,7 +1414,7 @@ func (c *internalClient) RevertDashboard(ctx context.Context, req RevertDashboar
 			return err
 		}
 		var wireResp revertDashboardResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = revertDashboardResponseFromWire(&wireResp)
@@ -1599,7 +1599,7 @@ func (c *internalClient) UpdateDashboard(ctx context.Context, req UpdateDashboar
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1608,7 +1608,7 @@ func (c *internalClient) UpdateDashboard(ctx context.Context, req UpdateDashboar
 			return err
 		}
 		var wireResp dashboardWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = dashboardFromWire(&wireResp)
@@ -1684,7 +1684,7 @@ func (c *internalClient) UpdateSchedule(ctx context.Context, req UpdateScheduleR
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1693,7 +1693,7 @@ func (c *internalClient) UpdateSchedule(ctx context.Context, req UpdateScheduleR
 			return err
 		}
 		var wireResp scheduleWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = scheduleFromWire(&wireResp)

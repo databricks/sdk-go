@@ -111,7 +111,7 @@ func (c *internalClient) GetArtifactAllowlist(ctx context.Context, req GetArtifa
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -120,7 +120,7 @@ func (c *internalClient) GetArtifactAllowlist(ctx context.Context, req GetArtifa
 			return err
 		}
 		var wireResp artifactAllowlistInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = artifactAllowlistInfoFromWire(&wireResp)
@@ -182,7 +182,7 @@ func (c *internalClient) SetArtifactAllowlist(ctx context.Context, req SetArtifa
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -191,7 +191,7 @@ func (c *internalClient) SetArtifactAllowlist(ctx context.Context, req SetArtifa
 			return err
 		}
 		var wireResp artifactAllowlistInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = artifactAllowlistInfoFromWire(&wireResp)

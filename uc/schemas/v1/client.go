@@ -121,7 +121,7 @@ func (c *internalClient) CreateSchema(ctx context.Context, req CreateSchemaReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -130,7 +130,7 @@ func (c *internalClient) CreateSchema(ctx context.Context, req CreateSchemaReque
 			return err
 		}
 		var wireResp schemaInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = schemaInfoFromWire(&wireResp)
@@ -256,7 +256,7 @@ func (c *internalClient) GetSchema(ctx context.Context, req GetSchemaRequest, op
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -265,7 +265,7 @@ func (c *internalClient) GetSchema(ctx context.Context, req GetSchemaRequest, op
 			return err
 		}
 		var wireResp schemaInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = schemaInfoFromWire(&wireResp)
@@ -340,7 +340,7 @@ func (c *internalClient) ListSchemas(ctx context.Context, req ListSchemasRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -349,7 +349,7 @@ func (c *internalClient) ListSchemas(ctx context.Context, req ListSchemasRequest
 			return err
 		}
 		var wireResp listSchemasResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSchemasResponseFromWire(&wireResp)
@@ -457,7 +457,7 @@ func (c *internalClient) UpdateSchema(ctx context.Context, req UpdateSchemaReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -466,7 +466,7 @@ func (c *internalClient) UpdateSchema(ctx context.Context, req UpdateSchemaReque
 			return err
 		}
 		var wireResp schemaInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = schemaInfoFromWire(&wireResp)

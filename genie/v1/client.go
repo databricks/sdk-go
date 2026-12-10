@@ -120,7 +120,7 @@ func (c *internalClient) CreateSpace(ctx context.Context, req GenieCreateSpaceRe
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -129,7 +129,7 @@ func (c *internalClient) CreateSpace(ctx context.Context, req GenieCreateSpaceRe
 			return err
 		}
 		var wireResp genieSpaceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieSpaceFromWire(&wireResp)
@@ -268,7 +268,7 @@ func (c *internalClient) GenieCancelResponse(ctx context.Context, req GenieCance
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -277,7 +277,7 @@ func (c *internalClient) GenieCancelResponse(ctx context.Context, req GenieCance
 			return err
 		}
 		var wireResp genieMessageWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieMessageFromWire(&wireResp)
@@ -351,7 +351,7 @@ func (c *internalClient) genieCreateConversationMessageBase(ctx context.Context,
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -360,7 +360,7 @@ func (c *internalClient) genieCreateConversationMessageBase(ctx context.Context,
 			return err
 		}
 		var wireResp genieMessageWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieMessageFromWire(&wireResp)
@@ -542,7 +542,7 @@ func (c *internalClient) GenieCreateEvalRun(ctx context.Context, req GenieCreate
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -551,7 +551,7 @@ func (c *internalClient) GenieCreateEvalRun(ctx context.Context, req GenieCreate
 			return err
 		}
 		var wireResp genieEvalRunResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieEvalRunResponseFromWire(&wireResp)
@@ -625,7 +625,7 @@ func (c *internalClient) GenieCreateMessageComment(ctx context.Context, req Geni
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -634,7 +634,7 @@ func (c *internalClient) GenieCreateMessageComment(ctx context.Context, req Geni
 			return err
 		}
 		var wireResp genieMessageCommentWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieMessageCommentFromWire(&wireResp)
@@ -837,7 +837,7 @@ func (c *internalClient) GenieExecuteMessageAttachmentQuery(ctx context.Context,
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -846,7 +846,7 @@ func (c *internalClient) GenieExecuteMessageAttachmentQuery(ctx context.Context,
 			return err
 		}
 		var wireResp genieGetMessageQueryResultResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieGetMessageQueryResultResponseFromWire(&wireResp)
@@ -921,7 +921,7 @@ func (c *internalClient) GenieExecuteMessageQuery(ctx context.Context, req Genie
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -930,7 +930,7 @@ func (c *internalClient) GenieExecuteMessageQuery(ctx context.Context, req Genie
 			return err
 		}
 		var wireResp genieGetMessageQueryResultResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieGetMessageQueryResultResponseFromWire(&wireResp)
@@ -1029,7 +1029,7 @@ func (c *internalClient) GenieGenerateDownloadFullQueryResult(ctx context.Contex
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1038,7 +1038,7 @@ func (c *internalClient) GenieGenerateDownloadFullQueryResult(ctx context.Contex
 			return err
 		}
 		var wireResp genieGenerateDownloadFullQueryResultResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieGenerateDownloadFullQueryResultResponseFromWire(&wireResp)
@@ -1102,7 +1102,7 @@ func (c *internalClient) GenieGetConversationMessage(ctx context.Context, req Ge
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1111,7 +1111,7 @@ func (c *internalClient) GenieGetConversationMessage(ctx context.Context, req Ge
 			return err
 		}
 		var wireResp genieMessageWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieMessageFromWire(&wireResp)
@@ -1212,7 +1212,7 @@ func (c *internalClient) GenieGetDownloadFullQueryResult(ctx context.Context, re
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1221,7 +1221,7 @@ func (c *internalClient) GenieGetDownloadFullQueryResult(ctx context.Context, re
 			return err
 		}
 		var wireResp genieGetDownloadFullQueryResultResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieGetDownloadFullQueryResultResponseFromWire(&wireResp)
@@ -1287,7 +1287,7 @@ func (c *internalClient) GenieGetEvalResultDetails(ctx context.Context, req Geni
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1296,7 +1296,7 @@ func (c *internalClient) GenieGetEvalResultDetails(ctx context.Context, req Geni
 			return err
 		}
 		var wireResp genieEvalResultDetailsWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieEvalResultDetailsFromWire(&wireResp)
@@ -1356,7 +1356,7 @@ func (c *internalClient) GenieGetEvalRun(ctx context.Context, req GenieGetEvalRu
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1365,7 +1365,7 @@ func (c *internalClient) GenieGetEvalRun(ctx context.Context, req GenieGetEvalRu
 			return err
 		}
 		var wireResp genieEvalRunResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieEvalRunResponseFromWire(&wireResp)
@@ -1436,7 +1436,7 @@ func (c *internalClient) GenieGetMessageAttachmentQueryResult(ctx context.Contex
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1445,7 +1445,7 @@ func (c *internalClient) GenieGetMessageAttachmentQueryResult(ctx context.Contex
 			return err
 		}
 		var wireResp genieGetMessageQueryResultResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieGetMessageQueryResultResponseFromWire(&wireResp)
@@ -1510,7 +1510,7 @@ func (c *internalClient) GenieGetMessageQueryResult(ctx context.Context, req Gen
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1519,7 +1519,7 @@ func (c *internalClient) GenieGetMessageQueryResult(ctx context.Context, req Gen
 			return err
 		}
 		var wireResp genieGetMessageQueryResultResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieGetMessageQueryResultResponseFromWire(&wireResp)
@@ -1588,7 +1588,7 @@ func (c *internalClient) GenieGetQueryResultByAttachment(ctx context.Context, re
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1597,7 +1597,7 @@ func (c *internalClient) GenieGetQueryResultByAttachment(ctx context.Context, re
 			return err
 		}
 		var wireResp genieGetMessageQueryResultResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieGetMessageQueryResultResponseFromWire(&wireResp)
@@ -1657,7 +1657,7 @@ func (c *internalClient) GenieGetSpace(ctx context.Context, req GenieGetSpaceReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1666,7 +1666,7 @@ func (c *internalClient) GenieGetSpace(ctx context.Context, req GenieGetSpaceReq
 			return err
 		}
 		var wireResp genieSpaceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieSpaceFromWire(&wireResp)
@@ -1735,7 +1735,7 @@ func (c *internalClient) GenieListConversationComments(ctx context.Context, req 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1744,7 +1744,7 @@ func (c *internalClient) GenieListConversationComments(ctx context.Context, req 
 			return err
 		}
 		var wireResp genieListConversationCommentsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieListConversationCommentsResponseFromWire(&wireResp)
@@ -1815,7 +1815,7 @@ func (c *internalClient) GenieListConversationMessages(ctx context.Context, req 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1824,7 +1824,7 @@ func (c *internalClient) GenieListConversationMessages(ctx context.Context, req 
 			return err
 		}
 		var wireResp genieListConversationMessagesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieListConversationMessagesResponseFromWire(&wireResp)
@@ -1894,7 +1894,7 @@ func (c *internalClient) GenieListConversations(ctx context.Context, req GenieLi
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1903,7 +1903,7 @@ func (c *internalClient) GenieListConversations(ctx context.Context, req GenieLi
 			return err
 		}
 		var wireResp genieListConversationsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieListConversationsResponseFromWire(&wireResp)
@@ -1975,7 +1975,7 @@ func (c *internalClient) GenieListEvalResults(ctx context.Context, req GenieList
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1984,7 +1984,7 @@ func (c *internalClient) GenieListEvalResults(ctx context.Context, req GenieList
 			return err
 		}
 		var wireResp genieListEvalResultsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieListEvalResultsResponseFromWire(&wireResp)
@@ -2049,7 +2049,7 @@ func (c *internalClient) GenieListEvalRuns(ctx context.Context, req GenieListEva
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2058,7 +2058,7 @@ func (c *internalClient) GenieListEvalRuns(ctx context.Context, req GenieListEva
 			return err
 		}
 		var wireResp genieListEvalRunsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieListEvalRunsResponseFromWire(&wireResp)
@@ -2132,7 +2132,7 @@ func (c *internalClient) GenieListMessageComments(ctx context.Context, req Genie
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2141,7 +2141,7 @@ func (c *internalClient) GenieListMessageComments(ctx context.Context, req Genie
 			return err
 		}
 		var wireResp genieListMessageCommentsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieListMessageCommentsResponseFromWire(&wireResp)
@@ -2199,7 +2199,7 @@ func (c *internalClient) GenieListSpaces(ctx context.Context, req GenieListSpace
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2208,7 +2208,7 @@ func (c *internalClient) GenieListSpaces(ctx context.Context, req GenieListSpace
 			return err
 		}
 		var wireResp genieListSpacesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieListSpacesResponseFromWire(&wireResp)
@@ -2349,7 +2349,7 @@ func (c *internalClient) genieStartConversationBase(ctx context.Context, req Gen
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2358,7 +2358,7 @@ func (c *internalClient) genieStartConversationBase(ctx context.Context, req Gen
 			return err
 		}
 		var wireResp genieStartConversationResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieStartConversationResponseFromWire(&wireResp)
@@ -2587,7 +2587,7 @@ func (c *internalClient) UpdateSpace(ctx context.Context, req GenieUpdateSpaceRe
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2596,7 +2596,7 @@ func (c *internalClient) UpdateSpace(ctx context.Context, req GenieUpdateSpaceRe
 			return err
 		}
 		var wireResp genieSpaceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieSpaceFromWire(&wireResp)

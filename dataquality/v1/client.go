@@ -145,7 +145,7 @@ func (c *internalClient) CancelRefresh(ctx context.Context, req CancelRefreshReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -154,7 +154,7 @@ func (c *internalClient) CancelRefresh(ctx context.Context, req CancelRefreshReq
 			return err
 		}
 		var wireResp cancelRefreshResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = cancelRefreshResponseFromWire(&wireResp)
@@ -229,7 +229,7 @@ func (c *internalClient) CreateMonitor(ctx context.Context, req CreateMonitorReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -238,7 +238,7 @@ func (c *internalClient) CreateMonitor(ctx context.Context, req CreateMonitorReq
 			return err
 		}
 		var wireResp monitorWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = monitorFromWire(&wireResp)
@@ -315,7 +315,7 @@ func (c *internalClient) CreateRefresh(ctx context.Context, req CreateRefreshReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -324,7 +324,7 @@ func (c *internalClient) CreateRefresh(ctx context.Context, req CreateRefreshReq
 			return err
 		}
 		var wireResp refreshWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = refreshFromWire(&wireResp)
@@ -535,7 +535,7 @@ func (c *internalClient) GetMonitor(ctx context.Context, req GetMonitorRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -544,7 +544,7 @@ func (c *internalClient) GetMonitor(ctx context.Context, req GetMonitorRequest, 
 			return err
 		}
 		var wireResp monitorWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = monitorFromWire(&wireResp)
@@ -620,7 +620,7 @@ func (c *internalClient) GetRefresh(ctx context.Context, req GetRefreshRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -629,7 +629,7 @@ func (c *internalClient) GetRefresh(ctx context.Context, req GetRefreshRequest, 
 			return err
 		}
 		var wireResp refreshWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = refreshFromWire(&wireResp)
@@ -686,7 +686,7 @@ func (c *internalClient) ListMonitor(ctx context.Context, req ListMonitorRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -695,7 +695,7 @@ func (c *internalClient) ListMonitor(ctx context.Context, req ListMonitorRequest
 			return err
 		}
 		var wireResp listMonitorResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listMonitorResponseFromWire(&wireResp)
@@ -818,7 +818,7 @@ func (c *internalClient) ListRefresh(ctx context.Context, req ListRefreshRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -827,7 +827,7 @@ func (c *internalClient) ListRefresh(ctx context.Context, req ListRefreshRequest
 			return err
 		}
 		var wireResp listRefreshResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listRefreshResponseFromWire(&wireResp)
@@ -952,7 +952,7 @@ func (c *internalClient) UpdateMonitor(ctx context.Context, req UpdateMonitorReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -961,7 +961,7 @@ func (c *internalClient) UpdateMonitor(ctx context.Context, req UpdateMonitorReq
 			return err
 		}
 		var wireResp monitorWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = monitorFromWire(&wireResp)
@@ -1037,7 +1037,7 @@ func (c *internalClient) UpdateRefresh(ctx context.Context, req UpdateRefreshReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1046,7 +1046,7 @@ func (c *internalClient) UpdateRefresh(ctx context.Context, req UpdateRefreshReq
 			return err
 		}
 		var wireResp refreshWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = refreshFromWire(&wireResp)

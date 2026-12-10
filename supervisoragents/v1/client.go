@@ -126,7 +126,7 @@ func (c *internalClient) CreateExample(ctx context.Context, req CreateExampleReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -135,7 +135,7 @@ func (c *internalClient) CreateExample(ctx context.Context, req CreateExampleReq
 			return err
 		}
 		var wireResp exampleWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = exampleFromWire(&wireResp)
@@ -194,7 +194,7 @@ func (c *internalClient) CreateSupervisorAgent(ctx context.Context, req CreateSu
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -203,7 +203,7 @@ func (c *internalClient) CreateSupervisorAgent(ctx context.Context, req CreateSu
 			return err
 		}
 		var wireResp supervisorAgentWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = supervisorAgentFromWire(&wireResp)
@@ -272,7 +272,7 @@ func (c *internalClient) CreateTool(ctx context.Context, req CreateToolRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -281,7 +281,7 @@ func (c *internalClient) CreateTool(ctx context.Context, req CreateToolRequest, 
 			return err
 		}
 		var wireResp toolWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = toolFromWire(&wireResp)
@@ -494,7 +494,7 @@ func (c *internalClient) GetExample(ctx context.Context, req GetExampleRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -503,7 +503,7 @@ func (c *internalClient) GetExample(ctx context.Context, req GetExampleRequest, 
 			return err
 		}
 		var wireResp exampleWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = exampleFromWire(&wireResp)
@@ -556,7 +556,7 @@ func (c *internalClient) GetSupervisorAgent(ctx context.Context, req GetSupervis
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -565,7 +565,7 @@ func (c *internalClient) GetSupervisorAgent(ctx context.Context, req GetSupervis
 			return err
 		}
 		var wireResp supervisorAgentWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = supervisorAgentFromWire(&wireResp)
@@ -618,7 +618,7 @@ func (c *internalClient) GetTool(ctx context.Context, req GetToolRequest, opts .
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -627,7 +627,7 @@ func (c *internalClient) GetTool(ctx context.Context, req GetToolRequest, opts .
 			return err
 		}
 		var wireResp toolWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = toolFromWire(&wireResp)
@@ -691,7 +691,7 @@ func (c *internalClient) ListExamples(ctx context.Context, req ListExamplesReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -700,7 +700,7 @@ func (c *internalClient) ListExamples(ctx context.Context, req ListExamplesReque
 			return err
 		}
 		var wireResp listExamplesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listExamplesResponseFromWire(&wireResp)
@@ -799,7 +799,7 @@ func (c *internalClient) ListSupervisorAgents(ctx context.Context, req ListSuper
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -808,7 +808,7 @@ func (c *internalClient) ListSupervisorAgents(ctx context.Context, req ListSuper
 			return err
 		}
 		var wireResp listSupervisorAgentsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSupervisorAgentsResponseFromWire(&wireResp)
@@ -913,7 +913,7 @@ func (c *internalClient) ListTools(ctx context.Context, req ListToolsRequest, op
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -922,7 +922,7 @@ func (c *internalClient) ListTools(ctx context.Context, req ListToolsRequest, op
 			return err
 		}
 		var wireResp listToolsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listToolsResponseFromWire(&wireResp)
@@ -1029,7 +1029,7 @@ func (c *internalClient) UpdateExample(ctx context.Context, req UpdateExampleReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1038,7 +1038,7 @@ func (c *internalClient) UpdateExample(ctx context.Context, req UpdateExampleReq
 			return err
 		}
 		var wireResp exampleWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = exampleFromWire(&wireResp)
@@ -1106,7 +1106,7 @@ func (c *internalClient) UpdateSupervisorAgent(ctx context.Context, req UpdateSu
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1115,7 +1115,7 @@ func (c *internalClient) UpdateSupervisorAgent(ctx context.Context, req UpdateSu
 			return err
 		}
 		var wireResp supervisorAgentWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = supervisorAgentFromWire(&wireResp)
@@ -1184,7 +1184,7 @@ func (c *internalClient) UpdateTool(ctx context.Context, req UpdateToolRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1193,7 +1193,7 @@ func (c *internalClient) UpdateTool(ctx context.Context, req UpdateToolRequest, 
 			return err
 		}
 		var wireResp toolWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = toolFromWire(&wireResp)

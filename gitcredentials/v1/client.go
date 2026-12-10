@@ -119,7 +119,7 @@ func (c *internalClient) CreateCredentials(ctx context.Context, req CreateCreden
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -128,7 +128,7 @@ func (c *internalClient) CreateCredentials(ctx context.Context, req CreateCreden
 			return err
 		}
 		var wireResp createCredentialsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createCredentialsResponseFromWire(&wireResp)
@@ -251,7 +251,7 @@ func (c *internalClient) GetCredentials(ctx context.Context, req GetCredentialsR
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -260,7 +260,7 @@ func (c *internalClient) GetCredentials(ctx context.Context, req GetCredentialsR
 			return err
 		}
 		var wireResp getCredentialsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getCredentialsResponseFromWire(&wireResp)
@@ -314,7 +314,7 @@ func (c *internalClient) ListCredentials(ctx context.Context, req ListCredential
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -323,7 +323,7 @@ func (c *internalClient) ListCredentials(ctx context.Context, req ListCredential
 			return err
 		}
 		var wireResp listCredentialsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listCredentialsResponseFromWire(&wireResp)

@@ -130,7 +130,7 @@ func (c *internalClient) CreateRegisteredModel(ctx context.Context, req CreateRe
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -139,7 +139,7 @@ func (c *internalClient) CreateRegisteredModel(ctx context.Context, req CreateRe
 			return err
 		}
 		var wireResp registeredModelInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = registeredModelInfoFromWire(&wireResp)
@@ -407,7 +407,7 @@ func (c *internalClient) GetModelVersion(ctx context.Context, req GetModelVersio
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -416,7 +416,7 @@ func (c *internalClient) GetModelVersion(ctx context.Context, req GetModelVersio
 			return err
 		}
 		var wireResp modelVersionInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = modelVersionInfoFromWire(&wireResp)
@@ -486,7 +486,7 @@ func (c *internalClient) GetModelVersionByAlias(ctx context.Context, req GetMode
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -495,7 +495,7 @@ func (c *internalClient) GetModelVersionByAlias(ctx context.Context, req GetMode
 			return err
 		}
 		var wireResp modelVersionInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = modelVersionInfoFromWire(&wireResp)
@@ -563,7 +563,7 @@ func (c *internalClient) GetRegisteredModel(ctx context.Context, req GetRegister
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -572,7 +572,7 @@ func (c *internalClient) GetRegisteredModel(ctx context.Context, req GetRegister
 			return err
 		}
 		var wireResp registeredModelInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = registeredModelInfoFromWire(&wireResp)
@@ -656,7 +656,7 @@ func (c *internalClient) ListModelVersions(ctx context.Context, req ListModelVer
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -665,7 +665,7 @@ func (c *internalClient) ListModelVersions(ctx context.Context, req ListModelVer
 			return err
 		}
 		var wireResp listModelVersionsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listModelVersionsResponseFromWire(&wireResp)
@@ -788,7 +788,7 @@ func (c *internalClient) ListRegisteredModels(ctx context.Context, req ListRegis
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -797,7 +797,7 @@ func (c *internalClient) ListRegisteredModels(ctx context.Context, req ListRegis
 			return err
 		}
 		var wireResp listRegisteredModelsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listRegisteredModelsResponseFromWire(&wireResp)
@@ -911,7 +911,7 @@ func (c *internalClient) SetRegisteredModelAlias(ctx context.Context, req SetReg
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -920,7 +920,7 @@ func (c *internalClient) SetRegisteredModelAlias(ctx context.Context, req SetReg
 			return err
 		}
 		var wireResp registeredModelAliasInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = registeredModelAliasInfoFromWire(&wireResp)
@@ -995,7 +995,7 @@ func (c *internalClient) UpdateModelVersion(ctx context.Context, req UpdateModel
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1004,7 +1004,7 @@ func (c *internalClient) UpdateModelVersion(ctx context.Context, req UpdateModel
 			return err
 		}
 		var wireResp modelVersionInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = modelVersionInfoFromWire(&wireResp)
@@ -1075,7 +1075,7 @@ func (c *internalClient) UpdateRegisteredModel(ctx context.Context, req UpdateRe
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1084,7 +1084,7 @@ func (c *internalClient) UpdateRegisteredModel(ctx context.Context, req UpdateRe
 			return err
 		}
 		var wireResp registeredModelInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = registeredModelInfoFromWire(&wireResp)

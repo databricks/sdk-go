@@ -119,7 +119,7 @@ func (c *internalClient) CreateTagAssignment(ctx context.Context, req CreateTagA
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -128,7 +128,7 @@ func (c *internalClient) CreateTagAssignment(ctx context.Context, req CreateTagA
 			return err
 		}
 		var wireResp tagAssignmentWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = tagAssignmentFromWire(&wireResp)
@@ -254,7 +254,7 @@ func (c *internalClient) GetTagAssignment(ctx context.Context, req GetTagAssignm
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -263,7 +263,7 @@ func (c *internalClient) GetTagAssignment(ctx context.Context, req GetTagAssignm
 			return err
 		}
 		var wireResp tagAssignmentWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = tagAssignmentFromWire(&wireResp)
@@ -332,7 +332,7 @@ func (c *internalClient) ListTagAssignments(ctx context.Context, req ListTagAssi
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -341,7 +341,7 @@ func (c *internalClient) ListTagAssignments(ctx context.Context, req ListTagAssi
 			return err
 		}
 		var wireResp listTagAssignmentsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listTagAssignmentsResponseFromWire(&wireResp)
@@ -458,7 +458,7 @@ func (c *internalClient) UpdateTagAssignment(ctx context.Context, req UpdateTagA
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -467,7 +467,7 @@ func (c *internalClient) UpdateTagAssignment(ctx context.Context, req UpdateTagA
 			return err
 		}
 		var wireResp tagAssignmentWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = tagAssignmentFromWire(&wireResp)

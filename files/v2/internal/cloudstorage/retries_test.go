@@ -22,8 +22,8 @@ func TestIsRetriable(t *testing.T) {
 		{"canceled", context.Canceled, false},
 		{"deadline", context.DeadlineExceeded, false},
 		{"transient network", syscall.ECONNRESET, true},
-		{"retryable status", apierr.FromHTTPError(http.StatusServiceUnavailable, nil, nil), true},
-		{"non-retryable status", apierr.FromHTTPError(http.StatusForbidden, nil, nil), false},
+		{"retryable status", apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusServiceUnavailable}), true},
+		{"non-retryable status", apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusForbidden}), false},
 		{"generic", errors.New("connection reset"), false},
 	}
 	for _, tc := range cases {

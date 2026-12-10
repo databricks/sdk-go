@@ -121,7 +121,7 @@ func (c *internalClient) GetPublicAccountSetting(ctx context.Context, req GetPub
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -130,7 +130,7 @@ func (c *internalClient) GetPublicAccountSetting(ctx context.Context, req GetPub
 			return err
 		}
 		var wireResp settingWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = settingFromWire(&wireResp)
@@ -195,7 +195,7 @@ func (c *internalClient) GetPublicAccountUserPreference(ctx context.Context, req
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -204,7 +204,7 @@ func (c *internalClient) GetPublicAccountUserPreference(ctx context.Context, req
 			return err
 		}
 		var wireResp userPreferenceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = userPreferenceFromWire(&wireResp)
@@ -259,7 +259,7 @@ func (c *internalClient) GetPublicWorkspaceSetting(ctx context.Context, req GetP
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -268,7 +268,7 @@ func (c *internalClient) GetPublicWorkspaceSetting(ctx context.Context, req GetP
 			return err
 		}
 		var wireResp settingWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = settingFromWire(&wireResp)
@@ -333,7 +333,7 @@ func (c *internalClient) ListAccountSettingsMetadata(ctx context.Context, req Li
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -342,7 +342,7 @@ func (c *internalClient) ListAccountSettingsMetadata(ctx context.Context, req Li
 			return err
 		}
 		var wireResp listAccountSettingsMetadataResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAccountSettingsMetadataResponseFromWire(&wireResp)
@@ -455,7 +455,7 @@ func (c *internalClient) ListAccountUserPreferencesMetadata(ctx context.Context,
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -464,7 +464,7 @@ func (c *internalClient) ListAccountUserPreferencesMetadata(ctx context.Context,
 			return err
 		}
 		var wireResp listAccountUserPreferencesMetadataResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAccountUserPreferencesMetadataResponseFromWire(&wireResp)
@@ -564,7 +564,7 @@ func (c *internalClient) ListWorkspaceSettingsMetadata(ctx context.Context, req 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -573,7 +573,7 @@ func (c *internalClient) ListWorkspaceSettingsMetadata(ctx context.Context, req 
 			return err
 		}
 		var wireResp listWorkspaceSettingsMetadataResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listWorkspaceSettingsMetadataResponseFromWire(&wireResp)
@@ -687,7 +687,7 @@ func (c *internalClient) PatchPublicAccountSetting(ctx context.Context, req Patc
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -696,7 +696,7 @@ func (c *internalClient) PatchPublicAccountSetting(ctx context.Context, req Patc
 			return err
 		}
 		var wireResp settingWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = settingFromWire(&wireResp)
@@ -773,7 +773,7 @@ func (c *internalClient) PatchPublicAccountUserPreference(ctx context.Context, r
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -782,7 +782,7 @@ func (c *internalClient) PatchPublicAccountUserPreference(ctx context.Context, r
 			return err
 		}
 		var wireResp userPreferenceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = userPreferenceFromWire(&wireResp)
@@ -851,7 +851,7 @@ func (c *internalClient) PatchPublicWorkspaceSetting(ctx context.Context, req Pa
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -860,7 +860,7 @@ func (c *internalClient) PatchPublicWorkspaceSetting(ctx context.Context, req Pa
 			return err
 		}
 		var wireResp settingWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = settingFromWire(&wireResp)

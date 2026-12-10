@@ -128,7 +128,7 @@ func (c *internalClient) AddProjectFiles(ctx context.Context, req AddProjectFile
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -137,7 +137,7 @@ func (c *internalClient) AddProjectFiles(ctx context.Context, req AddProjectFile
 			return err
 		}
 		var wireResp addProjectFilesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = addProjectFilesResponseFromWire(&wireResp)
@@ -275,7 +275,7 @@ func (c *internalClient) convertProjectFilesBase(ctx context.Context, req Conver
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -284,7 +284,7 @@ func (c *internalClient) convertProjectFilesBase(ctx context.Context, req Conver
 			return err
 		}
 		var wireResp operationWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -454,7 +454,7 @@ func (c *internalClient) CreateProject(ctx context.Context, req CreateProjectReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -463,7 +463,7 @@ func (c *internalClient) CreateProject(ctx context.Context, req CreateProjectReq
 			return err
 		}
 		var wireResp projectWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = projectFromWire(&wireResp)
@@ -573,7 +573,7 @@ func (c *internalClient) getOperation(ctx context.Context, req GetOperationReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -582,7 +582,7 @@ func (c *internalClient) getOperation(ctx context.Context, req GetOperationReque
 			return err
 		}
 		var wireResp operationWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -637,7 +637,7 @@ func (c *internalClient) GetProject(ctx context.Context, req GetProjectRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -646,7 +646,7 @@ func (c *internalClient) GetProject(ctx context.Context, req GetProjectRequest, 
 			return err
 		}
 		var wireResp projectWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = projectFromWire(&wireResp)
@@ -701,7 +701,7 @@ func (c *internalClient) GetProjectFile(ctx context.Context, req GetProjectFileR
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -710,7 +710,7 @@ func (c *internalClient) GetProjectFile(ctx context.Context, req GetProjectFileR
 			return err
 		}
 		var wireResp projectFileWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = projectFileFromWire(&wireResp)
@@ -778,7 +778,7 @@ func (c *internalClient) ListProjectFiles(ctx context.Context, req ListProjectFi
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -787,7 +787,7 @@ func (c *internalClient) ListProjectFiles(ctx context.Context, req ListProjectFi
 			return err
 		}
 		var wireResp listProjectFilesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listProjectFilesResponseFromWire(&wireResp)
@@ -893,7 +893,7 @@ func (c *internalClient) ListProjects(ctx context.Context, req ListProjectsReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -902,7 +902,7 @@ func (c *internalClient) ListProjects(ctx context.Context, req ListProjectsReque
 			return err
 		}
 		var wireResp listProjectsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listProjectsResponseFromWire(&wireResp)
@@ -1008,7 +1008,7 @@ func (c *internalClient) RemoveProjectFiles(ctx context.Context, req RemoveProje
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1017,7 +1017,7 @@ func (c *internalClient) RemoveProjectFiles(ctx context.Context, req RemoveProje
 			return err
 		}
 		var wireResp removeProjectFilesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = removeProjectFilesResponseFromWire(&wireResp)
@@ -1083,7 +1083,7 @@ func (c *internalClient) ReviewProjectFiles(ctx context.Context, req ReviewProje
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1092,7 +1092,7 @@ func (c *internalClient) ReviewProjectFiles(ctx context.Context, req ReviewProje
 			return err
 		}
 		var wireResp reviewProjectFilesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = reviewProjectFilesResponseFromWire(&wireResp)
@@ -1157,7 +1157,7 @@ func (c *internalClient) UnreviewProjectFiles(ctx context.Context, req UnreviewP
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1166,7 +1166,7 @@ func (c *internalClient) UnreviewProjectFiles(ctx context.Context, req UnreviewP
 			return err
 		}
 		var wireResp unreviewProjectFilesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = unreviewProjectFilesResponseFromWire(&wireResp)
@@ -1235,7 +1235,7 @@ func (c *internalClient) UpdateProject(ctx context.Context, req UpdateProjectReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1244,7 +1244,7 @@ func (c *internalClient) UpdateProject(ctx context.Context, req UpdateProjectReq
 			return err
 		}
 		var wireResp projectWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = projectFromWire(&wireResp)

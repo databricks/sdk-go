@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.11.0 (2026-12-10)
+
+### API Changes
+* Add `FileArrival` field for [v1.Schedule](https://pkg.go.dev/github.com/databricks/sdk-go/lakewatch/v1#Schedule).
+
 ## Release v0.10.0 (2026-12-07)
 
 ## Release v0.9.0 (2026-12-02)

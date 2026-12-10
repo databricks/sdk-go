@@ -116,7 +116,7 @@ func (c *internalClient) GetCatalogWorkspaceBindings(ctx context.Context, req Ge
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -125,7 +125,7 @@ func (c *internalClient) GetCatalogWorkspaceBindings(ctx context.Context, req Ge
 			return err
 		}
 		var wireResp getCatalogWorkspaceBindingsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getCatalogWorkspaceBindingsResponseFromWire(&wireResp)
@@ -202,7 +202,7 @@ func (c *internalClient) GetWorkspaceBindings(ctx context.Context, req GetWorksp
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -211,7 +211,7 @@ func (c *internalClient) GetWorkspaceBindings(ctx context.Context, req GetWorksp
 			return err
 		}
 		var wireResp getWorkspaceBindingsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getWorkspaceBindingsResponseFromWire(&wireResp)
@@ -316,7 +316,7 @@ func (c *internalClient) UpdateCatalogWorkspaceBindings(ctx context.Context, req
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -325,7 +325,7 @@ func (c *internalClient) UpdateCatalogWorkspaceBindings(ctx context.Context, req
 			return err
 		}
 		var wireResp updateCatalogWorkspaceBindingsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = updateCatalogWorkspaceBindingsResponseFromWire(&wireResp)
@@ -394,7 +394,7 @@ func (c *internalClient) UpdateWorkspaceBindings(ctx context.Context, req Update
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -403,7 +403,7 @@ func (c *internalClient) UpdateWorkspaceBindings(ctx context.Context, req Update
 			return err
 		}
 		var wireResp updateWorkspaceBindingsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = updateWorkspaceBindingsResponseFromWire(&wireResp)
