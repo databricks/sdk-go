@@ -121,7 +121,7 @@ func (c *internalClient) CreateExternalMetadataV2(ctx context.Context, req Creat
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -130,7 +130,7 @@ func (c *internalClient) CreateExternalMetadataV2(ctx context.Context, req Creat
 			return err
 		}
 		var wireResp externalMetadataWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = externalMetadataFromWire(&wireResp)
@@ -243,7 +243,7 @@ func (c *internalClient) GetExternalMetadataV2(ctx context.Context, req GetExter
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -252,7 +252,7 @@ func (c *internalClient) GetExternalMetadataV2(ctx context.Context, req GetExter
 			return err
 		}
 		var wireResp externalMetadataWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = externalMetadataFromWire(&wireResp)
@@ -313,7 +313,7 @@ func (c *internalClient) ListExternalMetadataV2(ctx context.Context, req ListExt
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -322,7 +322,7 @@ func (c *internalClient) ListExternalMetadataV2(ctx context.Context, req ListExt
 			return err
 		}
 		var wireResp listExternalMetadataResponseV2Wire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listExternalMetadataResponseV2FromWire(&wireResp)
@@ -433,7 +433,7 @@ func (c *internalClient) UpdateExternalMetadataV2(ctx context.Context, req Updat
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -442,7 +442,7 @@ func (c *internalClient) UpdateExternalMetadataV2(ctx context.Context, req Updat
 			return err
 		}
 		var wireResp externalMetadataWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = externalMetadataFromWire(&wireResp)

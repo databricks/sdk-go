@@ -126,7 +126,7 @@ func (c *internalClient) CreateExample(ctx context.Context, req CreateExampleReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -135,7 +135,7 @@ func (c *internalClient) CreateExample(ctx context.Context, req CreateExampleReq
 			return err
 		}
 		var wireResp exampleWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = exampleFromWire(&wireResp)
@@ -192,7 +192,7 @@ func (c *internalClient) CreateKnowledgeAssistant(ctx context.Context, req Creat
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -201,7 +201,7 @@ func (c *internalClient) CreateKnowledgeAssistant(ctx context.Context, req Creat
 			return err
 		}
 		var wireResp knowledgeAssistantWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = knowledgeAssistantFromWire(&wireResp)
@@ -266,7 +266,7 @@ func (c *internalClient) CreateKnowledgeSource(ctx context.Context, req CreateKn
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -275,7 +275,7 @@ func (c *internalClient) CreateKnowledgeSource(ctx context.Context, req CreateKn
 			return err
 		}
 		var wireResp knowledgeSourceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = knowledgeSourceFromWire(&wireResp)
@@ -487,7 +487,7 @@ func (c *internalClient) GetExample(ctx context.Context, req GetExampleRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -496,7 +496,7 @@ func (c *internalClient) GetExample(ctx context.Context, req GetExampleRequest, 
 			return err
 		}
 		var wireResp exampleWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = exampleFromWire(&wireResp)
@@ -549,7 +549,7 @@ func (c *internalClient) GetKnowledgeAssistant(ctx context.Context, req GetKnowl
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -558,7 +558,7 @@ func (c *internalClient) GetKnowledgeAssistant(ctx context.Context, req GetKnowl
 			return err
 		}
 		var wireResp knowledgeAssistantWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = knowledgeAssistantFromWire(&wireResp)
@@ -611,7 +611,7 @@ func (c *internalClient) GetKnowledgeSource(ctx context.Context, req GetKnowledg
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -620,7 +620,7 @@ func (c *internalClient) GetKnowledgeSource(ctx context.Context, req GetKnowledg
 			return err
 		}
 		var wireResp knowledgeSourceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = knowledgeSourceFromWire(&wireResp)
@@ -684,7 +684,7 @@ func (c *internalClient) ListExamples(ctx context.Context, req ListExamplesReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -693,7 +693,7 @@ func (c *internalClient) ListExamples(ctx context.Context, req ListExamplesReque
 			return err
 		}
 		var wireResp listExamplesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listExamplesResponseFromWire(&wireResp)
@@ -791,7 +791,7 @@ func (c *internalClient) ListKnowledgeAssistants(ctx context.Context, req ListKn
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -800,7 +800,7 @@ func (c *internalClient) ListKnowledgeAssistants(ctx context.Context, req ListKn
 			return err
 		}
 		var wireResp listKnowledgeAssistantsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listKnowledgeAssistantsResponseFromWire(&wireResp)
@@ -905,7 +905,7 @@ func (c *internalClient) ListKnowledgeSources(ctx context.Context, req ListKnowl
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -914,7 +914,7 @@ func (c *internalClient) ListKnowledgeSources(ctx context.Context, req ListKnowl
 			return err
 		}
 		var wireResp listKnowledgeSourcesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listKnowledgeSourcesResponseFromWire(&wireResp)
@@ -1087,7 +1087,7 @@ func (c *internalClient) UpdateExample(ctx context.Context, req UpdateExampleReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1096,7 +1096,7 @@ func (c *internalClient) UpdateExample(ctx context.Context, req UpdateExampleReq
 			return err
 		}
 		var wireResp exampleWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = exampleFromWire(&wireResp)
@@ -1163,7 +1163,7 @@ func (c *internalClient) UpdateKnowledgeAssistant(ctx context.Context, req Updat
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1172,7 +1172,7 @@ func (c *internalClient) UpdateKnowledgeAssistant(ctx context.Context, req Updat
 			return err
 		}
 		var wireResp knowledgeAssistantWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = knowledgeAssistantFromWire(&wireResp)
@@ -1239,7 +1239,7 @@ func (c *internalClient) UpdateKnowledgeSource(ctx context.Context, req UpdateKn
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1248,7 +1248,7 @@ func (c *internalClient) UpdateKnowledgeSource(ctx context.Context, req UpdateKn
 			return err
 		}
 		var wireResp knowledgeSourceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = knowledgeSourceFromWire(&wireResp)

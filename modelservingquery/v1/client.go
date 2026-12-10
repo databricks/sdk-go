@@ -134,7 +134,7 @@ func (c *internalClient) Query(ctx context.Context, req QueryEndpointRequest, op
 			return err
 		}
 		var wireResp queryEndpointResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = queryEndpointResponseFromWire(&wireResp)

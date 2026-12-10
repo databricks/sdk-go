@@ -119,7 +119,7 @@ func (c *internalClient) createForecastingExperimentBase(ctx context.Context, re
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -128,7 +128,7 @@ func (c *internalClient) createForecastingExperimentBase(ctx context.Context, re
 			return err
 		}
 		var wireResp createForecastingExperimentResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createForecastingExperimentResponseFromWire(&wireResp)
@@ -264,7 +264,7 @@ func (c *internalClient) GetForecastingExperiment(ctx context.Context, req GetFo
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -273,7 +273,7 @@ func (c *internalClient) GetForecastingExperiment(ctx context.Context, req GetFo
 			return err
 		}
 		var wireResp forecastingExperimentWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = forecastingExperimentFromWire(&wireResp)

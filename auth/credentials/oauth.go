@@ -58,7 +58,12 @@ func discoverAuthorizationServer(ctx context.Context, httpClient *http.Client, h
 		}
 		// Convert the HTTP error to an apierr.APIError so that it can easily
 		// be introspected by upstream retriers.
-		err = apierr.FromHTTPError(resp.StatusCode, resp.Header, body)
+		err = apierr.FromHTTP(apierr.HTTPInput{
+			Request:    resp.Request,
+			StatusCode: resp.StatusCode,
+			Header:     resp.Header,
+			Body:       body,
+		})
 		return nil, fmt.Errorf("GET %s: %w", url, err)
 	}
 
@@ -102,5 +107,10 @@ func bridgeOAuth2Error(err error) error {
 	if !ok || re.Response == nil {
 		return err
 	}
-	return apierr.FromHTTPError(re.Response.StatusCode, re.Response.Header, re.Body)
+	return apierr.FromHTTP(apierr.HTTPInput{
+		Request:    re.Response.Request,
+		StatusCode: re.Response.StatusCode,
+		Header:     re.Response.Header,
+		Body:       re.Body,
+	})
 }

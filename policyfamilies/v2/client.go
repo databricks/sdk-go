@@ -4,7 +4,6 @@ package policyfamilies
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"iter"
 	"log/slog"
@@ -122,7 +121,7 @@ func (c *internalClient) GetPolicyFamily(ctx context.Context, req GetPolicyFamil
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -131,7 +130,7 @@ func (c *internalClient) GetPolicyFamily(ctx context.Context, req GetPolicyFamil
 			return err
 		}
 		var wireResp policyFamilyWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = policyFamilyFromWire(&wireResp)
@@ -189,7 +188,7 @@ func (c *internalClient) ListPolicyFamilies(ctx context.Context, req ListPolicyF
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -198,7 +197,7 @@ func (c *internalClient) ListPolicyFamilies(ctx context.Context, req ListPolicyF
 			return err
 		}
 		var wireResp listPolicyFamiliesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listPolicyFamiliesResponseFromWire(&wireResp)

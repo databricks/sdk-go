@@ -129,7 +129,7 @@ func (c *internalClient) CreateAssetLink(ctx context.Context, req CreateAssetLin
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -138,7 +138,7 @@ func (c *internalClient) CreateAssetLink(ctx context.Context, req CreateAssetLin
 			return err
 		}
 		var wireResp assetLinkWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = assetLinkFromWire(&wireResp)
@@ -212,7 +212,7 @@ func (c *internalClient) CreatePage(ctx context.Context, req CreatePageRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -221,7 +221,7 @@ func (c *internalClient) CreatePage(ctx context.Context, req CreatePageRequest, 
 			return err
 		}
 		var wireResp pageWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = pageFromWire(&wireResp)
@@ -386,7 +386,7 @@ func (c *internalClient) GetAssetLink(ctx context.Context, req GetAssetLinkReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -395,7 +395,7 @@ func (c *internalClient) GetAssetLink(ctx context.Context, req GetAssetLinkReque
 			return err
 		}
 		var wireResp assetLinkWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = assetLinkFromWire(&wireResp)
@@ -450,7 +450,7 @@ func (c *internalClient) GetPage(ctx context.Context, req GetPageRequest, opts .
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -459,7 +459,7 @@ func (c *internalClient) GetPage(ctx context.Context, req GetPageRequest, opts .
 			return err
 		}
 		var wireResp pageWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = pageFromWire(&wireResp)
@@ -523,7 +523,7 @@ func (c *internalClient) ListPages(ctx context.Context, req ListPagesRequest, op
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -532,7 +532,7 @@ func (c *internalClient) ListPages(ctx context.Context, req ListPagesRequest, op
 			return err
 		}
 		var wireResp listPagesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listPagesResponseFromWire(&wireResp)
@@ -648,7 +648,7 @@ func (c *internalClient) UpdatePage(ctx context.Context, req UpdatePageRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -657,7 +657,7 @@ func (c *internalClient) UpdatePage(ctx context.Context, req UpdatePageRequest, 
 			return err
 		}
 		var wireResp pageWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = pageFromWire(&wireResp)

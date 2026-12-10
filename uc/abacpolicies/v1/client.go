@@ -120,7 +120,7 @@ func (c *internalClient) CreatePolicy(ctx context.Context, req CreatePolicyReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -129,7 +129,7 @@ func (c *internalClient) CreatePolicy(ctx context.Context, req CreatePolicyReque
 			return err
 		}
 		var wireResp policyInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = policyInfoFromWire(&wireResp)
@@ -258,7 +258,7 @@ func (c *internalClient) GetPolicy(ctx context.Context, req GetPolicyRequest, op
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -267,7 +267,7 @@ func (c *internalClient) GetPolicy(ctx context.Context, req GetPolicyRequest, op
 			return err
 		}
 		var wireResp policyInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = policyInfoFromWire(&wireResp)
@@ -344,7 +344,7 @@ func (c *internalClient) ListPolicies(ctx context.Context, req ListPoliciesReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -353,7 +353,7 @@ func (c *internalClient) ListPolicies(ctx context.Context, req ListPoliciesReque
 			return err
 		}
 		var wireResp listPoliciesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listPoliciesResponseFromWire(&wireResp)
@@ -470,7 +470,7 @@ func (c *internalClient) UpdatePolicy(ctx context.Context, req UpdatePolicyReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -479,7 +479,7 @@ func (c *internalClient) UpdatePolicy(ctx context.Context, req UpdatePolicyReque
 			return err
 		}
 		var wireResp policyInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = policyInfoFromWire(&wireResp)

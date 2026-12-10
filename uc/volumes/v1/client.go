@@ -136,7 +136,7 @@ func (c *internalClient) CreateVolume(ctx context.Context, req CreateVolumeReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -145,7 +145,7 @@ func (c *internalClient) CreateVolume(ctx context.Context, req CreateVolumeReque
 			return err
 		}
 		var wireResp volumeInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = volumeInfoFromWire(&wireResp)
@@ -271,7 +271,7 @@ func (c *internalClient) GetVolume(ctx context.Context, req GetVolumeRequest, op
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -280,7 +280,7 @@ func (c *internalClient) GetVolume(ctx context.Context, req GetVolumeRequest, op
 			return err
 		}
 		var wireResp volumeInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = volumeInfoFromWire(&wireResp)
@@ -361,7 +361,7 @@ func (c *internalClient) ListVolumes(ctx context.Context, req ListVolumesRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -370,7 +370,7 @@ func (c *internalClient) ListVolumes(ctx context.Context, req ListVolumesRequest
 			return err
 		}
 		var wireResp listVolumesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listVolumesResponseFromWire(&wireResp)
@@ -482,7 +482,7 @@ func (c *internalClient) UpdateVolume(ctx context.Context, req UpdateVolumeReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -491,7 +491,7 @@ func (c *internalClient) UpdateVolume(ctx context.Context, req UpdateVolumeReque
 			return err
 		}
 		var wireResp volumeInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = volumeInfoFromWire(&wireResp)

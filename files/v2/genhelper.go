@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"mime"
 	"net/http"
 	"net/url"
 	"strings"
@@ -120,10 +121,35 @@ func executeHTTPCall(opts httpCallOptions) ([]byte, http.Header, error) {
 		return nil, nil, err
 	}
 	opts.logger.Debug("HTTP response", "response", lazyResponse{resp, body})
-	if err := apierr.FromHTTPError(resp.StatusCode, resp.Header, body); err != nil {
+	if err := apierr.FromHTTP(apierr.HTTPInput{
+		Request:    resp.Request,
+		StatusCode: resp.StatusCode,
+		Header:     resp.Header,
+		Body:       body,
+	}); err != nil {
 		return nil, nil, err
 	}
 	return body, resp.Header, nil
+}
+
+// errHTMLResponse is returned for a successful response whose body is an HTML
+// page, such as a login page that a proxy serves in place of the API.
+var errHTMLResponse = errors.New("received HTML response instead of JSON")
+
+// decodeJSONResponse decodes a successful response body into v. An empty body,
+// such as that of a 204, leaves v at its zero value. A decode error has the
+// prefix that the classic Databricks SDK for Go gives it.
+func decodeJSONResponse(body []byte, header http.Header, v any) error {
+	if len(body) == 0 {
+		return nil
+	}
+	if mediaType, _, _ := mime.ParseMediaType(header.Get("Content-Type")); mediaType == "text/html" {
+		return errHTMLResponse
+	}
+	if err := json.Unmarshal(body, v); err != nil {
+		return fmt.Errorf("failed to unmarshal response body: %w", err)
+	}
+	return nil
 }
 
 func (c *internalClient) resolveCallOptions(
@@ -347,7 +373,12 @@ func executeStreamingHTTPCall(opts httpCallOptions) (*http.Response, error) {
 			return nil, err
 		}
 		opts.logger.Debug("HTTP response", "response", lazyResponse{resp, body})
-		if apiErr := apierr.FromHTTPError(resp.StatusCode, resp.Header, body); apiErr != nil {
+		if apiErr := apierr.FromHTTP(apierr.HTTPInput{
+			Request:    resp.Request,
+			StatusCode: resp.StatusCode,
+			Header:     resp.Header,
+			Body:       body,
+		}); apiErr != nil {
 			return nil, apiErr
 		}
 	}

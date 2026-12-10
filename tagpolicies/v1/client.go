@@ -124,7 +124,7 @@ func (c *internalClient) CreateTagPolicy(ctx context.Context, req CreateTagPolic
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -133,7 +133,7 @@ func (c *internalClient) CreateTagPolicy(ctx context.Context, req CreateTagPolic
 			return err
 		}
 		var wireResp tagPolicyWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = tagPolicyFromWire(&wireResp)
@@ -248,7 +248,7 @@ func (c *internalClient) GetTagPolicy(ctx context.Context, req GetTagPolicyReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -257,7 +257,7 @@ func (c *internalClient) GetTagPolicy(ctx context.Context, req GetTagPolicyReque
 			return err
 		}
 		var wireResp tagPolicyWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = tagPolicyFromWire(&wireResp)
@@ -319,7 +319,7 @@ func (c *internalClient) ListTagPolicies(ctx context.Context, req ListTagPolicie
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -328,7 +328,7 @@ func (c *internalClient) ListTagPolicies(ctx context.Context, req ListTagPolicie
 			return err
 		}
 		var wireResp listTagPoliciesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listTagPoliciesResponseFromWire(&wireResp)
@@ -440,7 +440,7 @@ func (c *internalClient) UpdateTagPolicy(ctx context.Context, req UpdateTagPolic
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -449,7 +449,7 @@ func (c *internalClient) UpdateTagPolicy(ctx context.Context, req UpdateTagPolic
 			return err
 		}
 		var wireResp tagPolicyWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = tagPolicyFromWire(&wireResp)

@@ -192,7 +192,7 @@ func (c *internalClient) Export(ctx context.Context, req ExportRequest, opts ...
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -201,7 +201,7 @@ func (c *internalClient) Export(ctx context.Context, req ExportRequest, opts ...
 			return err
 		}
 		var wireResp exportResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = exportResponseFromWire(&wireResp)
@@ -256,7 +256,7 @@ func (c *internalClient) GetStatus(ctx context.Context, req GetStatusRequest, op
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -265,7 +265,7 @@ func (c *internalClient) GetStatus(ctx context.Context, req GetStatusRequest, op
 			return err
 		}
 		var wireResp objectInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = objectInfoFromWire(&wireResp)
@@ -389,7 +389,7 @@ func (c *internalClient) List(ctx context.Context, req ListRequest, opts ...call
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -398,7 +398,7 @@ func (c *internalClient) List(ctx context.Context, req ListRequest, opts ...call
 			return err
 		}
 		var wireResp listResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listResponseFromWire(&wireResp)

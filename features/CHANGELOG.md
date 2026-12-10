@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.30.0 (2026-12-10)
+
+### API Changes
+* Add `StepDuration`, `StepPolicy` and `EffectiveStepDuration` fields for [v1.SawtoothWindow](https://pkg.go.dev/github.com/databricks/sdk-go/features/v1#SawtoothWindow).
+
 ## Release v0.29.0 (2026-12-09)
 
 ### API Changes

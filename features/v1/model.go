@@ -579,6 +579,15 @@ const (
 	PurgeFeatureEntitiesResult_State_NotApplicable PurgeFeatureEntitiesResult_State = "NOT_APPLICABLE"
 )
 
+// Controls how the sawtooth window's refresh step is selected.
+type SawtoothWindow_StepPolicy string
+
+const (
+	SawtoothWindow_StepPolicy_Unspecified SawtoothWindow_StepPolicy = ""
+	// Reserved. Requests that set it are not yet accepted.
+	SawtoothWindow_StepPolicy_Auto SawtoothWindow_StepPolicy = "AUTO"
+)
+
 // Supported serialization formats for a schema registry schema.
 type SchemaLocator_Format string
 
@@ -2693,6 +2702,18 @@ type SawtoothWindow struct {
 	WindowDuration *types.Duration `fieldmask:"window_duration"`
 	// Delay is not currently supported for Sawtooth windows.
 	Delay *types.Duration `fieldmask:"delay"`
+	// How often the batch-computed part of the window refreshes. The served window
+	// covers between window_duration - step_duration and window_duration of data.
+	// Must be one of 1h, 2h, 3h, 4h, 6h, 8h, 12h or 24h, and window_duration must
+	// be more than twice the step. Defaults to 24h.
+	StepDuration *types.Duration `fieldmask:"step_duration"`
+	// How the step is chosen. The value is returned exactly as it was sent at
+	// creation.
+	StepPolicy SawtoothWindow_StepPolicy `fieldmask:"step_policy"`
+	// The step in use, resolved when the feature was created. Always populated on
+	// read. Features created before this field existed report their step_duration,
+	// or 24 hours when that is unset.
+	EffectiveStepDuration *types.Duration `fieldmask:"effective_step_duration"`
 }
 
 type SchemaConfig struct {

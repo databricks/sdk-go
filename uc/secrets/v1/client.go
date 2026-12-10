@@ -126,7 +126,7 @@ func (c *internalClient) CreateSecret(ctx context.Context, req CreateSecretReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -135,7 +135,7 @@ func (c *internalClient) CreateSecret(ctx context.Context, req CreateSecretReque
 			return err
 		}
 		var wireResp secretWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = secretFromWire(&wireResp)
@@ -262,7 +262,7 @@ func (c *internalClient) GetSecret(ctx context.Context, req GetSecretRequest, op
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -271,7 +271,7 @@ func (c *internalClient) GetSecret(ctx context.Context, req GetSecretRequest, op
 			return err
 		}
 		var wireResp secretWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = secretFromWire(&wireResp)
@@ -345,7 +345,7 @@ func (c *internalClient) ListSecrets(ctx context.Context, req ListSecretsRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -354,7 +354,7 @@ func (c *internalClient) ListSecrets(ctx context.Context, req ListSecretsRequest
 			return err
 		}
 		var wireResp listSecretsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSecretsResponseFromWire(&wireResp)
@@ -475,7 +475,7 @@ func (c *internalClient) UpdateSecret(ctx context.Context, req UpdateSecretReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -484,7 +484,7 @@ func (c *internalClient) UpdateSecret(ctx context.Context, req UpdateSecretReque
 			return err
 		}
 		var wireResp secretWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = secretFromWire(&wireResp)

@@ -98,6 +98,16 @@ func TestDiscoverAuthorizationServer_Non2xx(t *testing.T) {
 			if got := apierr.Code(err); got != tc.wantCode {
 				t.Errorf("apierr.Code(err) = %v, want %v", got, tc.wantCode)
 			}
+			apiErr, ok := errors.AsType[*apierr.APIError](err)
+			if !ok {
+				t.Fatalf("err is not *apierr.APIError: %T", err)
+			}
+			if got := apiErr.HTTPMethod(); got != http.MethodGet {
+				t.Errorf("HTTPMethod = %q, want %q", got, http.MethodGet)
+			}
+			if got, want := apiErr.HTTPPath(), "/oidc/.well-known/oauth-authorization-server"; got != want {
+				t.Errorf("HTTPPath = %q, want %q", got, want)
+			}
 		})
 	}
 }
@@ -241,7 +251,7 @@ func TestFetchToken_ErrorFromEndpoint(t *testing.T) {
 	cfg := &clientcredentials.Config{
 		ClientID:     "id",
 		ClientSecret: "secret",
-		TokenURL:     server.URL,
+		TokenURL:     server.URL + "/oidc/v1/token",
 		AuthStyle:    oauth2.AuthStyleInHeader,
 	}
 
@@ -260,5 +270,11 @@ func TestFetchToken_ErrorFromEndpoint(t *testing.T) {
 	}
 	if got := apiErr.HTTPStatusCode(); got != http.StatusServiceUnavailable {
 		t.Errorf("HTTPStatusCode = %d, want %d", got, http.StatusServiceUnavailable)
+	}
+	if got := apiErr.HTTPMethod(); got != http.MethodPost {
+		t.Errorf("HTTPMethod = %q, want %q", got, http.MethodPost)
+	}
+	if got, want := apiErr.HTTPPath(), "/oidc/v1/token"; got != want {
+		t.Errorf("HTTPPath = %q, want %q", got, want)
 	}
 }

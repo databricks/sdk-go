@@ -135,7 +135,7 @@ func (c *internalClient) CreateFailoverGroup(ctx context.Context, req CreateFail
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -144,7 +144,7 @@ func (c *internalClient) CreateFailoverGroup(ctx context.Context, req CreateFail
 			return err
 		}
 		var wireResp failoverGroupWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = failoverGroupFromWire(&wireResp)
@@ -219,7 +219,7 @@ func (c *internalClient) CreateStableUrl(ctx context.Context, req CreateStableUr
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -228,7 +228,7 @@ func (c *internalClient) CreateStableUrl(ctx context.Context, req CreateStableUr
 			return err
 		}
 		var wireResp stableUrlWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = stableUrlFromWire(&wireResp)
@@ -415,7 +415,7 @@ func (c *internalClient) FailoverFailoverGroup(ctx context.Context, req Failover
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -424,7 +424,7 @@ func (c *internalClient) FailoverFailoverGroup(ctx context.Context, req Failover
 			return err
 		}
 		var wireResp failoverGroupWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = failoverGroupFromWire(&wireResp)
@@ -477,7 +477,7 @@ func (c *internalClient) GetFailoverGroup(ctx context.Context, req GetFailoverGr
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -486,7 +486,7 @@ func (c *internalClient) GetFailoverGroup(ctx context.Context, req GetFailoverGr
 			return err
 		}
 		var wireResp failoverGroupWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = failoverGroupFromWire(&wireResp)
@@ -539,7 +539,7 @@ func (c *internalClient) GetStableUrl(ctx context.Context, req GetStableUrlReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -548,7 +548,7 @@ func (c *internalClient) GetStableUrl(ctx context.Context, req GetStableUrlReque
 			return err
 		}
 		var wireResp stableUrlWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = stableUrlFromWire(&wireResp)
@@ -616,7 +616,7 @@ func (c *internalClient) ListFailoverGroups(ctx context.Context, req ListFailove
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -625,7 +625,7 @@ func (c *internalClient) ListFailoverGroups(ctx context.Context, req ListFailove
 			return err
 		}
 		var wireResp listFailoverGroupsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listFailoverGroupsResponseFromWire(&wireResp)
@@ -730,7 +730,7 @@ func (c *internalClient) ListStableUrls(ctx context.Context, req ListStableUrlsR
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -739,7 +739,7 @@ func (c *internalClient) ListStableUrls(ctx context.Context, req ListStableUrlsR
 			return err
 		}
 		var wireResp listStableUrlsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listStableUrlsResponseFromWire(&wireResp)
@@ -855,7 +855,7 @@ func (c *internalClient) UpdateFailoverGroup(ctx context.Context, req UpdateFail
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -864,7 +864,7 @@ func (c *internalClient) UpdateFailoverGroup(ctx context.Context, req UpdateFail
 			return err
 		}
 		var wireResp failoverGroupWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = failoverGroupFromWire(&wireResp)

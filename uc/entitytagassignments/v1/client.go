@@ -129,7 +129,7 @@ func (c *internalClient) CreateEntityTagAssignment(ctx context.Context, req Crea
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -138,7 +138,7 @@ func (c *internalClient) CreateEntityTagAssignment(ctx context.Context, req Crea
 			return err
 		}
 		var wireResp entityTagAssignmentWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = entityTagAssignmentFromWire(&wireResp)
@@ -274,7 +274,7 @@ func (c *internalClient) GetEntityTagAssignment(ctx context.Context, req GetEnti
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -283,7 +283,7 @@ func (c *internalClient) GetEntityTagAssignment(ctx context.Context, req GetEnti
 			return err
 		}
 		var wireResp entityTagAssignmentWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = entityTagAssignmentFromWire(&wireResp)
@@ -357,7 +357,7 @@ func (c *internalClient) ListEntityTagAssignments(ctx context.Context, req ListE
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -366,7 +366,7 @@ func (c *internalClient) ListEntityTagAssignments(ctx context.Context, req ListE
 			return err
 		}
 		var wireResp listEntityTagAssignmentsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listEntityTagAssignmentsResponseFromWire(&wireResp)
@@ -493,7 +493,7 @@ func (c *internalClient) UpdateEntityTagAssignment(ctx context.Context, req Upda
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -502,7 +502,7 @@ func (c *internalClient) UpdateEntityTagAssignment(ctx context.Context, req Upda
 			return err
 		}
 		var wireResp entityTagAssignmentWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = entityTagAssignmentFromWire(&wireResp)

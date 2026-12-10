@@ -124,7 +124,7 @@ func TestRetryingTokenProvider_ContextCancellation(t *testing.T) {
 // oauth2.RetrieveError to APIError happens inside fetchToken; at this layer
 // the provider only deals with apierr taxonomy.
 func TestRetryingTokenProvider_DefaultRetrier(t *testing.T) {
-	transient := apierr.FromHTTPError(http.StatusServiceUnavailable, nil, nil)
+	transient := apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusServiceUnavailable})
 	wantToken := &Token{Value: "ok"}
 	calls := 0
 	tp := TokenProviderFn(func(ctx context.Context) (*Token, error) {

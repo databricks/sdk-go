@@ -230,7 +230,7 @@ func (c *internalClient) GetSoftwareArtifact(ctx context.Context, req GetSoftwar
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -239,7 +239,7 @@ func (c *internalClient) GetSoftwareArtifact(ctx context.Context, req GetSoftwar
 			return err
 		}
 		var wireResp softwareArtifactWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = softwareArtifactFromWire(&wireResp)
@@ -293,7 +293,7 @@ func (c *internalClient) GetSoftwareArtifactVersion(ctx context.Context, req Get
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -302,7 +302,7 @@ func (c *internalClient) GetSoftwareArtifactVersion(ctx context.Context, req Get
 			return err
 		}
 		var wireResp softwareArtifactVersionWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = softwareArtifactVersionFromWire(&wireResp)
@@ -366,7 +366,7 @@ func (c *internalClient) ListSoftwareArtifactVersions(ctx context.Context, req L
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -375,7 +375,7 @@ func (c *internalClient) ListSoftwareArtifactVersions(ctx context.Context, req L
 			return err
 		}
 		var wireResp listSoftwareArtifactVersionsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSoftwareArtifactVersionsResponseFromWire(&wireResp)
@@ -476,7 +476,7 @@ func (c *internalClient) ListSoftwareArtifacts(ctx context.Context, req ListSoft
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -485,7 +485,7 @@ func (c *internalClient) ListSoftwareArtifacts(ctx context.Context, req ListSoft
 			return err
 		}
 		var wireResp listSoftwareArtifactsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSoftwareArtifactsResponseFromWire(&wireResp)
@@ -591,7 +591,7 @@ func (c *internalClient) ResolveSoftwareArtifactVersion(ctx context.Context, req
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -600,7 +600,7 @@ func (c *internalClient) ResolveSoftwareArtifactVersion(ctx context.Context, req
 			return err
 		}
 		var wireResp resolveSoftwareArtifactVersionResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = resolveSoftwareArtifactVersionResponseFromWire(&wireResp)
@@ -670,7 +670,7 @@ func (c *internalClient) UpdateSoftwareArtifact(ctx context.Context, req UpdateS
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -679,7 +679,7 @@ func (c *internalClient) UpdateSoftwareArtifact(ctx context.Context, req UpdateS
 			return err
 		}
 		var wireResp softwareArtifactWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = softwareArtifactFromWire(&wireResp)

@@ -129,7 +129,7 @@ func (c *internalClient) CreateCatalogConfig(ctx context.Context, req CreateCata
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -138,7 +138,7 @@ func (c *internalClient) CreateCatalogConfig(ctx context.Context, req CreateCata
 			return err
 		}
 		var wireResp catalogConfigWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = catalogConfigFromWire(&wireResp)
@@ -248,7 +248,7 @@ func (c *internalClient) GetCatalogConfig(ctx context.Context, req GetCatalogCon
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -257,7 +257,7 @@ func (c *internalClient) GetCatalogConfig(ctx context.Context, req GetCatalogCon
 			return err
 		}
 		var wireResp catalogConfigWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = catalogConfigFromWire(&wireResp)
@@ -404,7 +404,7 @@ func (c *internalClient) UpdateCatalogConfig(ctx context.Context, req UpdateCata
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -413,7 +413,7 @@ func (c *internalClient) UpdateCatalogConfig(ctx context.Context, req UpdateCata
 			return err
 		}
 		var wireResp catalogConfigWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = catalogConfigFromWire(&wireResp)

@@ -117,7 +117,7 @@ func (c *internalClient) CreateInstancePool(ctx context.Context, req CreateInsta
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -126,7 +126,7 @@ func (c *internalClient) CreateInstancePool(ctx context.Context, req CreateInsta
 			return err
 		}
 		var wireResp createInstancePoolResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createInstancePoolResponseFromWire(&wireResp)
@@ -306,7 +306,7 @@ func (c *internalClient) GetInstancePool(ctx context.Context, req GetInstancePoo
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -315,7 +315,7 @@ func (c *internalClient) GetInstancePool(ctx context.Context, req GetInstancePoo
 			return err
 		}
 		var wireResp getInstancePoolResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getInstancePoolResponseFromWire(&wireResp)
@@ -362,7 +362,7 @@ func (c *internalClient) ListInstancePools(ctx context.Context, req ListInstance
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -371,7 +371,7 @@ func (c *internalClient) ListInstancePools(ctx context.Context, req ListInstance
 			return err
 		}
 		var wireResp listInstancePoolsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listInstancePoolsResponseFromWire(&wireResp)

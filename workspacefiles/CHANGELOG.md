@@ -1,5 +1,11 @@
 # Version changelog
 
+## Release v0.7.0 (2026-12-10)
+
+### API Changes
+* Add [workspacefiles/v2](https://pkg.go.dev/github.com/databricks/sdk-go/workspacefiles/v2) package.
+* Add `ListObjects` method for [v2.Client](https://pkg.go.dev/github.com/databricks/sdk-go/workspacefiles/v2#Client).
+
 ## Release v0.6.0 (2026-12-02)
 
 ## Release v0.5.0 (2026-11-16)

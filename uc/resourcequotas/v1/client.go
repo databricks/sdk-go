@@ -4,7 +4,6 @@ package resourcequotas
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"iter"
 	"log/slog"
@@ -127,7 +126,7 @@ func (c *internalClient) GetQuota(ctx context.Context, req GetQuotaRequest, opts
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -136,7 +135,7 @@ func (c *internalClient) GetQuota(ctx context.Context, req GetQuotaRequest, opts
 			return err
 		}
 		var wireResp getQuotaResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getQuotaResponseFromWire(&wireResp)
@@ -200,7 +199,7 @@ func (c *internalClient) ListQuotas(ctx context.Context, req ListQuotasRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -209,7 +208,7 @@ func (c *internalClient) ListQuotas(ctx context.Context, req ListQuotasRequest, 
 			return err
 		}
 		var wireResp listQuotasResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listQuotasResponseFromWire(&wireResp)

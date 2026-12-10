@@ -158,27 +158,31 @@ func TestRetryDurationHint(t *testing.T) {
 		},
 		{
 			desc: "APIError with Retry-After header",
-			err:  apierr.FromHTTPError(http.StatusServiceUnavailable, http.Header{"Retry-After": []string{"7"}}, nil),
+			err:  apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusServiceUnavailable, Header: http.Header{"Retry-After": []string{"7"}}}),
 			want: 7 * time.Second,
 		},
 		{
 			desc: "APIError with RetryInfo details",
-			err:  apierr.FromHTTPError(http.StatusServiceUnavailable, nil, retryInfoBody),
+			err:  apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusServiceUnavailable, Body: retryInfoBody}),
 			want: 3 * time.Second,
 		},
 		{
 			desc: "Retry-After header wins over RetryInfo",
-			err:  apierr.FromHTTPError(http.StatusTooManyRequests, http.Header{"Retry-After": []string{"10"}}, retryInfoBody),
+			err: apierr.FromHTTP(apierr.HTTPInput{
+				StatusCode: http.StatusTooManyRequests,
+				Header:     http.Header{"Retry-After": []string{"10"}},
+				Body:       retryInfoBody,
+			}),
 			want: 10 * time.Second,
 		},
 		{
 			desc: "APIError with no hint",
-			err:  apierr.FromHTTPError(http.StatusInternalServerError, nil, nil),
+			err:  apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusInternalServerError}),
 			want: 0,
 		},
 		{
 			desc: "wrapped APIError",
-			err:  fmt.Errorf("op: %w", apierr.FromHTTPError(http.StatusInternalServerError, nil, retryInfoBody)),
+			err:  fmt.Errorf("op: %w", apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusInternalServerError, Body: retryInfoBody})),
 			want: 3 * time.Second,
 		},
 	}
@@ -208,13 +212,13 @@ func TestNewRetrier_Codes(t *testing.T) {
 		{
 			name:   "API error with code not in list",
 			codes:  []codes.Code{codes.Internal},
-			err:    apierr.FromHTTPError(http.StatusNotFound, nil, nil),
+			err:    apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusNotFound}),
 			wantOK: false,
 		},
 		{
 			name:   "API error with code in list",
 			codes:  []codes.Code{codes.Internal},
-			err:    apierr.FromHTTPError(http.StatusInternalServerError, nil, nil),
+			err:    apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusInternalServerError}),
 			wantOK: true,
 		},
 	}
@@ -245,22 +249,22 @@ func TestNewRetrier_Statuses(t *testing.T) {
 	}{
 		{
 			desc:   "429 retriable",
-			err:    apierr.FromHTTPError(http.StatusTooManyRequests, nil, nil),
+			err:    apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusTooManyRequests}),
 			wantOK: true,
 		},
 		{
 			desc:   "503 retriable",
-			err:    apierr.FromHTTPError(http.StatusServiceUnavailable, nil, nil),
+			err:    apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusServiceUnavailable}),
 			wantOK: true,
 		},
 		{
 			desc:   "500 not in allowlist",
-			err:    apierr.FromHTTPError(http.StatusInternalServerError, nil, nil),
+			err:    apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusInternalServerError}),
 			wantOK: false,
 		},
 		{
 			desc:   "400 not retriable",
-			err:    apierr.FromHTTPError(http.StatusBadRequest, nil, nil),
+			err:    apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusBadRequest}),
 			wantOK: false,
 		},
 		{
@@ -284,19 +288,17 @@ func TestNewRetrier_Statuses(t *testing.T) {
 func TestNewRetrier_CodePrevails(t *testing.T) {
 	// An APIError with body that parses to a specific code; status 503.
 	// Code: RESOURCE_EXHAUSTED (in allowlist). Should retry.
-	retriableByCode := apierr.FromHTTPError(
-		http.StatusServiceUnavailable,
-		nil,
-		[]byte(`{"error_code":"RESOURCE_EXHAUSTED","message":"rate limit"}`),
-	)
+	retriableByCode := apierr.FromHTTP(apierr.HTTPInput{
+		StatusCode: http.StatusServiceUnavailable,
+		Body:       []byte(`{"error_code":"RESOURCE_EXHAUSTED","message":"rate limit"}`),
+	})
 
 	// An APIError with code NOT_FOUND but status 503. Code prevails — don't
 	// retry even though 503 is in the status allowlist.
-	terminalByCode := apierr.FromHTTPError(
-		http.StatusServiceUnavailable,
-		nil,
-		[]byte(`{"error_code":"NOT_FOUND","message":"nope"}`),
-	)
+	terminalByCode := apierr.FromHTTP(apierr.HTTPInput{
+		StatusCode: http.StatusServiceUnavailable,
+		Body:       []byte(`{"error_code":"NOT_FOUND","message":"nope"}`),
+	})
 
 	cfg := RetrierConfig{
 		ErrorCodes:  []codes.Code{codes.ResourceExhausted, codes.Unavailable},
@@ -313,11 +315,10 @@ func TestNewRetrier_CodePrevails(t *testing.T) {
 }
 
 func TestNewRetrier_RetryAfterHonored(t *testing.T) {
-	err := apierr.FromHTTPError(
-		http.StatusTooManyRequests,
-		http.Header{"Retry-After": []string{"5"}},
-		nil,
-	)
+	err := apierr.FromHTTP(apierr.HTTPInput{
+		StatusCode: http.StatusTooManyRequests,
+		Header:     http.Header{"Retry-After": []string{"5"}},
+	})
 
 	r := NewRetrier(ops.BackoffPolicy{}, RetrierConfig{StatusCodes: []int{http.StatusTooManyRequests}})
 	delay, ok := r.IsRetriable(err)
@@ -332,7 +333,7 @@ func TestNewRetrier_RetryAfterHonored(t *testing.T) {
 
 func TestNewRetrier_innerExecuteDeadlineNotRetried(t *testing.T) {
 	cfg := RetrierConfig{StatusCodes: []int{http.StatusServiceUnavailable}}
-	unavailable := apierr.FromHTTPError(http.StatusServiceUnavailable, nil, nil)
+	unavailable := apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusServiceUnavailable})
 
 	// An execution with its own budget, such as a token request, that fails
 	// with a retriable error and runs out of time during the wait.

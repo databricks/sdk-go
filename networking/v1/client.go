@@ -139,7 +139,7 @@ func (c *internalClient) CreateAccountIpAccessList(ctx context.Context, req Crea
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -148,7 +148,7 @@ func (c *internalClient) CreateAccountIpAccessList(ctx context.Context, req Crea
 			return err
 		}
 		var wireResp createAccountIpAccessListResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createAccountIpAccessListResponseFromWire(&wireResp)
@@ -267,7 +267,7 @@ func (c *internalClient) GetAccountIpAccessList(ctx context.Context, req GetAcco
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -276,7 +276,7 @@ func (c *internalClient) GetAccountIpAccessList(ctx context.Context, req GetAcco
 			return err
 		}
 		var wireResp getAccountIpAccessListResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getAccountIpAccessListResponseFromWire(&wireResp)
@@ -329,7 +329,7 @@ func (c *internalClient) ListAccountIpAccessLists(ctx context.Context, req ListA
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -338,7 +338,7 @@ func (c *internalClient) ListAccountIpAccessLists(ctx context.Context, req ListA
 			return err
 		}
 		var wireResp listAccountIpAccessListsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAccountIpAccessListsResponseFromWire(&wireResp)
@@ -415,7 +415,7 @@ func (c *internalClient) ReplaceAccountIpAccessList(ctx context.Context, req Rep
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -424,7 +424,7 @@ func (c *internalClient) ReplaceAccountIpAccessList(ctx context.Context, req Rep
 			return err
 		}
 		var wireResp replaceAccountIpAccessListResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = replaceAccountIpAccessListResponseFromWire(&wireResp)
@@ -505,7 +505,7 @@ func (c *internalClient) UpdateAccountIpAccessList(ctx context.Context, req Upda
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -514,7 +514,7 @@ func (c *internalClient) UpdateAccountIpAccessList(ctx context.Context, req Upda
 			return err
 		}
 		var wireResp updateAccountIpAccessListResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = updateAccountIpAccessListResponseFromWire(&wireResp)
@@ -586,7 +586,7 @@ func (c *internalClient) CreateEndpoint(ctx context.Context, req CreateEndpointR
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -595,7 +595,7 @@ func (c *internalClient) CreateEndpoint(ctx context.Context, req CreateEndpointR
 			return err
 		}
 		var wireResp endpointWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = endpointFromWire(&wireResp)
@@ -703,7 +703,7 @@ func (c *internalClient) GetEndpoint(ctx context.Context, req GetEndpointRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -712,7 +712,7 @@ func (c *internalClient) GetEndpoint(ctx context.Context, req GetEndpointRequest
 			return err
 		}
 		var wireResp endpointWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = endpointFromWire(&wireResp)
@@ -776,7 +776,7 @@ func (c *internalClient) ListEndpoints(ctx context.Context, req ListEndpointsReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -785,7 +785,7 @@ func (c *internalClient) ListEndpoints(ctx context.Context, req ListEndpointsReq
 			return err
 		}
 		var wireResp listEndpointsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listEndpointsResponseFromWire(&wireResp)
@@ -900,7 +900,7 @@ func (c *internalClient) CreateIpAccessList(ctx context.Context, req CreateIpAcc
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -909,7 +909,7 @@ func (c *internalClient) CreateIpAccessList(ctx context.Context, req CreateIpAcc
 			return err
 		}
 		var wireResp createIpAccessListResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createIpAccessListResponseFromWire(&wireResp)
@@ -1020,7 +1020,7 @@ func (c *internalClient) GetIpAccessList(ctx context.Context, req GetIpAccessLis
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1029,7 +1029,7 @@ func (c *internalClient) GetIpAccessList(ctx context.Context, req GetIpAccessLis
 			return err
 		}
 		var wireResp getIpAccessListResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getIpAccessListResponseFromWire(&wireResp)
@@ -1076,7 +1076,7 @@ func (c *internalClient) ListIpAccessLists(ctx context.Context, req ListIpAccess
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1085,7 +1085,7 @@ func (c *internalClient) ListIpAccessLists(ctx context.Context, req ListIpAccess
 			return err
 		}
 		var wireResp listIpAccessListsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listIpAccessListsResponseFromWire(&wireResp)
@@ -1162,7 +1162,7 @@ func (c *internalClient) ReplaceIpAccessList(ctx context.Context, req ReplaceIpA
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1171,7 +1171,7 @@ func (c *internalClient) ReplaceIpAccessList(ctx context.Context, req ReplaceIpA
 			return err
 		}
 		var wireResp replaceIpAccessListResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = replaceIpAccessListResponseFromWire(&wireResp)
@@ -1252,7 +1252,7 @@ func (c *internalClient) UpdateIpAccessList(ctx context.Context, req UpdateIpAcc
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1261,7 +1261,7 @@ func (c *internalClient) UpdateIpAccessList(ctx context.Context, req UpdateIpAcc
 			return err
 		}
 		var wireResp updateIpAccessListResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = updateIpAccessListResponseFromWire(&wireResp)
@@ -1336,7 +1336,7 @@ func (c *internalClient) CreateNetworkConnectivityConfigPublic(ctx context.Conte
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1345,7 +1345,7 @@ func (c *internalClient) CreateNetworkConnectivityConfigPublic(ctx context.Conte
 			return err
 		}
 		var wireResp networkConnectivityConfigWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = networkConnectivityConfigFromWire(&wireResp)
@@ -1461,7 +1461,7 @@ func (c *internalClient) GetNetworkConnectivityConfigPublic(ctx context.Context,
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1470,7 +1470,7 @@ func (c *internalClient) GetNetworkConnectivityConfigPublic(ctx context.Context,
 			return err
 		}
 		var wireResp networkConnectivityConfigWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = networkConnectivityConfigFromWire(&wireResp)
@@ -1530,7 +1530,7 @@ func (c *internalClient) ListNetworkConnectivityConfigsPublic(ctx context.Contex
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1539,7 +1539,7 @@ func (c *internalClient) ListNetworkConnectivityConfigsPublic(ctx context.Contex
 			return err
 		}
 		var wireResp listNetworkConnectivityConfigsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listNetworkConnectivityConfigsResponseFromWire(&wireResp)
@@ -1652,7 +1652,7 @@ func (c *internalClient) UpdateNetworkConnectivityConfig(ctx context.Context, re
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1661,7 +1661,7 @@ func (c *internalClient) UpdateNetworkConnectivityConfig(ctx context.Context, re
 			return err
 		}
 		var wireResp networkConnectivityConfigWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = networkConnectivityConfigFromWire(&wireResp)
@@ -1739,7 +1739,7 @@ func (c *internalClient) CreateNccPrivateEndpointRule(ctx context.Context, req C
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1748,7 +1748,7 @@ func (c *internalClient) CreateNccPrivateEndpointRule(ctx context.Context, req C
 			return err
 		}
 		var wireResp nccPrivateEndpointRuleWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = nccPrivateEndpointRuleFromWire(&wireResp)
@@ -1817,7 +1817,7 @@ func (c *internalClient) DeleteNccPrivateEndpointRule(ctx context.Context, req D
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1826,7 +1826,7 @@ func (c *internalClient) DeleteNccPrivateEndpointRule(ctx context.Context, req D
 			return err
 		}
 		var wireResp nccPrivateEndpointRuleWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = nccPrivateEndpointRuleFromWire(&wireResp)
@@ -1890,7 +1890,7 @@ func (c *internalClient) GetNccPrivateEndpointRule(ctx context.Context, req GetN
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1899,7 +1899,7 @@ func (c *internalClient) GetNccPrivateEndpointRule(ctx context.Context, req GetN
 			return err
 		}
 		var wireResp nccPrivateEndpointRuleWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = nccPrivateEndpointRuleFromWire(&wireResp)
@@ -1965,7 +1965,7 @@ func (c *internalClient) ListNccPrivateEndpointRules(ctx context.Context, req Li
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1974,7 +1974,7 @@ func (c *internalClient) ListNccPrivateEndpointRules(ctx context.Context, req Li
 			return err
 		}
 		var wireResp listNccPrivateEndpointRulesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listNccPrivateEndpointRulesResponseFromWire(&wireResp)
@@ -2093,7 +2093,7 @@ func (c *internalClient) UpdateNccPrivateEndpointRule(ctx context.Context, req U
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2102,7 +2102,7 @@ func (c *internalClient) UpdateNccPrivateEndpointRule(ctx context.Context, req U
 			return err
 		}
 		var wireResp nccPrivateEndpointRuleWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = nccPrivateEndpointRuleFromWire(&wireResp)
@@ -2166,7 +2166,7 @@ func (c *internalClient) CreateNetworkPolicyRpc(ctx context.Context, req CreateN
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2175,7 +2175,7 @@ func (c *internalClient) CreateNetworkPolicyRpc(ctx context.Context, req CreateN
 			return err
 		}
 		var wireResp accountNetworkPolicyWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountNetworkPolicyFromWire(&wireResp)
@@ -2289,7 +2289,7 @@ func (c *internalClient) GetNetworkPolicyRpc(ctx context.Context, req GetNetwork
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2298,7 +2298,7 @@ func (c *internalClient) GetNetworkPolicyRpc(ctx context.Context, req GetNetwork
 			return err
 		}
 		var wireResp accountNetworkPolicyWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountNetworkPolicyFromWire(&wireResp)
@@ -2358,7 +2358,7 @@ func (c *internalClient) ListNetworkPoliciesRpc(ctx context.Context, req ListNet
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2367,7 +2367,7 @@ func (c *internalClient) ListNetworkPoliciesRpc(ctx context.Context, req ListNet
 			return err
 		}
 		var wireResp listNetworkPoliciesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listNetworkPoliciesResponseFromWire(&wireResp)
@@ -2476,7 +2476,7 @@ func (c *internalClient) UpdateNetworkPolicyRpc(ctx context.Context, req UpdateN
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2485,7 +2485,7 @@ func (c *internalClient) UpdateNetworkPolicyRpc(ctx context.Context, req UpdateN
 			return err
 		}
 		var wireResp accountNetworkPolicyWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountNetworkPolicyFromWire(&wireResp)
@@ -2555,7 +2555,7 @@ func (c *internalClient) createPrivateNetworkGatewayBase(ctx context.Context, re
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2564,7 +2564,7 @@ func (c *internalClient) createPrivateNetworkGatewayBase(ctx context.Context, re
 			return err
 		}
 		var wireResp operationWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -2769,7 +2769,7 @@ func (c *internalClient) GetPrivateNetworkGateway(ctx context.Context, req GetPr
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2778,7 +2778,7 @@ func (c *internalClient) GetPrivateNetworkGateway(ctx context.Context, req GetPr
 			return err
 		}
 		var wireResp privateNetworkGatewayWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = privateNetworkGatewayFromWire(&wireResp)
@@ -2832,7 +2832,7 @@ func (c *internalClient) getPrivateNetworkGatewayOperation(ctx context.Context, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2841,7 +2841,7 @@ func (c *internalClient) getPrivateNetworkGatewayOperation(ctx context.Context, 
 			return err
 		}
 		var wireResp operationWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -2902,7 +2902,7 @@ func (c *internalClient) ListPrivateNetworkGateways(ctx context.Context, req Lis
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2911,7 +2911,7 @@ func (c *internalClient) ListPrivateNetworkGateways(ctx context.Context, req Lis
 			return err
 		}
 		var wireResp listPrivateNetworkGatewaysResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listPrivateNetworkGatewaysResponseFromWire(&wireResp)
@@ -3019,7 +3019,7 @@ func (c *internalClient) UpdatePrivateNetworkGateway(ctx context.Context, req Up
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3028,7 +3028,7 @@ func (c *internalClient) UpdatePrivateNetworkGateway(ctx context.Context, req Up
 			return err
 		}
 		var wireResp privateNetworkGatewayWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = privateNetworkGatewayFromWire(&wireResp)
@@ -3093,7 +3093,7 @@ func (c *internalClient) CreateNetworkPublic(ctx context.Context, req CreateNetw
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3102,7 +3102,7 @@ func (c *internalClient) CreateNetworkPublic(ctx context.Context, req CreateNetw
 			return err
 		}
 		var wireResp networkWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = networkFromWire(&wireResp)
@@ -3168,7 +3168,7 @@ func (c *internalClient) CreatePrivateAccessSettingsPublic(ctx context.Context, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3177,7 +3177,7 @@ func (c *internalClient) CreatePrivateAccessSettingsPublic(ctx context.Context, 
 			return err
 		}
 		var wireResp privateAccessSettingsWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = privateAccessSettingsFromWire(&wireResp)
@@ -3253,7 +3253,7 @@ func (c *internalClient) CreateVpcEndpointPublic(ctx context.Context, req Create
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3262,7 +3262,7 @@ func (c *internalClient) CreateVpcEndpointPublic(ctx context.Context, req Create
 			return err
 		}
 		var wireResp vpcEndpointWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = vpcEndpointFromWire(&wireResp)
@@ -3324,7 +3324,7 @@ func (c *internalClient) DeleteNetworkPublic(ctx context.Context, req DeleteNetw
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3333,7 +3333,7 @@ func (c *internalClient) DeleteNetworkPublic(ctx context.Context, req DeleteNetw
 			return err
 		}
 		var wireResp networkWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = networkFromWire(&wireResp)
@@ -3391,7 +3391,7 @@ func (c *internalClient) DeletePrivateAccessSettingsPublic(ctx context.Context, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3400,7 +3400,7 @@ func (c *internalClient) DeletePrivateAccessSettingsPublic(ctx context.Context, 
 			return err
 		}
 		var wireResp privateAccessSettingsWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = privateAccessSettingsFromWire(&wireResp)
@@ -3458,7 +3458,7 @@ func (c *internalClient) DeleteVpcEndpointPublic(ctx context.Context, req Delete
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3467,7 +3467,7 @@ func (c *internalClient) DeleteVpcEndpointPublic(ctx context.Context, req Delete
 			return err
 		}
 		var wireResp vpcEndpointWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = vpcEndpointFromWire(&wireResp)
@@ -3525,7 +3525,7 @@ func (c *internalClient) GetNetworkPublic(ctx context.Context, req GetNetworkReq
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3534,7 +3534,7 @@ func (c *internalClient) GetNetworkPublic(ctx context.Context, req GetNetworkReq
 			return err
 		}
 		var wireResp networkWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = networkFromWire(&wireResp)
@@ -3592,7 +3592,7 @@ func (c *internalClient) GetPrivateAccessSettingsPublic(ctx context.Context, req
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3601,7 +3601,7 @@ func (c *internalClient) GetPrivateAccessSettingsPublic(ctx context.Context, req
 			return err
 		}
 		var wireResp privateAccessSettingsWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = privateAccessSettingsFromWire(&wireResp)
@@ -3663,7 +3663,7 @@ func (c *internalClient) GetVpcEndpointPublic(ctx context.Context, req GetVpcEnd
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3672,7 +3672,7 @@ func (c *internalClient) GetVpcEndpointPublic(ctx context.Context, req GetVpcEnd
 			return err
 		}
 		var wireResp vpcEndpointWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = vpcEndpointFromWire(&wireResp)
@@ -3725,7 +3725,7 @@ func (c *internalClient) ListNetworkPublic(ctx context.Context, req ListNetworkR
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3734,7 +3734,7 @@ func (c *internalClient) ListNetworkPublic(ctx context.Context, req ListNetworkR
 			return err
 		}
 		var wireResp []networkWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		convertedResponseBody, err := convertSlice(wireResp, networkFromWire)
@@ -3790,7 +3790,7 @@ func (c *internalClient) ListPrivateAccessSettingsPublic(ctx context.Context, re
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3799,7 +3799,7 @@ func (c *internalClient) ListPrivateAccessSettingsPublic(ctx context.Context, re
 			return err
 		}
 		var wireResp []privateAccessSettingsWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		convertedResponseBody, err := convertSlice(wireResp, privateAccessSettingsFromWire)
@@ -3855,7 +3855,7 @@ func (c *internalClient) ListVpcEndpointPublic(ctx context.Context, req ListVpcE
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3864,7 +3864,7 @@ func (c *internalClient) ListVpcEndpointPublic(ctx context.Context, req ListVpcE
 			return err
 		}
 		var wireResp []vpcEndpointWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		convertedResponseBody, err := convertSlice(wireResp, vpcEndpointFromWire)
@@ -3947,7 +3947,7 @@ func (c *internalClient) UpdatePrivateAccessSettingsPublic(ctx context.Context, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3956,7 +3956,7 @@ func (c *internalClient) UpdatePrivateAccessSettingsPublic(ctx context.Context, 
 			return err
 		}
 		var wireResp privateAccessSettingsWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = privateAccessSettingsFromWire(&wireResp)
@@ -4017,7 +4017,7 @@ func (c *internalClient) GetWorkspaceNetworkOptionRpc(ctx context.Context, req G
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4026,7 +4026,7 @@ func (c *internalClient) GetWorkspaceNetworkOptionRpc(ctx context.Context, req G
 			return err
 		}
 		var wireResp workspaceNetworkOptionWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = workspaceNetworkOptionFromWire(&wireResp)
@@ -4097,7 +4097,7 @@ func (c *internalClient) UpdateWorkspaceNetworkOptionRpc(ctx context.Context, re
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4106,7 +4106,7 @@ func (c *internalClient) UpdateWorkspaceNetworkOptionRpc(ctx context.Context, re
 			return err
 		}
 		var wireResp workspaceNetworkOptionWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = workspaceNetworkOptionFromWire(&wireResp)

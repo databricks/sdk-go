@@ -119,7 +119,7 @@ func (c *internalClient) CreatePolicy(ctx context.Context, req CreatePolicyReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -128,7 +128,7 @@ func (c *internalClient) CreatePolicy(ctx context.Context, req CreatePolicyReque
 			return err
 		}
 		var wireResp createPolicyResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createPolicyResponseFromWire(&wireResp)
@@ -305,7 +305,7 @@ func (c *internalClient) GetPolicy(ctx context.Context, req GetPolicyRequest, op
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -314,7 +314,7 @@ func (c *internalClient) GetPolicy(ctx context.Context, req GetPolicyRequest, op
 			return err
 		}
 		var wireResp policyWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = policyFromWire(&wireResp)
@@ -375,7 +375,7 @@ func (c *internalClient) ListPolicies(ctx context.Context, req ListPoliciesReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -384,7 +384,7 @@ func (c *internalClient) ListPolicies(ctx context.Context, req ListPoliciesReque
 			return err
 		}
 		var wireResp listPoliciesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listPoliciesResponseFromWire(&wireResp)
@@ -441,7 +441,7 @@ func (c *internalClient) CreateComputePolicy(ctx context.Context, req CreateComp
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -450,7 +450,7 @@ func (c *internalClient) CreateComputePolicy(ctx context.Context, req CreateComp
 			return err
 		}
 		var wireResp computePolicyWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = computePolicyFromWire(&wireResp)
@@ -557,7 +557,7 @@ func (c *internalClient) GetComputePolicy(ctx context.Context, req GetComputePol
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -566,7 +566,7 @@ func (c *internalClient) GetComputePolicy(ctx context.Context, req GetComputePol
 			return err
 		}
 		var wireResp computePolicyWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = computePolicyFromWire(&wireResp)
@@ -625,7 +625,7 @@ func (c *internalClient) ListComputePolicies(ctx context.Context, req ListComput
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -634,7 +634,7 @@ func (c *internalClient) ListComputePolicies(ctx context.Context, req ListComput
 			return err
 		}
 		var wireResp listComputePoliciesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listComputePoliciesResponseFromWire(&wireResp)
@@ -733,7 +733,7 @@ func (c *internalClient) ListServerlessComputes(ctx context.Context, req ListSer
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -742,7 +742,7 @@ func (c *internalClient) ListServerlessComputes(ctx context.Context, req ListSer
 			return err
 		}
 		var wireResp listServerlessComputesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listServerlessComputesResponseFromWire(&wireResp)
@@ -852,7 +852,7 @@ func (c *internalClient) UpdateComputePolicy(ctx context.Context, req UpdateComp
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -861,7 +861,7 @@ func (c *internalClient) UpdateComputePolicy(ctx context.Context, req UpdateComp
 			return err
 		}
 		var wireResp computePolicyWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = computePolicyFromWire(&wireResp)

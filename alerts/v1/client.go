@@ -118,7 +118,7 @@ func (c *internalClient) CreateAlert(ctx context.Context, req CreateAlertRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -127,7 +127,7 @@ func (c *internalClient) CreateAlert(ctx context.Context, req CreateAlertRequest
 			return err
 		}
 		var wireResp alertWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = alertFromWire(&wireResp)
@@ -181,7 +181,7 @@ func (c *internalClient) GetAlert(ctx context.Context, req GetAlertRequest, opts
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -190,7 +190,7 @@ func (c *internalClient) GetAlert(ctx context.Context, req GetAlertRequest, opts
 			return err
 		}
 		var wireResp alertWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = alertFromWire(&wireResp)
@@ -249,7 +249,7 @@ func (c *internalClient) ListAlerts(ctx context.Context, req ListAlertsRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -258,7 +258,7 @@ func (c *internalClient) ListAlerts(ctx context.Context, req ListAlertsRequest, 
 			return err
 		}
 		var wireResp listAlertsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAlertsResponseFromWire(&wireResp)
@@ -424,7 +424,7 @@ func (c *internalClient) UpdateAlert(ctx context.Context, req UpdateAlertRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -433,7 +433,7 @@ func (c *internalClient) UpdateAlert(ctx context.Context, req UpdateAlertRequest
 			return err
 		}
 		var wireResp alertWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = alertFromWire(&wireResp)

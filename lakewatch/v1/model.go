@@ -210,7 +210,9 @@ type AutoLoader struct {
 	// notifications. Set it to discover new files through the queue. If unset, new
 	// files are discovered through the file events of the source's Unity Catalog
 	// external location when it has them configured, and by directory listing
-	// otherwise. Cannot be changed after creation.
+	// otherwise. A datasource that reads content appended to files it has already
+	// ingested uses directory listing when this field is unset, since appends raise
+	// no file events; a set queue is still used. Cannot be changed after creation.
 	QueueUrl *string `fieldmask:"queue_url"`
 	// The table that the raw data is written to: `raw_table` in the datasource's
 	// catalog and schema, under their current Unity Catalog names. Populated on
@@ -700,6 +702,18 @@ type exportConfigDestinationFieldMaskMetadata struct {
 	*ExportConfig_Destination_Slack
 	*ExportConfig_Destination_Tines
 	*ExportConfig_Destination_ServiceNow
+}
+
+// Timing for a datasource schedule that runs when new files arrive at the
+// datasource's location..
+type FileArrivalSchedule struct {
+	// Minimum time since the trigger last fired before it starts another run, as a
+	// duration string (e.g. `10m`). Must be at least `1m`.
+	MinTimeBetweenTriggers *string `fieldmask:"min_time_between_triggers"`
+	// How long no new files must arrive before a run starts, as a duration string
+	// (e.g. `5m`). Each new file restarts the wait. Must be at least `1m` when set;
+	// unset means no wait.
+	WaitAfterLastChange *string `fieldmask:"wait_after_last_change"`
 }
 
 type GetAlertConfigRequest struct {
@@ -1514,10 +1528,20 @@ type Schedule_Timing_Continuous struct {
 
 func (*Schedule_Timing_Continuous) isSchedule_Timing() {}
 
+// Schedule_Timing_FileArrival selects FileArrival for Schedule.Timing.
+// Run when new files arrive at the datasource's location. Only datasource
+// schedules accept this timing.
+type Schedule_Timing_FileArrival struct {
+	FileArrival FileArrivalSchedule `fieldmask:"file_arrival"`
+}
+
+func (*Schedule_Timing_FileArrival) isSchedule_Timing() {}
+
 type scheduleTimingFieldMaskMetadata struct {
 	*Schedule_Timing_AtLeastEvery
 	*Schedule_Timing_CronExpression
 	*Schedule_Timing_Continuous
+	*Schedule_Timing_FileArrival
 }
 
 // ServiceNow destination. Alerts are delivered to the instance's Table API,

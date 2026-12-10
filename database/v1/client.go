@@ -125,7 +125,7 @@ func (c *internalClient) CreateDatabaseCatalog(ctx context.Context, req CreateDa
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -134,7 +134,7 @@ func (c *internalClient) CreateDatabaseCatalog(ctx context.Context, req CreateDa
 			return err
 		}
 		var wireResp databaseCatalogWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = databaseCatalogFromWire(&wireResp)
@@ -196,7 +196,7 @@ func (c *internalClient) createDatabaseInstanceBase(ctx context.Context, req Cre
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -205,7 +205,7 @@ func (c *internalClient) createDatabaseInstanceBase(ctx context.Context, req Cre
 			return err
 		}
 		var wireResp databaseInstanceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = databaseInstanceFromWire(&wireResp)
@@ -363,7 +363,7 @@ func (c *internalClient) CreateDatabaseInstanceRole(ctx context.Context, req Cre
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -372,7 +372,7 @@ func (c *internalClient) CreateDatabaseInstanceRole(ctx context.Context, req Cre
 			return err
 		}
 		var wireResp databaseInstanceRoleWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = databaseInstanceRoleFromWire(&wireResp)
@@ -437,7 +437,7 @@ func (c *internalClient) CreateDatabaseTable(ctx context.Context, req CreateData
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -446,7 +446,7 @@ func (c *internalClient) CreateDatabaseTable(ctx context.Context, req CreateData
 			return err
 		}
 		var wireResp databaseTableWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = databaseTableFromWire(&wireResp)
@@ -513,7 +513,7 @@ func (c *internalClient) CreateSyncedDatabaseTable(ctx context.Context, req Crea
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -522,7 +522,7 @@ func (c *internalClient) CreateSyncedDatabaseTable(ctx context.Context, req Crea
 			return err
 		}
 		var wireResp syncedDatabaseTableWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = syncedDatabaseTableFromWire(&wireResp)
@@ -900,7 +900,7 @@ func (c *internalClient) FindDatabaseInstanceByUid(ctx context.Context, req Find
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -909,7 +909,7 @@ func (c *internalClient) FindDatabaseInstanceByUid(ctx context.Context, req Find
 			return err
 		}
 		var wireResp databaseInstanceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = databaseInstanceFromWire(&wireResp)
@@ -978,7 +978,7 @@ func (c *internalClient) GenerateDatabaseCredential(ctx context.Context, req Gen
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -987,7 +987,7 @@ func (c *internalClient) GenerateDatabaseCredential(ctx context.Context, req Gen
 			return err
 		}
 		var wireResp databaseCredentialWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = databaseCredentialFromWire(&wireResp)
@@ -1045,7 +1045,7 @@ func (c *internalClient) GetDatabaseCatalog(ctx context.Context, req GetDatabase
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1054,7 +1054,7 @@ func (c *internalClient) GetDatabaseCatalog(ctx context.Context, req GetDatabase
 			return err
 		}
 		var wireResp databaseCatalogWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = databaseCatalogFromWire(&wireResp)
@@ -1113,7 +1113,7 @@ func (c *internalClient) GetDatabaseInstance(ctx context.Context, req GetDatabas
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1122,7 +1122,7 @@ func (c *internalClient) GetDatabaseInstance(ctx context.Context, req GetDatabas
 			return err
 		}
 		var wireResp databaseInstanceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = databaseInstanceFromWire(&wireResp)
@@ -1187,7 +1187,7 @@ func (c *internalClient) GetDatabaseInstanceRole(ctx context.Context, req GetDat
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1196,7 +1196,7 @@ func (c *internalClient) GetDatabaseInstanceRole(ctx context.Context, req GetDat
 			return err
 		}
 		var wireResp databaseInstanceRoleWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = databaseInstanceRoleFromWire(&wireResp)
@@ -1253,7 +1253,7 @@ func (c *internalClient) GetDatabaseTable(ctx context.Context, req GetDatabaseTa
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1262,7 +1262,7 @@ func (c *internalClient) GetDatabaseTable(ctx context.Context, req GetDatabaseTa
 			return err
 		}
 		var wireResp databaseTableWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = databaseTableFromWire(&wireResp)
@@ -1320,7 +1320,7 @@ func (c *internalClient) GetSyncedDatabaseTable(ctx context.Context, req GetSync
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1329,7 +1329,7 @@ func (c *internalClient) GetSyncedDatabaseTable(ctx context.Context, req GetSync
 			return err
 		}
 		var wireResp syncedDatabaseTableWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = syncedDatabaseTableFromWire(&wireResp)
@@ -1394,7 +1394,7 @@ func (c *internalClient) ListDatabaseCatalogs(ctx context.Context, req ListDatab
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1403,7 +1403,7 @@ func (c *internalClient) ListDatabaseCatalogs(ctx context.Context, req ListDatab
 			return err
 		}
 		var wireResp listDatabaseCatalogsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listDatabaseCatalogsResponseFromWire(&wireResp)
@@ -1514,7 +1514,7 @@ func (c *internalClient) ListDatabaseInstanceRoles(ctx context.Context, req List
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1523,7 +1523,7 @@ func (c *internalClient) ListDatabaseInstanceRoles(ctx context.Context, req List
 			return err
 		}
 		var wireResp listDatabaseInstanceRolesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listDatabaseInstanceRolesResponseFromWire(&wireResp)
@@ -1626,7 +1626,7 @@ func (c *internalClient) ListDatabaseInstances(ctx context.Context, req ListData
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1635,7 +1635,7 @@ func (c *internalClient) ListDatabaseInstances(ctx context.Context, req ListData
 			return err
 		}
 		var wireResp listDatabaseInstancesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listDatabaseInstancesResponseFromWire(&wireResp)
@@ -1741,7 +1741,7 @@ func (c *internalClient) ListSyncedDatabaseTables(ctx context.Context, req ListS
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1750,7 +1750,7 @@ func (c *internalClient) ListSyncedDatabaseTables(ctx context.Context, req ListS
 			return err
 		}
 		var wireResp listSyncedDatabaseTablesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSyncedDatabaseTablesResponseFromWire(&wireResp)
@@ -1857,7 +1857,7 @@ func (c *internalClient) UpdateDatabaseCatalog(ctx context.Context, req UpdateDa
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1866,7 +1866,7 @@ func (c *internalClient) UpdateDatabaseCatalog(ctx context.Context, req UpdateDa
 			return err
 		}
 		var wireResp databaseCatalogWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = databaseCatalogFromWire(&wireResp)
@@ -1938,7 +1938,7 @@ func (c *internalClient) UpdateDatabaseInstance(ctx context.Context, req UpdateD
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1947,7 +1947,7 @@ func (c *internalClient) UpdateDatabaseInstance(ctx context.Context, req UpdateD
 			return err
 		}
 		var wireResp databaseInstanceWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = databaseInstanceFromWire(&wireResp)
@@ -2013,7 +2013,7 @@ func (c *internalClient) UpdateSyncedDatabaseTable(ctx context.Context, req Upda
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2022,7 +2022,7 @@ func (c *internalClient) UpdateSyncedDatabaseTable(ctx context.Context, req Upda
 			return err
 		}
 		var wireResp syncedDatabaseTableWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = syncedDatabaseTableFromWire(&wireResp)

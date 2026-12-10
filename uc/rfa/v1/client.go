@@ -125,7 +125,7 @@ func (c *internalClient) BatchCreateAccessRequests(ctx context.Context, req Batc
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -134,7 +134,7 @@ func (c *internalClient) BatchCreateAccessRequests(ctx context.Context, req Batc
 			return err
 		}
 		var wireResp batchCreateAccessRequestsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = batchCreateAccessRequestsResponseFromWire(&wireResp)
@@ -201,7 +201,7 @@ func (c *internalClient) GetAccessRequestDestinations(ctx context.Context, req G
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -210,7 +210,7 @@ func (c *internalClient) GetAccessRequestDestinations(ctx context.Context, req G
 			return err
 		}
 		var wireResp accessRequestDestinationsWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accessRequestDestinationsFromWire(&wireResp)
@@ -289,7 +289,7 @@ func (c *internalClient) UpdateAccessRequestDestinations(ctx context.Context, re
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -298,7 +298,7 @@ func (c *internalClient) UpdateAccessRequestDestinations(ctx context.Context, re
 			return err
 		}
 		var wireResp accessRequestDestinationsWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accessRequestDestinationsFromWire(&wireResp)

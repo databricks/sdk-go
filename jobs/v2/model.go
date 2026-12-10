@@ -2235,8 +2235,7 @@ type CreateJobRequest struct {
 	ParentPath *string
 	// List of triggers attached to this job. A run starts when any active trigger
 	// evaluates to true. Cannot be set in the same request as the legacy
-	// `schedule`, `trigger`, or `continuous` fields. Gated behind the "Multiple
-	// Triggers" feature preview.
+	// `schedule`, `trigger`, or `continuous` fields.
 	Triggers []TriggerConfiguration
 	// Named environment-variable entries that tasks can reference by key from
 	// `TaskSettings.environment_variables_key`. Each entry's `spec` holds inline
@@ -3679,8 +3678,7 @@ type JobSettings struct {
 	ParentPath *string
 	// List of triggers attached to this job. A run starts when any active trigger
 	// evaluates to true. Cannot be set in the same request as the legacy
-	// `schedule`, `trigger`, or `continuous` fields. Gated behind the "Multiple
-	// Triggers" feature preview.
+	// `schedule`, `trigger`, or `continuous` fields.
 	Triggers []TriggerConfiguration
 	// Named environment-variable entries that tasks can reference by key from
 	// `TaskSettings.environment_variables_key`. Each entry's `spec` holds inline
@@ -4293,7 +4291,8 @@ type PowerBiTable struct {
 }
 
 type PowerBiTask struct {
-	// The tables to be exported to Power BI
+	// The tables to publish to the semantic model, or, for a data refresh, the
+	// tables to refresh.
 	Tables []PowerBiTable
 	// The SQL warehouse ID to use as the Power BI data source
 	WarehouseId *string

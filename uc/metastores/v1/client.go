@@ -125,7 +125,7 @@ func (c *internalClient) CreateAccountsMetastore(ctx context.Context, req Accoun
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -134,7 +134,7 @@ func (c *internalClient) CreateAccountsMetastore(ctx context.Context, req Accoun
 			return err
 		}
 		var wireResp accountsCreateMetastoreResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountsCreateMetastoreResponseFromWire(&wireResp)
@@ -401,7 +401,7 @@ func (c *internalClient) GetAccountsMetastore(ctx context.Context, req AccountsG
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -410,7 +410,7 @@ func (c *internalClient) GetAccountsMetastore(ctx context.Context, req AccountsG
 			return err
 		}
 		var wireResp accountsGetMetastoreResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountsGetMetastoreResponseFromWire(&wireResp)
@@ -471,7 +471,7 @@ func (c *internalClient) GetMetastoreAssignment(ctx context.Context, req Account
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -480,7 +480,7 @@ func (c *internalClient) GetMetastoreAssignment(ctx context.Context, req Account
 			return err
 		}
 		var wireResp accountsGetMetastoreAssignmentResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountsGetMetastoreAssignmentResponseFromWire(&wireResp)
@@ -533,7 +533,7 @@ func (c *internalClient) ListAccountsMetastores(ctx context.Context, req Account
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -542,7 +542,7 @@ func (c *internalClient) ListAccountsMetastores(ctx context.Context, req Account
 			return err
 		}
 		var wireResp accountsListMetastoresResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountsListMetastoresResponseFromWire(&wireResp)
@@ -601,7 +601,7 @@ func (c *internalClient) ListMetastoreAssignments(ctx context.Context, req Accou
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -610,7 +610,7 @@ func (c *internalClient) ListMetastoreAssignments(ctx context.Context, req Accou
 			return err
 		}
 		var wireResp accountsListWorkspaceIdsForMetastoreResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountsListWorkspaceIdsForMetastoreResponseFromWire(&wireResp)
@@ -677,7 +677,7 @@ func (c *internalClient) UpdateAccountsMetastore(ctx context.Context, req Accoun
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -686,7 +686,7 @@ func (c *internalClient) UpdateAccountsMetastore(ctx context.Context, req Accoun
 			return err
 		}
 		var wireResp accountsUpdateMetastoreResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountsUpdateMetastoreResponseFromWire(&wireResp)
@@ -824,7 +824,7 @@ func (c *internalClient) CreateMetastore(ctx context.Context, req CreateMetastor
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -833,7 +833,7 @@ func (c *internalClient) CreateMetastore(ctx context.Context, req CreateMetastor
 			return err
 		}
 		var wireResp metastoreInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = metastoreInfoFromWire(&wireResp)
@@ -1076,7 +1076,7 @@ func (c *internalClient) GetCurrentMetastoreAssignment(ctx context.Context, req 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1085,7 +1085,7 @@ func (c *internalClient) GetCurrentMetastoreAssignment(ctx context.Context, req 
 			return err
 		}
 		var wireResp metastoreAssignmentWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = metastoreAssignmentFromWire(&wireResp)
@@ -1139,7 +1139,7 @@ func (c *internalClient) GetMetastore(ctx context.Context, req GetMetastoreReque
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1148,7 +1148,7 @@ func (c *internalClient) GetMetastore(ctx context.Context, req GetMetastoreReque
 			return err
 		}
 		var wireResp metastoreInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = metastoreInfoFromWire(&wireResp)
@@ -1196,7 +1196,7 @@ func (c *internalClient) GetMetastoreSummary(ctx context.Context, req GetMetasto
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1205,7 +1205,7 @@ func (c *internalClient) GetMetastoreSummary(ctx context.Context, req GetMetasto
 			return err
 		}
 		var wireResp getMetastoreSummaryResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getMetastoreSummaryResponseFromWire(&wireResp)
@@ -1272,7 +1272,7 @@ func (c *internalClient) ListMetastores(ctx context.Context, req ListMetastoresR
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1281,7 +1281,7 @@ func (c *internalClient) ListMetastores(ctx context.Context, req ListMetastoresR
 			return err
 		}
 		var wireResp listMetastoresResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listMetastoresResponseFromWire(&wireResp)
@@ -1382,7 +1382,7 @@ func (c *internalClient) UndropMetastoreById(ctx context.Context, req UndropMeta
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1391,7 +1391,7 @@ func (c *internalClient) UndropMetastoreById(ctx context.Context, req UndropMeta
 			return err
 		}
 		var wireResp metastoreInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = metastoreInfoFromWire(&wireResp)
@@ -1456,7 +1456,7 @@ func (c *internalClient) UpdateMetastore(ctx context.Context, req UpdateMetastor
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1465,7 +1465,7 @@ func (c *internalClient) UpdateMetastore(ctx context.Context, req UpdateMetastor
 			return err
 		}
 		var wireResp metastoreInfoWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = metastoreInfoFromWire(&wireResp)

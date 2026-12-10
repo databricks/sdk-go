@@ -406,7 +406,7 @@ func (c *internalClient) GetAcl(ctx context.Context, req GetAclRequest, opts ...
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -415,7 +415,7 @@ func (c *internalClient) GetAcl(ctx context.Context, req GetAclRequest, opts ...
 			return err
 		}
 		var wireResp aclItemWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = aclItemFromWire(&wireResp)
@@ -485,7 +485,7 @@ func (c *internalClient) GetSecret(ctx context.Context, req GetSecretRequest, op
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -494,7 +494,7 @@ func (c *internalClient) GetSecret(ctx context.Context, req GetSecretRequest, op
 			return err
 		}
 		var wireResp getSecretResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getSecretResponseFromWire(&wireResp)
@@ -554,7 +554,7 @@ func (c *internalClient) ListAcls(ctx context.Context, req ListAclsRequest, opts
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -563,7 +563,7 @@ func (c *internalClient) ListAcls(ctx context.Context, req ListAclsRequest, opts
 			return err
 		}
 		var wireResp listAclsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAclsResponseFromWire(&wireResp)
@@ -613,7 +613,7 @@ func (c *internalClient) ListScopes(ctx context.Context, req ListScopesRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -622,7 +622,7 @@ func (c *internalClient) ListScopes(ctx context.Context, req ListScopesRequest, 
 			return err
 		}
 		var wireResp listScopesResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listScopesResponseFromWire(&wireResp)
@@ -682,7 +682,7 @@ func (c *internalClient) ListSecrets(ctx context.Context, req ListSecretsRequest
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -691,7 +691,7 @@ func (c *internalClient) ListSecrets(ctx context.Context, req ListSecretsRequest
 			return err
 		}
 		var wireResp listSecretsResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSecretsResponseFromWire(&wireResp)

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -86,7 +87,7 @@ func TestSendReturnsNonRetryableStatusAsError(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	resp, err := New(srv.Client()).Send(t.Context(), http.MethodPut, srv.URL, nil, BytesBody([]byte("x")), 3)
+	resp, err := New(srv.Client()).Send(t.Context(), http.MethodPut, srv.URL+"/bucket/key?X-Amz-Signature=secret", nil, BytesBody([]byte("x")), 3)
 	if resp != nil {
 		t.Errorf("expected nil response on error, got %v", resp)
 	}
@@ -96,6 +97,12 @@ func TestSendReturnsNonRetryableStatusAsError(t *testing.T) {
 	}
 	if string(aerr.HTTPBody()) != "nope" {
 		t.Errorf("HTTPBody = %q, want %q", aerr.HTTPBody(), "nope")
+	}
+	if got := aerr.HTTPMethod(); got != http.MethodPut {
+		t.Errorf("HTTPMethod = %q, want %q", got, http.MethodPut)
+	}
+	if got := aerr.HTTPPath(); got != "/bucket/key" {
+		t.Errorf("HTTPPath = %q, want %q", got, "/bucket/key")
 	}
 }
 
@@ -108,7 +115,7 @@ func TestAttemptReturnsRawResponse(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	resp, err := New(srv.Client()).Attempt(t.Context(), http.MethodPut, srv.URL, nil, nil)
+	resp, err := New(srv.Client()).Attempt(t.Context(), http.MethodPut, srv.URL+"/bucket/key?X-Amz-Signature=secret", nil, nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -117,6 +124,9 @@ func TestAttemptReturnsRawResponse(t *testing.T) {
 	}
 	if got := resp.Header.Get("Range"); got != "bytes=0-41" {
 		t.Errorf("Range = %q, want bytes=0-41", got)
+	}
+	if got := fmt.Sprintf("%+v", resp); strings.Contains(got, "secret") {
+		t.Errorf("Response retained presigned query: %s", got)
 	}
 }
 
@@ -130,10 +140,10 @@ func TestIsURLExpired(t *testing.T) {
 		err  error
 		want bool
 	}{
-		{"azure expired", apierr.FromHTTPError(http.StatusForbidden, nil, []byte(azure)), true},
-		{"aws expired", apierr.FromHTTPError(http.StatusForbidden, nil, []byte(aws)), true},
-		{"other 403", apierr.FromHTTPError(http.StatusForbidden, nil, []byte(other)), false},
-		{"404", apierr.FromHTTPError(http.StatusNotFound, nil, []byte(azure)), false},
+		{"azure expired", apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusForbidden, Body: []byte(azure)}), true},
+		{"aws expired", apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusForbidden, Body: []byte(aws)}), true},
+		{"other 403", apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusForbidden, Body: []byte(other)}), false},
+		{"404", apierr.FromHTTP(apierr.HTTPInput{StatusCode: http.StatusNotFound, Body: []byte(azure)}), false},
 		{"nil", nil, false},
 		{"non-apierr", errors.New("boom"), false},
 	}

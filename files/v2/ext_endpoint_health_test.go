@@ -266,7 +266,7 @@ func TestEndpointHealth_concurrentTransfersMakeOneSkipOneLogLineAndOneProbe(t *t
 
 func TestCountsAgainstEndpoint(t *testing.T) {
 	apiErr := func(status int, header http.Header) error {
-		return apierr.FromHTTPError(status, header, []byte(`{"error_code":"X","message":"m"}`))
+		return apierr.FromHTTP(apierr.HTTPInput{StatusCode: status, Header: header, Body: []byte(`{"error_code":"X","message":"m"}`)})
 	}
 	cancelled, cancel := context.WithCancel(t.Context())
 	cancel()

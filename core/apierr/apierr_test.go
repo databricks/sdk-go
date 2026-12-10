@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"testing"
 
 	"github.com/databricks/sdk-go/core/apierr/codes"
@@ -64,6 +65,8 @@ func TestAPIError_httpGetters(t *testing.T) {
 		wantStatusCode int
 		wantHeader     http.Header
 		wantBody       []byte
+		wantMethod     string
+		wantPath       string
 	}{
 		{
 			apiErr:         &APIError{},
@@ -77,11 +80,15 @@ func TestAPIError_httpGetters(t *testing.T) {
 					statusCode: http.StatusBadRequest,
 					header:     http.Header{"Content-Type": {"application/json"}},
 					body:       []byte(`{"error_code": "INVALID_ARGUMENT", "message": "Invalid request"}`),
+					method:     http.MethodPost,
+					path:       "/api/2.1/jobs/create",
 				},
 			},
 			wantStatusCode: http.StatusBadRequest,
 			wantHeader:     http.Header{"Content-Type": {"application/json"}},
 			wantBody:       []byte(`{"error_code": "INVALID_ARGUMENT", "message": "Invalid request"}`),
+			wantMethod:     http.MethodPost,
+			wantPath:       "/api/2.1/jobs/create",
 		},
 	}
 
@@ -95,6 +102,107 @@ func TestAPIError_httpGetters(t *testing.T) {
 		if !cmp.Equal(tc.apiErr.HTTPBody(), tc.wantBody) {
 			t.Errorf("HTTPBody: want %v, got %v", tc.wantBody, tc.apiErr.HTTPBody())
 		}
+		if got := tc.apiErr.HTTPMethod(); got != tc.wantMethod {
+			t.Errorf("HTTPMethod: want %q, got %q", tc.wantMethod, got)
+		}
+		if got := tc.apiErr.HTTPPath(); got != tc.wantPath {
+			t.Errorf("HTTPPath: want %q, got %q", tc.wantPath, got)
+		}
+	}
+}
+
+func TestFromHTTP(t *testing.T) {
+	header := http.Header{"Content-Type": {"application/json"}}
+	body := []byte(`{"error_code": "NOT_FOUND", "message": "Job 123 not found"}`)
+	jobsGet := &http.Request{
+		Method: http.MethodGet,
+		URL: &url.URL{
+			Scheme:   "https",
+			Host:     "example.cloud.databricks.com",
+			Path:     "/api/2.1/jobs/get",
+			RawQuery: "job_id=123",
+		},
+	}
+
+	testCases := []struct {
+		desc string
+		in   HTTPInput
+		want *APIError
+	}{
+		{
+			desc: "2xx returns nil",
+			in: HTTPInput{
+				Request:    jobsGet,
+				StatusCode: http.StatusOK,
+				Header:     header,
+				Body:       body,
+			},
+		},
+		{
+			desc: "request method and path",
+			in: HTTPInput{
+				Request:    jobsGet,
+				StatusCode: http.StatusNotFound,
+				Header:     header,
+				Body:       body,
+			},
+			want: &APIError{
+				code:    codes.NotFound,
+				message: "Job 123 not found",
+				httpErr: &httpError{
+					statusCode: http.StatusNotFound,
+					header:     header,
+					body:       body,
+					method:     http.MethodGet,
+					path:       "/api/2.1/jobs/get",
+				},
+			},
+		},
+		{
+			desc: "no request",
+			in: HTTPInput{
+				StatusCode: http.StatusNotFound,
+				Header:     header,
+				Body:       body,
+			},
+			want: &APIError{
+				code:    codes.NotFound,
+				message: "Job 123 not found",
+				httpErr: &httpError{
+					statusCode: http.StatusNotFound,
+					header:     header,
+					body:       body,
+				},
+			},
+		},
+		{
+			desc: "request without URL",
+			in: HTTPInput{
+				Request:    &http.Request{Method: http.MethodGet},
+				StatusCode: http.StatusNotFound,
+				Header:     header,
+				Body:       body,
+			},
+			want: &APIError{
+				code:    codes.NotFound,
+				message: "Job 123 not found",
+				httpErr: &httpError{
+					statusCode: http.StatusNotFound,
+					header:     header,
+					body:       body,
+					method:     http.MethodGet,
+				},
+			},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.desc, func(t *testing.T) {
+			got := FromHTTP(tc.in)
+			if diff := cmp.Diff(tc.want, got, cmp.AllowUnexported(APIError{}, httpError{})); diff != "" {
+				t.Errorf("FromHTTP() mismatch (-want +got):\n%s", diff)
+			}
+		})
 	}
 }
 

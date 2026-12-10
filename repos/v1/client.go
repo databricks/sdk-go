@@ -121,7 +121,7 @@ func (c *internalClient) CreateRepo(ctx context.Context, req CreateRepoRequest, 
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -130,7 +130,7 @@ func (c *internalClient) CreateRepo(ctx context.Context, req CreateRepoRequest, 
 			return err
 		}
 		var wireResp createRepoResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createRepoResponseFromWire(&wireResp)
@@ -240,7 +240,7 @@ func (c *internalClient) GetRepo(ctx context.Context, req GetRepoRequest, opts .
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -249,7 +249,7 @@ func (c *internalClient) GetRepo(ctx context.Context, req GetRepoRequest, opts .
 			return err
 		}
 		var wireResp getRepoResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getRepoResponseFromWire(&wireResp)
@@ -314,7 +314,7 @@ func (c *internalClient) ListRepos(ctx context.Context, req ListReposRequest, op
 			return err
 		}
 
-		respBody, _, err := executeHTTPCall(httpCallOptions{
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -323,7 +323,7 @@ func (c *internalClient) ListRepos(ctx context.Context, req ListReposRequest, op
 			return err
 		}
 		var wireResp listReposResponseWire
-		if err := json.Unmarshal(respBody, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listReposResponseFromWire(&wireResp)

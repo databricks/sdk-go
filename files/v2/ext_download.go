@@ -368,9 +368,14 @@ func (e *engine) getRangeOnce(ctx, mintCtx context.Context, dc *downloadContext,
 	}
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
 	_ = resp.Body.Close()
-	// 1xx and 3xx statuses aren't errors to FromHTTPError, nor a download.
+	// 1xx and 3xx statuses aren't errors to FromHTTP, nor a download.
 	err = fmt.Errorf("%w: status %d", errUnexpectedServerResponse, resp.StatusCode)
-	if aerr := apierr.FromHTTPError(resp.StatusCode, resp.Header, body); aerr != nil {
+	if aerr := apierr.FromHTTP(apierr.HTTPInput{
+		Request:    resp.Request,
+		StatusCode: resp.StatusCode,
+		Header:     resp.Header,
+		Body:       body,
+	}); aerr != nil {
 		err = aerr
 	}
 	if dc.ep.kind == presignedEndpoint && cloudstorage.IsURLExpired(err) {
