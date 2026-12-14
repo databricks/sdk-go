@@ -1199,7 +1199,8 @@ func (c *internalClient) DeleteServicePrincipalSecretProxy(ctx context.Context, 
 // only returns information about the secrets themselves and does not include
 // the secret values. On the account endpoint, pass `-` as the service principal
 // to list the secrets of every service principal in the account (account admins
-// only). The workspace endpoint does not support `-`.
+// only). On the workspace endpoint, pass `-` to list the secrets of the service
+// principals the caller may list (where enabled).
 // Account-level method. Uses the Client's accountID, overridable per call via req.AccountId.
 func (c *internalClient) ListServicePrincipalSecrets(ctx context.Context, req ListServicePrincipalSecretsRequest, opts ...call.Option) (*ListServicePrincipalSecretsResponse, error) {
 	wireReq, err := listServicePrincipalSecretsRequestToWire(&req)
@@ -1322,7 +1323,8 @@ func (c *internalClient) ListServicePrincipalSecretsIter(ctx context.Context, re
 // only returns information about the secrets themselves and does not include
 // the secret values. On the account endpoint, pass `-` as the service principal
 // to list the secrets of every service principal in the account (account admins
-// only). The workspace endpoint does not support `-`.
+// only). On the workspace endpoint, pass `-` to list the secrets of the service
+// principals the caller may list (where enabled).
 func (c *internalClient) ListServicePrincipalSecretsProxy(ctx context.Context, req ListServicePrincipalSecretsRequest, opts ...call.Option) (*ListServicePrincipalSecretsResponse, error) {
 	wireReq, err := listServicePrincipalSecretsRequestToWire(&req)
 	if err != nil {

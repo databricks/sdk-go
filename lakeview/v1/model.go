@@ -38,9 +38,10 @@ type AuthorizationDetails struct {
 	Type *string
 	// The resource name to which the authorization rule applies. This field is
 	// specific to the `workspace_rule_set` constraint. Format:
-	// `workspaces/{workspace_id}` for a workspace-level rule, or
+	// `workspaces/{workspace_id}` for a workspace-level rule,
 	// `workspaces/{workspace_id}/dashboards/{dashboard_id}` for a rule on a
-	// dashboard.
+	// dashboard, or `workspaces/{workspace_id}/inference-endpoints/{endpoint_id}`
+	// for a rule on a serving endpoint.
 	ResourceName *string
 	// The legacy ACL path of the workspace object that the rule applies to.
 	ResourceLegacyAclPath *string

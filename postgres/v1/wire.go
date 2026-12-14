@@ -9143,6 +9143,63 @@ func (v *UpdateSnapshotScheduleRequest) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type updateSyncedTableRequestWire struct {
+	SyncedTable *syncedTableWire              `json:"synced_table,omitempty"`
+	UpdateMask  *types.FieldMask[SyncedTable] `json:"update_mask,omitempty"`
+}
+
+func updateSyncedTableRequestToWire(v *UpdateSyncedTableRequest) (*updateSyncedTableRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	syncedTableWireValue, err := syncedTableToWire(v.SyncedTable)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "UpdateSyncedTableRequest.SyncedTable", err)
+	}
+	return &updateSyncedTableRequestWire{
+		SyncedTable: syncedTableWireValue,
+		UpdateMask:  v.UpdateMask,
+	}, nil
+}
+
+func updateSyncedTableRequestFromWire(w *updateSyncedTableRequestWire) (*UpdateSyncedTableRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	syncedTablePublicValue, err := syncedTableFromWire(w.SyncedTable)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "UpdateSyncedTableRequest.SyncedTable", err)
+	}
+	return &UpdateSyncedTableRequest{
+		SyncedTable: syncedTablePublicValue,
+		UpdateMask:  w.UpdateMask,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v UpdateSyncedTableRequest) MarshalJSON() ([]byte, error) {
+	w, err := updateSyncedTableRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *UpdateSyncedTableRequest) UnmarshalJSON(data []byte) error {
+	var w updateSyncedTableRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := updateSyncedTableRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type weeklyScheduleWire struct {
 	DayOfWeek DayOfWeek `json:"day_of_week,omitempty"`
 	Hour      *int      `json:"hour,omitempty"`

@@ -10,6 +10,7 @@ alwaysApply: false
 
 - Minimize exported API surface: if a type is only used through an interface, keep
   the concrete type unexported
+- **Settle a new exported API with the maintainers before writing it**: propose each new exported function, type, field or option with its name and signature and at least two real alternatives, such as positional parameters versus an input struct or extending an existing API, each with its trade-offs. Write it only once the maintainers choose one, since a passing review does not settle an API
 - **Return interfaces from constructors** when the concrete type is private and adds
   no methods beyond the interface — this prevents direct construction and keeps
   implementation details hidden

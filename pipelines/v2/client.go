@@ -789,6 +789,132 @@ func (c *internalClient) ListIter(ctx context.Context, req ListPipelinesRequest,
 	}
 }
 
+// Lists the elements of a completed pipeline update's graph (datasets, sinks
+// and flows) with the data dependencies between them.
+//
+// Error messages for these cases start with a stable reason token: -
+// GRAPH_NOT_READY (NOT_FOUND): the update has not finished or its graph is
+// still being written. Retry later. - NO_GRAPH (NOT_FOUND): the update finished
+// without recording a graph. Retrying does not help. REQUEST_LIMIT_EXCEEDED
+// means the caller exceeded its rate limit.
+func (c *internalClient) ListGraphElements(ctx context.Context, req ListGraphElementsRequest, opts ...call.Option) (*ListGraphElementsResponse, error) {
+	wireReq, err := listGraphElementsRequestToWire(&req)
+	if err != nil {
+		return nil, err
+	}
+
+	headers := http.Header{}
+	if c.workspaceID != "" {
+		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
+	}
+
+	baseURL, err := url.Parse(c.host)
+	if err != nil {
+		return nil, err
+	}
+	pb := pathBuilder{}
+	pb.literal("/api/2.0/pipelines/")
+	if req.PipelineId == nil {
+		return nil, fmt.Errorf("path parameter %q is required", "pipeline_id")
+	}
+	pb.singleSegment(*req.PipelineId)
+	pb.literal("/updates/")
+	if req.UpdateId == nil {
+		return nil, fmt.Errorf("path parameter %q is required", "update_id")
+	}
+	pb.singleSegment(*req.UpdateId)
+	pb.literal("/graph/elements")
+	baseURL.Path, baseURL.RawPath = pb.build()
+	queryParams := url.Values{}
+	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
+		return nil, err
+	}
+	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
+		return nil, err
+	}
+	baseURL.RawQuery = queryParams.Encode()
+	urlStr := baseURL.String()
+
+	var resp *ListGraphElementsResponse
+
+	call := func(ctx context.Context) error {
+		httpReq, err := newHTTPRequest(ctx, httpRequestOptions{
+			Method:      "GET",
+			URL:         urlStr,
+			Credentials: c.credentials,
+			UserAgent:   c.userAgent,
+			Headers:     headers,
+		})
+		if err != nil {
+			return err
+		}
+
+		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+			req:    httpReq,
+			client: c.httpClient,
+			logger: c.logger,
+		})
+		if err != nil {
+			return err
+		}
+		var wireResp listGraphElementsResponseWire
+		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+			return err
+		}
+		resp, err = listGraphElementsResponseFromWire(&wireResp)
+		if err != nil {
+			return err
+		}
+		return nil
+	}
+
+	if err := c.executeCall(ctx, call, opts); err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// ListGraphElementsIter returns an iterator that iterates
+// over the results of ListGraphElements.
+//
+// For example:
+//
+//	for item, err := range c.ListGraphElementsIter(ctx, ListGraphElementsRequest{}) {
+//	  if err != nil {
+//	    return err
+//	  }
+//	  fmt.Println(item)
+//	}
+//
+// Options opts are passed to each ListGraphElements call
+// made by the iterator under the hood.
+//
+// Callers who need custom pagination logic should use
+// ListGraphElements directly.
+func (c *internalClient) ListGraphElementsIter(ctx context.Context, req ListGraphElementsRequest, opts ...call.Option) iter.Seq2[*GraphElement, error] {
+	return func(yield func(*GraphElement, error) bool) {
+		// Keep pagination state local to this traversal so reusing the iterator starts
+		// from the original request. Reference-bearing fields remain shared and read-only.
+		pageReq := req
+		for {
+			resp, err := c.ListGraphElements(ctx, pageReq, opts...)
+			if err != nil {
+				yield(nil, err)
+				return
+			}
+			for i := range resp.GraphElements {
+				if !yield(&resp.GraphElements[i], nil) {
+					return
+				}
+			}
+			if resp.NextPageToken == nil || *resp.NextPageToken == "" {
+				return
+			}
+			pageReq.PageToken = resp.NextPageToken
+		}
+	}
+}
+
 // List updates for an active pipeline.
 func (c *internalClient) ListUpdates(ctx context.Context, req ListUpdatesRequest, opts ...call.Option) (*ListUpdatesResponse, error) {
 	wireReq, err := listUpdatesRequestToWire(&req)

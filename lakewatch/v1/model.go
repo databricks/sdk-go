@@ -210,9 +210,10 @@ type AutoLoader struct {
 	// notifications. Set it to discover new files through the queue. If unset, new
 	// files are discovered through the file events of the source's Unity Catalog
 	// external location when it has them configured, and by directory listing
-	// otherwise. A datasource that reads content appended to files it has already
-	// ingested uses directory listing when this field is unset, since appends raise
-	// no file events; a set queue is still used. Cannot be changed after creation.
+	// otherwise. A datasource that sets `update_mode` can't set this field; one
+	// that reads content appended to files it has already ingested uses directory
+	// listing, since appends raise no file events. Cannot be changed after
+	// creation.
 	QueueUrl *string `fieldmask:"queue_url"`
 	// The table that the raw data is written to: `raw_table` in the datasource's
 	// catalog and schema, under their current Unity Catalog names. Populated on
@@ -366,6 +367,85 @@ type CreateRuleRequest struct {
 	// The rule to create. Server-assigned fields (`name`, `rule_id`, timestamps,
 	// `etag`, …) are ignored on the request.
 	Rule *Rule
+}
+
+// Promotes the object in a Cribl event's `_raw` field to the event body..
+type CriblEnvelope struct {
+	// Format-specific configuration for `_raw`. Must be specified explicitly.
+	InputFormat *CriblEnvelope_InputFormat `fieldmask:"input_format"`
+	// Whether to retain every field outside `_raw` under `data.lw_header`. The
+	// event in `_raw` remains at the root. When retained, this header replaces an
+	// existing `lw_header` field in that event. Must be set explicitly.
+	HeaderRetention *bool `fieldmask:"header_retention"`
+}
+
+// Format of the event held in `_raw`. Exactly one variant must be set..
+type CriblEnvelope_InputFormat struct {
+	Kind isCriblEnvelope_InputFormat_Kind
+	_    [0]criblEnvelope_InputFormatKindFieldMaskMetadata `fieldmask_oneof:"Kind"`
+}
+
+type isCriblEnvelope_InputFormat_Kind interface {
+	isCriblEnvelope_InputFormat_Kind()
+}
+
+// CriblEnvelope_InputFormat_Kind_JsonObject selects JsonObject for CriblEnvelope_InputFormat.Kind.
+// `_raw` is already a JSON object.
+type CriblEnvelope_InputFormat_Kind_JsonObject struct {
+	JsonObject CriblEnvelope_InputFormat_JsonObject `fieldmask:"json_object"`
+}
+
+func (*CriblEnvelope_InputFormat_Kind_JsonObject) isCriblEnvelope_InputFormat_Kind() {}
+
+// CriblEnvelope_InputFormat_Kind_JsonString selects JsonString for CriblEnvelope_InputFormat.Kind.
+// `_raw` is a string containing an encoded JSON object.
+type CriblEnvelope_InputFormat_Kind_JsonString struct {
+	JsonString CriblEnvelope_InputFormat_JsonString `fieldmask:"json_string"`
+}
+
+func (*CriblEnvelope_InputFormat_Kind_JsonString) isCriblEnvelope_InputFormat_Kind() {}
+
+// CriblEnvelope_InputFormat_Kind_Xml selects Xml for CriblEnvelope_InputFormat.Kind.
+// `_raw` is a single XML event with XML-specific options.
+type CriblEnvelope_InputFormat_Kind_Xml struct {
+	Xml CriblEnvelope_InputFormat_Xml `fieldmask:"xml"`
+}
+
+func (*CriblEnvelope_InputFormat_Kind_Xml) isCriblEnvelope_InputFormat_Kind() {}
+
+// CriblEnvelope_InputFormat_Kind_Csv selects Csv for CriblEnvelope_InputFormat.Kind.
+// `_raw` is a single CSV row with from_csv options.
+type CriblEnvelope_InputFormat_Kind_Csv struct {
+	Csv CriblEnvelope_InputFormat_Csv `fieldmask:"csv"`
+}
+
+func (*CriblEnvelope_InputFormat_Kind_Csv) isCriblEnvelope_InputFormat_Kind() {}
+
+type criblEnvelope_InputFormatKindFieldMaskMetadata struct {
+	*CriblEnvelope_InputFormat_Kind_JsonObject
+	*CriblEnvelope_InputFormat_Kind_JsonString
+	*CriblEnvelope_InputFormat_Kind_Xml
+	*CriblEnvelope_InputFormat_Kind_Csv
+}
+
+// `_raw` contains one CSV row..
+type CriblEnvelope_InputFormat_Csv struct {
+	// Parsing options supported by the from_csv function.
+	Options map[string]string `fieldmask:"options"`
+}
+
+// `_raw` is already a JSON object..
+type CriblEnvelope_InputFormat_JsonObject struct {
+}
+
+// `_raw` contains one JSON object encoded as a string..
+type CriblEnvelope_InputFormat_JsonString struct {
+}
+
+// `_raw` contains one XML event..
+type CriblEnvelope_InputFormat_Xml struct {
+	// Auto Loader XML parsing options.
+	Options map[string]string `fieldmask:"options"`
 }
 
 // A Lakewatch datasource: a pipeline that ingests security data and writes it
@@ -603,9 +683,17 @@ type Envelope_Kind_CloudWatchLogs struct {
 
 func (*Envelope_Kind_CloudWatchLogs) isEnvelope_Kind() {}
 
+// Envelope_Kind_Cribl selects Cribl for Envelope.Kind.
+type Envelope_Kind_Cribl struct {
+	Cribl CriblEnvelope `fieldmask:"cribl"`
+}
+
+func (*Envelope_Kind_Cribl) isEnvelope_Kind() {}
+
 type envelopeKindFieldMaskMetadata struct {
 	*Envelope_Kind_JsonArray
 	*Envelope_Kind_CloudWatchLogs
+	*Envelope_Kind_Cribl
 }
 
 // Uses an existing Unity Catalog Delta table or view as the datasource's
@@ -675,13 +763,6 @@ type ExportConfig_Destination_Jira struct {
 
 func (*ExportConfig_Destination_Jira) isExportConfig_Destination() {}
 
-// ExportConfig_Destination_Slack selects Slack for ExportConfig.Destination.
-type ExportConfig_Destination_Slack struct {
-	Slack SlackExportConfig `fieldmask:"slack"`
-}
-
-func (*ExportConfig_Destination_Slack) isExportConfig_Destination() {}
-
 // ExportConfig_Destination_Tines selects Tines for ExportConfig.Destination.
 type ExportConfig_Destination_Tines struct {
 	Tines TinesExportConfig `fieldmask:"tines"`
@@ -699,7 +780,6 @@ func (*ExportConfig_Destination_ServiceNow) isExportConfig_Destination() {}
 type exportConfigDestinationFieldMaskMetadata struct {
 	*ExportConfig_Destination_Webhook
 	*ExportConfig_Destination_Jira
-	*ExportConfig_Destination_Slack
 	*ExportConfig_Destination_Tines
 	*ExportConfig_Destination_ServiceNow
 }
@@ -792,7 +872,8 @@ type JiraExportConfig struct {
 // Unwraps a JSON array of events into one row per array element..
 type JsonArrayEnvelope struct {
 	// Name of the root-level key that holds the array of events, for example
-	// `Records`. Nested paths are not supported.
+	// `Records`. Leave empty or omit when the document itself is a JSON array.
+	// Nested paths are not supported.
 	Path *string `fieldmask:"path"`
 }
 
@@ -1562,23 +1643,6 @@ type ServiceNowExportConfig struct {
 	ClientSecretUcSecret *string `fieldmask:"client_secret_uc_secret"`
 }
 
-type SlackExportConfig struct {
-	// Channel the alert is posted to: a channel ID (e.g. `C0123456789`) or a
-	// channel name without the leading `#` (e.g. `soc-alerts`). The value is stored
-	// as sent, so a leading `#`, surrounding whitespace, or a value naming more
-	// than one channel is rejected. For private channels, prefer the channel ID —
-	// Slack does not guarantee name resolution for those.
-	//
-	// The Slack app must be a member of the channel and hold the `chat:write`
-	// scope.
-	Channel *string `fieldmask:"channel"`
-	// Three-level Unity Catalog name (`catalog.schema.secret`) of the secret
-	// holding the Slack bot token. Only the name is stored; the token is read when
-	// an alert is exported, so rotating the secret takes effect without editing
-	// this config.
-	BotTokenUcSecret *string `fieldmask:"bot_token_uc_secret"`
-}
-
 // Stateless row predicate for a streaming detection rule..
 type StreamingPredicate struct {
 	// A SQL expression suitable for a WHERE clause, not a SELECT query. Evaluated
@@ -1654,6 +1718,12 @@ type UnityCatalogConnection struct {
 	// The start time ingestion uses: the supplied `start_time`, or the creation
 	// time when it was omitted. Always populated.
 	EffectiveStartTime *types.Time `fieldmask:"effective_start_time"`
+	// Whether to ingest retained history, supported by `box_audit_logs` and
+	// `crowdstrike_event_stream`. New datasources default to false and start at
+	// first ingestion; true backfills retained events. Existing datasources without
+	// a stored choice keep the connector's default. Cannot be changed after
+	// creation.
+	IngestHistoricalData *bool `fieldmask:"ingest_historical_data"`
 }
 
 type UpdateAlertConfigRequest struct {

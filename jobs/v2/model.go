@@ -1543,16 +1543,15 @@ type BaseRun struct {
 	// depending on whether the performance mode is supported by the job type.
 	//
 	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`:
-	// Enables cost-efficient execution of serverless workloads. * `COST_OPTIMIZED`:
-	// Enables lower job costs by optimizing compute for your selected target
-	// duration time. Must provide a duration target.
+	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
+	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
+	// the lowest cost. Startup and execution times are longer and can vary.
 	EffectivePerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
-	// serverless run. Required only when `performance_target` is `COST_OPTIMIZED`.
-	// Must be one of the supported values: `NO_FLEXIBILITY`, `4h`, `12h`, `24h`,
-	// `72h`. `NO_FLEXIBILITY` means the run uses the default cost-optimized
-	// performance level without additional cost-saving optimizations.
+	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,
+	// `12h`, `24h`, `72h`. `NO_FLEXIBILITY` means the run uses the default
+	// cost-optimized performance level without additional cost-saving
+	// optimizations.
 	DurationTarget *string
 	// The id of the usage policy used by this run for cost attribution purposes.
 	EffectiveUsagePolicyId *string
@@ -2217,16 +2216,15 @@ type CreateJobRequest struct {
 	// does not apply to tasks that run on Serverless GPU compute.
 	//
 	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`:
-	// Enables cost-efficient execution of serverless workloads. * `COST_OPTIMIZED`:
-	// Enables lower job costs by optimizing compute for your selected target
-	// duration time. Must provide a duration target.
+	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
+	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
+	// the lowest cost. Startup and execution times are longer and can vary.
 	PerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
-	// serverless run. Required only when `performance_target` is `COST_OPTIMIZED`.
-	// Must be one of the supported values: `NO_FLEXIBILITY`, `4h`, `12h`, `24h`,
-	// `72h`. `NO_FLEXIBILITY` means the run uses the default cost-optimized
-	// performance level without additional cost-saving optimizations.
+	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,
+	// `12h`, `24h`, `72h`. `NO_FLEXIBILITY` means the run uses the default
+	// cost-optimized performance level without additional cost-saving
+	// optimizations.
 	DurationTarget *string
 	// Path of the job parent folder in workspace file tree. If absent, the job
 	// doesn't have a parent folder.
@@ -3084,16 +3082,15 @@ type GetRunResponse struct {
 	// depending on whether the performance mode is supported by the job type.
 	//
 	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`:
-	// Enables cost-efficient execution of serverless workloads. * `COST_OPTIMIZED`:
-	// Enables lower job costs by optimizing compute for your selected target
-	// duration time. Must provide a duration target.
+	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
+	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
+	// the lowest cost. Startup and execution times are longer and can vary.
 	EffectivePerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
-	// serverless run. Required only when `performance_target` is `COST_OPTIMIZED`.
-	// Must be one of the supported values: `NO_FLEXIBILITY`, `4h`, `12h`, `24h`,
-	// `72h`. `NO_FLEXIBILITY` means the run uses the default cost-optimized
-	// performance level without additional cost-saving optimizations.
+	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,
+	// `12h`, `24h`, `72h`. `NO_FLEXIBILITY` means the run uses the default
+	// cost-optimized performance level without additional cost-saving
+	// optimizations.
 	DurationTarget *string
 	// The id of the usage policy used by this run for cost attribution purposes.
 	EffectiveUsagePolicyId *string
@@ -3324,7 +3321,7 @@ type JobCompletionTriggerConfiguration struct {
 	IfStatus JobCompletionTriggerConfiguration_IfStatus
 }
 
-// An upstream job to monitor..
+// An upstream job to monitor by ID..
 type JobCompletionTriggerConfiguration_MonitoredJob struct {
 	// The ID of the workspace containing the upstream job. This can differ from the
 	// caller's workspace and downstream services enforce correct entitlements and
@@ -3660,16 +3657,15 @@ type JobSettings struct {
 	// does not apply to tasks that run on Serverless GPU compute.
 	//
 	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`:
-	// Enables cost-efficient execution of serverless workloads. * `COST_OPTIMIZED`:
-	// Enables lower job costs by optimizing compute for your selected target
-	// duration time. Must provide a duration target.
+	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
+	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
+	// the lowest cost. Startup and execution times are longer and can vary.
 	PerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
-	// serverless run. Required only when `performance_target` is `COST_OPTIMIZED`.
-	// Must be one of the supported values: `NO_FLEXIBILITY`, `4h`, `12h`, `24h`,
-	// `72h`. `NO_FLEXIBILITY` means the run uses the default cost-optimized
-	// performance level without additional cost-saving optimizations.
+	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,
+	// `12h`, `24h`, `72h`. `NO_FLEXIBILITY` means the run uses the default
+	// cost-optimized performance level without additional cost-saving
+	// optimizations.
 	DurationTarget *string
 	// Path of the job parent folder in workspace file tree. If absent, the job
 	// doesn't have a parent folder.
@@ -4404,10 +4400,9 @@ type Repair struct {
 	// depending on whether the performance mode is supported by the job type.
 	//
 	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`:
-	// Enables cost-efficient execution of serverless workloads. * `COST_OPTIMIZED`:
-	// Enables lower job costs by optimizing compute for your selected target
-	// duration time. Must provide a duration target.
+	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
+	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
+	// the lowest cost. Startup and execution times are longer and can vary.
 	EffectivePerformanceTarget PerformanceTarget_PerformanceTarget
 }
 
@@ -4435,16 +4430,15 @@ type RepairRunRequest struct {
 	// overrides the performance target defined on the job level.
 	//
 	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`:
-	// Enables cost-efficient execution of serverless workloads. * `COST_OPTIMIZED`:
-	// Enables lower job costs by optimizing compute for your selected target
-	// duration time. Must provide a duration target.
+	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
+	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
+	// the lowest cost. Startup and execution times are longer and can vary.
 	PerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
-	// serverless run. Required only when `performance_target` is `COST_OPTIMIZED`.
-	// Must be one of the supported values: `NO_FLEXIBILITY`, `4h`, `12h`, `24h`,
-	// `72h`. `NO_FLEXIBILITY` means the run uses the default cost-optimized
-	// performance level without additional cost-saving optimizations.
+	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,
+	// `12h`, `24h`, `72h`. `NO_FLEXIBILITY` means the run uses the default
+	// cost-optimized performance level without additional cost-saving
+	// optimizations.
 	DurationTarget *string
 	// Controls whether the pipeline should perform a full refresh
 	PipelineParams *PipelineParameters
@@ -4835,16 +4829,15 @@ type Run struct {
 	// depending on whether the performance mode is supported by the job type.
 	//
 	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`:
-	// Enables cost-efficient execution of serverless workloads. * `COST_OPTIMIZED`:
-	// Enables lower job costs by optimizing compute for your selected target
-	// duration time. Must provide a duration target.
+	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
+	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
+	// the lowest cost. Startup and execution times are longer and can vary.
 	EffectivePerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
-	// serverless run. Required only when `performance_target` is `COST_OPTIMIZED`.
-	// Must be one of the supported values: `NO_FLEXIBILITY`, `4h`, `12h`, `24h`,
-	// `72h`. `NO_FLEXIBILITY` means the run uses the default cost-optimized
-	// performance level without additional cost-saving optimizations.
+	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,
+	// `12h`, `24h`, `72h`. `NO_FLEXIBILITY` means the run uses the default
+	// cost-optimized performance level without additional cost-saving
+	// optimizations.
 	DurationTarget *string
 	// The id of the usage policy used by this run for cost attribution purposes.
 	EffectiveUsagePolicyId *string
@@ -5039,16 +5032,15 @@ type RunNowRequest struct {
 	// overrides the performance target defined on the job level.
 	//
 	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`:
-	// Enables cost-efficient execution of serverless workloads. * `COST_OPTIMIZED`:
-	// Enables lower job costs by optimizing compute for your selected target
-	// duration time. Must provide a duration target.
+	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
+	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
+	// the lowest cost. Startup and execution times are longer and can vary.
 	PerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
-	// serverless run. Required only when `performance_target` is `COST_OPTIMIZED`.
-	// Must be one of the supported values: `NO_FLEXIBILITY`, `4h`, `12h`, `24h`,
-	// `72h`. `NO_FLEXIBILITY` means the run uses the default cost-optimized
-	// performance level without additional cost-saving optimizations.
+	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,
+	// `12h`, `24h`, `72h`. `NO_FLEXIBILITY` means the run uses the default
+	// cost-optimized performance level without additional cost-saving
+	// optimizations.
 	DurationTarget *string
 	// Controls whether the pipeline should perform a full refresh
 	PipelineParams *PipelineParameters
@@ -5298,10 +5290,9 @@ type RunTask struct {
 	// depending on whether the performance mode is supported by the job type.
 	//
 	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`:
-	// Enables cost-efficient execution of serverless workloads. * `COST_OPTIMIZED`:
-	// Enables lower job costs by optimizing compute for your selected target
-	// duration time. Must provide a duration target.
+	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
+	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
+	// the lowest cost. Startup and execution times are longer and can vary.
 	EffectivePerformanceTarget PerformanceTarget_PerformanceTarget
 	// A unique name for the task. This field is used to refer to this task from
 	// other tasks. This field is required and must be unique within its parent job.
@@ -6444,16 +6435,15 @@ type SubmitRunRequest struct {
 	// target does not apply to tasks that run on Serverless GPU compute.
 	//
 	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`:
-	// Enables cost-efficient execution of serverless workloads. * `COST_OPTIMIZED`:
-	// Enables lower job costs by optimizing compute for your selected target
-	// duration time. Must provide a duration target.
+	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
+	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
+	// the lowest cost. Startup and execution times are longer and can vary.
 	PerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
-	// serverless run. Required only when `performance_target` is `COST_OPTIMIZED`.
-	// Must be one of the supported values: `NO_FLEXIBILITY`, `4h`, `12h`, `24h`,
-	// `72h`. `NO_FLEXIBILITY` means the run uses the default cost-optimized
-	// performance level without additional cost-saving optimizations.
+	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,
+	// `12h`, `24h`, `72h`. `NO_FLEXIBILITY` means the run uses the default
+	// cost-optimized performance level without additional cost-saving
+	// optimizations.
 	DurationTarget *string
 }
 

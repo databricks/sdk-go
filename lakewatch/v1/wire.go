@@ -838,6 +838,373 @@ func (v *CreateRuleRequest) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type criblEnvelopeWire struct {
+	InputFormat     *criblEnvelope_InputFormatWire `json:"input_format,omitempty"`
+	HeaderRetention *bool                          `json:"header_retention,omitempty"`
+}
+
+func criblEnvelopeToWire(v *CriblEnvelope) (*criblEnvelopeWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	inputFormatWireValue, err := criblEnvelope_InputFormatToWire(v.InputFormat)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CriblEnvelope.InputFormat", err)
+	}
+	return &criblEnvelopeWire{
+		InputFormat:     inputFormatWireValue,
+		HeaderRetention: v.HeaderRetention,
+	}, nil
+}
+
+func criblEnvelopeFromWire(w *criblEnvelopeWire) (*CriblEnvelope, error) {
+	if w == nil {
+		return nil, nil
+	}
+	inputFormatPublicValue, err := criblEnvelope_InputFormatFromWire(w.InputFormat)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CriblEnvelope.InputFormat", err)
+	}
+	return &CriblEnvelope{
+		InputFormat:     inputFormatPublicValue,
+		HeaderRetention: w.HeaderRetention,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v CriblEnvelope) MarshalJSON() ([]byte, error) {
+	w, err := criblEnvelopeToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *CriblEnvelope) UnmarshalJSON(data []byte) error {
+	var w criblEnvelopeWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := criblEnvelopeFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type criblEnvelope_InputFormatWire struct {
+	JsonObject *criblEnvelope_InputFormat_JsonObjectWire `json:"json_object,omitempty"`
+	JsonString *criblEnvelope_InputFormat_JsonStringWire `json:"json_string,omitempty"`
+	Xml        *criblEnvelope_InputFormat_XmlWire        `json:"xml,omitempty"`
+	Csv        *criblEnvelope_InputFormat_CsvWire        `json:"csv,omitempty"`
+}
+
+func criblEnvelope_InputFormatToWire(v *CriblEnvelope_InputFormat) (*criblEnvelope_InputFormatWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var kindJsonObjectWire *criblEnvelope_InputFormat_JsonObjectWire
+	var kindJsonStringWire *criblEnvelope_InputFormat_JsonStringWire
+	var kindXmlWire *criblEnvelope_InputFormat_XmlWire
+	var kindCsvWire *criblEnvelope_InputFormat_CsvWire
+	switch value := v.Kind.(type) {
+	case nil:
+	case *CriblEnvelope_InputFormat_Kind_JsonObject:
+		if value != nil {
+			kindJsonObjectConverted, err := criblEnvelope_InputFormat_JsonObjectToWire(&value.JsonObject)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "CriblEnvelope_InputFormat.Kind.JsonObject", err)
+			}
+			kindJsonObjectWire = kindJsonObjectConverted
+		}
+	case *CriblEnvelope_InputFormat_Kind_JsonString:
+		if value != nil {
+			kindJsonStringConverted, err := criblEnvelope_InputFormat_JsonStringToWire(&value.JsonString)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "CriblEnvelope_InputFormat.Kind.JsonString", err)
+			}
+			kindJsonStringWire = kindJsonStringConverted
+		}
+	case *CriblEnvelope_InputFormat_Kind_Xml:
+		if value != nil {
+			kindXmlConverted, err := criblEnvelope_InputFormat_XmlToWire(&value.Xml)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "CriblEnvelope_InputFormat.Kind.Xml", err)
+			}
+			kindXmlWire = kindXmlConverted
+		}
+	case *CriblEnvelope_InputFormat_Kind_Csv:
+		if value != nil {
+			kindCsvConverted, err := criblEnvelope_InputFormat_CsvToWire(&value.Csv)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "CriblEnvelope_InputFormat.Kind.Csv", err)
+			}
+			kindCsvWire = kindCsvConverted
+		}
+	default:
+		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "CriblEnvelope_InputFormat.Kind", value)
+	}
+	return &criblEnvelope_InputFormatWire{
+		JsonObject: kindJsonObjectWire,
+		JsonString: kindJsonStringWire,
+		Xml:        kindXmlWire,
+		Csv:        kindCsvWire,
+	}, nil
+}
+
+func criblEnvelope_InputFormatFromWire(w *criblEnvelope_InputFormatWire) (*CriblEnvelope_InputFormat, error) {
+	if w == nil {
+		return nil, nil
+	}
+	kindMembers := 0
+	if w.JsonObject != nil {
+		kindMembers++
+	}
+	if w.JsonString != nil {
+		kindMembers++
+	}
+	if w.Xml != nil {
+		kindMembers++
+	}
+	if w.Csv != nil {
+		kindMembers++
+	}
+	if kindMembers > 1 {
+		return nil, fmt.Errorf("%s: multiple oneof members set", "CriblEnvelope_InputFormat.Kind")
+	}
+	var kindSelection isCriblEnvelope_InputFormat_Kind
+	switch {
+	case w.JsonObject != nil:
+		kindJsonObjectConverted, err := criblEnvelope_InputFormat_JsonObjectFromWire(w.JsonObject)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "CriblEnvelope_InputFormat.Kind.JsonObject", err)
+		}
+		kindSelection = &CriblEnvelope_InputFormat_Kind_JsonObject{JsonObject: *kindJsonObjectConverted}
+	case w.JsonString != nil:
+		kindJsonStringConverted, err := criblEnvelope_InputFormat_JsonStringFromWire(w.JsonString)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "CriblEnvelope_InputFormat.Kind.JsonString", err)
+		}
+		kindSelection = &CriblEnvelope_InputFormat_Kind_JsonString{JsonString: *kindJsonStringConverted}
+	case w.Xml != nil:
+		kindXmlConverted, err := criblEnvelope_InputFormat_XmlFromWire(w.Xml)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "CriblEnvelope_InputFormat.Kind.Xml", err)
+		}
+		kindSelection = &CriblEnvelope_InputFormat_Kind_Xml{Xml: *kindXmlConverted}
+	case w.Csv != nil:
+		kindCsvConverted, err := criblEnvelope_InputFormat_CsvFromWire(w.Csv)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "CriblEnvelope_InputFormat.Kind.Csv", err)
+		}
+		kindSelection = &CriblEnvelope_InputFormat_Kind_Csv{Csv: *kindCsvConverted}
+	}
+	return &CriblEnvelope_InputFormat{
+		Kind: kindSelection,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v CriblEnvelope_InputFormat) MarshalJSON() ([]byte, error) {
+	w, err := criblEnvelope_InputFormatToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *CriblEnvelope_InputFormat) UnmarshalJSON(data []byte) error {
+	var w criblEnvelope_InputFormatWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := criblEnvelope_InputFormatFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type criblEnvelope_InputFormat_CsvWire struct {
+	Options map[string]string `json:"options,omitempty"`
+}
+
+func criblEnvelope_InputFormat_CsvToWire(v *CriblEnvelope_InputFormat_Csv) (*criblEnvelope_InputFormat_CsvWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &criblEnvelope_InputFormat_CsvWire{
+		Options: v.Options,
+	}, nil
+}
+
+func criblEnvelope_InputFormat_CsvFromWire(w *criblEnvelope_InputFormat_CsvWire) (*CriblEnvelope_InputFormat_Csv, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &CriblEnvelope_InputFormat_Csv{
+		Options: w.Options,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v CriblEnvelope_InputFormat_Csv) MarshalJSON() ([]byte, error) {
+	w, err := criblEnvelope_InputFormat_CsvToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *CriblEnvelope_InputFormat_Csv) UnmarshalJSON(data []byte) error {
+	var w criblEnvelope_InputFormat_CsvWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := criblEnvelope_InputFormat_CsvFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type criblEnvelope_InputFormat_JsonObjectWire struct {
+}
+
+func criblEnvelope_InputFormat_JsonObjectToWire(v *CriblEnvelope_InputFormat_JsonObject) (*criblEnvelope_InputFormat_JsonObjectWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &criblEnvelope_InputFormat_JsonObjectWire{}, nil
+}
+
+func criblEnvelope_InputFormat_JsonObjectFromWire(w *criblEnvelope_InputFormat_JsonObjectWire) (*CriblEnvelope_InputFormat_JsonObject, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &CriblEnvelope_InputFormat_JsonObject{}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v CriblEnvelope_InputFormat_JsonObject) MarshalJSON() ([]byte, error) {
+	w, err := criblEnvelope_InputFormat_JsonObjectToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *CriblEnvelope_InputFormat_JsonObject) UnmarshalJSON(data []byte) error {
+	var w criblEnvelope_InputFormat_JsonObjectWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := criblEnvelope_InputFormat_JsonObjectFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type criblEnvelope_InputFormat_JsonStringWire struct {
+}
+
+func criblEnvelope_InputFormat_JsonStringToWire(v *CriblEnvelope_InputFormat_JsonString) (*criblEnvelope_InputFormat_JsonStringWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &criblEnvelope_InputFormat_JsonStringWire{}, nil
+}
+
+func criblEnvelope_InputFormat_JsonStringFromWire(w *criblEnvelope_InputFormat_JsonStringWire) (*CriblEnvelope_InputFormat_JsonString, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &CriblEnvelope_InputFormat_JsonString{}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v CriblEnvelope_InputFormat_JsonString) MarshalJSON() ([]byte, error) {
+	w, err := criblEnvelope_InputFormat_JsonStringToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *CriblEnvelope_InputFormat_JsonString) UnmarshalJSON(data []byte) error {
+	var w criblEnvelope_InputFormat_JsonStringWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := criblEnvelope_InputFormat_JsonStringFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type criblEnvelope_InputFormat_XmlWire struct {
+	Options map[string]string `json:"options,omitempty"`
+}
+
+func criblEnvelope_InputFormat_XmlToWire(v *CriblEnvelope_InputFormat_Xml) (*criblEnvelope_InputFormat_XmlWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &criblEnvelope_InputFormat_XmlWire{
+		Options: v.Options,
+	}, nil
+}
+
+func criblEnvelope_InputFormat_XmlFromWire(w *criblEnvelope_InputFormat_XmlWire) (*CriblEnvelope_InputFormat_Xml, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &CriblEnvelope_InputFormat_Xml{
+		Options: w.Options,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v CriblEnvelope_InputFormat_Xml) MarshalJSON() ([]byte, error) {
+	w, err := criblEnvelope_InputFormat_XmlToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *CriblEnvelope_InputFormat_Xml) UnmarshalJSON(data []byte) error {
+	var w criblEnvelope_InputFormat_XmlWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := criblEnvelope_InputFormat_XmlFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type datasourceWire struct {
 	Name                    *string                     `json:"name,omitempty"`
 	DatasourceId            *string                     `json:"datasource_id,omitempty"`
@@ -1420,6 +1787,7 @@ func (v *DeleteRuleRequest) UnmarshalJSON(data []byte) error {
 type envelopeWire struct {
 	JsonArray      *jsonArrayEnvelopeWire      `json:"json_array,omitempty"`
 	CloudWatchLogs *cloudWatchLogsEnvelopeWire `json:"cloud_watch_logs,omitempty"`
+	Cribl          *criblEnvelopeWire          `json:"cribl,omitempty"`
 }
 
 func envelopeToWire(v *Envelope) (*envelopeWire, error) {
@@ -1428,6 +1796,7 @@ func envelopeToWire(v *Envelope) (*envelopeWire, error) {
 	}
 	var kindJsonArrayWire *jsonArrayEnvelopeWire
 	var kindCloudWatchLogsWire *cloudWatchLogsEnvelopeWire
+	var kindCriblWire *criblEnvelopeWire
 	switch value := v.Kind.(type) {
 	case nil:
 	case *Envelope_Kind_JsonArray:
@@ -1446,12 +1815,21 @@ func envelopeToWire(v *Envelope) (*envelopeWire, error) {
 			}
 			kindCloudWatchLogsWire = kindCloudWatchLogsConverted
 		}
+	case *Envelope_Kind_Cribl:
+		if value != nil {
+			kindCriblConverted, err := criblEnvelopeToWire(&value.Cribl)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "Envelope.Kind.Cribl", err)
+			}
+			kindCriblWire = kindCriblConverted
+		}
 	default:
 		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "Envelope.Kind", value)
 	}
 	return &envelopeWire{
 		JsonArray:      kindJsonArrayWire,
 		CloudWatchLogs: kindCloudWatchLogsWire,
+		Cribl:          kindCriblWire,
 	}, nil
 }
 
@@ -1464,6 +1842,9 @@ func envelopeFromWire(w *envelopeWire) (*Envelope, error) {
 		kindMembers++
 	}
 	if w.CloudWatchLogs != nil {
+		kindMembers++
+	}
+	if w.Cribl != nil {
 		kindMembers++
 	}
 	if kindMembers > 1 {
@@ -1483,6 +1864,12 @@ func envelopeFromWire(w *envelopeWire) (*Envelope, error) {
 			return nil, fmt.Errorf("%s: %w", "Envelope.Kind.CloudWatchLogs", err)
 		}
 		kindSelection = &Envelope_Kind_CloudWatchLogs{CloudWatchLogs: *kindCloudWatchLogsConverted}
+	case w.Cribl != nil:
+		kindCriblConverted, err := criblEnvelopeFromWire(w.Cribl)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "Envelope.Kind.Cribl", err)
+		}
+		kindSelection = &Envelope_Kind_Cribl{Cribl: *kindCriblConverted}
 	}
 	return &Envelope{
 		Kind: kindSelection,
@@ -1581,7 +1968,6 @@ type exportConfigWire struct {
 	Enabled     *bool                       `json:"enabled,omitempty"`
 	Webhook     *webhookExportConfigWire    `json:"webhook,omitempty"`
 	Jira        *jiraExportConfigWire       `json:"jira,omitempty"`
-	Slack       *slackExportConfigWire      `json:"slack,omitempty"`
 	Tines       *tinesExportConfigWire      `json:"tines,omitempty"`
 	ServiceNow  *serviceNowExportConfigWire `json:"service_now,omitempty"`
 	WorkspaceId *string                     `json:"workspace_id,omitempty"`
@@ -1593,7 +1979,6 @@ func exportConfigToWire(v *ExportConfig) (*exportConfigWire, error) {
 	}
 	var destinationWebhookWire *webhookExportConfigWire
 	var destinationJiraWire *jiraExportConfigWire
-	var destinationSlackWire *slackExportConfigWire
 	var destinationTinesWire *tinesExportConfigWire
 	var destinationServiceNowWire *serviceNowExportConfigWire
 	switch value := v.Destination.(type) {
@@ -1613,14 +1998,6 @@ func exportConfigToWire(v *ExportConfig) (*exportConfigWire, error) {
 				return nil, fmt.Errorf("%s: %w", "ExportConfig.Destination.Jira", err)
 			}
 			destinationJiraWire = destinationJiraConverted
-		}
-	case *ExportConfig_Destination_Slack:
-		if value != nil {
-			destinationSlackConverted, err := slackExportConfigToWire(&value.Slack)
-			if err != nil {
-				return nil, fmt.Errorf("%s: %w", "ExportConfig.Destination.Slack", err)
-			}
-			destinationSlackWire = destinationSlackConverted
 		}
 	case *ExportConfig_Destination_Tines:
 		if value != nil {
@@ -1645,7 +2022,6 @@ func exportConfigToWire(v *ExportConfig) (*exportConfigWire, error) {
 		Enabled:     v.Enabled,
 		Webhook:     destinationWebhookWire,
 		Jira:        destinationJiraWire,
-		Slack:       destinationSlackWire,
 		Tines:       destinationTinesWire,
 		ServiceNow:  destinationServiceNowWire,
 		WorkspaceId: v.WorkspaceId,
@@ -1661,9 +2037,6 @@ func exportConfigFromWire(w *exportConfigWire) (*ExportConfig, error) {
 		destinationMembers++
 	}
 	if w.Jira != nil {
-		destinationMembers++
-	}
-	if w.Slack != nil {
 		destinationMembers++
 	}
 	if w.Tines != nil {
@@ -1689,12 +2062,6 @@ func exportConfigFromWire(w *exportConfigWire) (*ExportConfig, error) {
 			return nil, fmt.Errorf("%s: %w", "ExportConfig.Destination.Jira", err)
 		}
 		destinationSelection = &ExportConfig_Destination_Jira{Jira: *destinationJiraConverted}
-	case w.Slack != nil:
-		destinationSlackConverted, err := slackExportConfigFromWire(w.Slack)
-		if err != nil {
-			return nil, fmt.Errorf("%s: %w", "ExportConfig.Destination.Slack", err)
-		}
-		destinationSelection = &ExportConfig_Destination_Slack{Slack: *destinationSlackConverted}
 	case w.Tines != nil:
 		destinationTinesConverted, err := tinesExportConfigFromWire(w.Tines)
 		if err != nil {
@@ -4525,55 +4892,6 @@ func (v *ServiceNowExportConfig) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-type slackExportConfigWire struct {
-	Channel          *string `json:"channel,omitempty"`
-	BotTokenUcSecret *string `json:"bot_token_uc_secret,omitempty"`
-}
-
-func slackExportConfigToWire(v *SlackExportConfig) (*slackExportConfigWire, error) {
-	if v == nil {
-		return nil, nil
-	}
-	return &slackExportConfigWire{
-		Channel:          v.Channel,
-		BotTokenUcSecret: v.BotTokenUcSecret,
-	}, nil
-}
-
-func slackExportConfigFromWire(w *slackExportConfigWire) (*SlackExportConfig, error) {
-	if w == nil {
-		return nil, nil
-	}
-	return &SlackExportConfig{
-		Channel:          w.Channel,
-		BotTokenUcSecret: w.BotTokenUcSecret,
-	}, nil
-}
-
-// MarshalJSON returns the JSON form that the API uses for this message, with
-// fields that a request sends in the URL path or query as regular fields.
-func (v SlackExportConfig) MarshalJSON() ([]byte, error) {
-	w, err := slackExportConfigToWire(&v)
-	if err != nil {
-		return nil, err
-	}
-	return json.Marshal(w)
-}
-
-// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
-func (v *SlackExportConfig) UnmarshalJSON(data []byte) error {
-	var w slackExportConfigWire
-	if err := json.Unmarshal(data, &w); err != nil {
-		return err
-	}
-	decoded, err := slackExportConfigFromWire(&w)
-	if err != nil {
-		return err
-	}
-	*v = *decoded
-	return nil
-}
-
 type streamingPredicateWire struct {
 	Expression *string `json:"expression,omitempty"`
 }
@@ -4771,11 +5089,12 @@ func (v *TinesExportConfig) UnmarshalJSON(data []byte) error {
 }
 
 type unityCatalogConnectionWire struct {
-	ConnectionName     *string           `json:"connection_name,omitempty"`
-	Connector          *string           `json:"connector,omitempty"`
-	Configuration      map[string]string `json:"configuration,omitempty"`
-	StartTime          *types.Time       `json:"start_time,omitempty"`
-	EffectiveStartTime *types.Time       `json:"effective_start_time,omitempty"`
+	ConnectionName       *string           `json:"connection_name,omitempty"`
+	Connector            *string           `json:"connector,omitempty"`
+	Configuration        map[string]string `json:"configuration,omitempty"`
+	StartTime            *types.Time       `json:"start_time,omitempty"`
+	EffectiveStartTime   *types.Time       `json:"effective_start_time,omitempty"`
+	IngestHistoricalData *bool             `json:"ingest_historical_data,omitempty"`
 }
 
 func unityCatalogConnectionToWire(v *UnityCatalogConnection) (*unityCatalogConnectionWire, error) {
@@ -4783,11 +5102,12 @@ func unityCatalogConnectionToWire(v *UnityCatalogConnection) (*unityCatalogConne
 		return nil, nil
 	}
 	return &unityCatalogConnectionWire{
-		ConnectionName:     v.ConnectionName,
-		Connector:          v.Connector,
-		Configuration:      v.Configuration,
-		StartTime:          v.StartTime,
-		EffectiveStartTime: v.EffectiveStartTime,
+		ConnectionName:       v.ConnectionName,
+		Connector:            v.Connector,
+		Configuration:        v.Configuration,
+		StartTime:            v.StartTime,
+		EffectiveStartTime:   v.EffectiveStartTime,
+		IngestHistoricalData: v.IngestHistoricalData,
 	}, nil
 }
 
@@ -4796,11 +5116,12 @@ func unityCatalogConnectionFromWire(w *unityCatalogConnectionWire) (*UnityCatalo
 		return nil, nil
 	}
 	return &UnityCatalogConnection{
-		ConnectionName:     w.ConnectionName,
-		Connector:          w.Connector,
-		Configuration:      w.Configuration,
-		StartTime:          w.StartTime,
-		EffectiveStartTime: w.EffectiveStartTime,
+		ConnectionName:       w.ConnectionName,
+		Connector:            w.Connector,
+		Configuration:        w.Configuration,
+		StartTime:            w.StartTime,
+		EffectiveStartTime:   w.EffectiveStartTime,
+		IngestHistoricalData: w.IngestHistoricalData,
 	}, nil
 }
 

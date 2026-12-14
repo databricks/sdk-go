@@ -52,6 +52,127 @@ func int64FromWire(v *wireInt64) (*int64, error) {
 	return &converted, nil
 }
 
+type adobeAnalyticsOptionsWire struct {
+	AggregationWindow   AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow        `json:"aggregation_window,omitempty"`
+	SyncStartDate       *string                                                      `json:"sync_start_date,omitempty"`
+	CustomReportOptions *adobeAnalyticsOptions_AdobeAnalyticsCustomReportOptionsWire `json:"custom_report_options,omitempty"`
+}
+
+func adobeAnalyticsOptionsToWire(v *AdobeAnalyticsOptions) (*adobeAnalyticsOptionsWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	customReportOptionsWireValue, err := adobeAnalyticsOptions_AdobeAnalyticsCustomReportOptionsToWire(v.CustomReportOptions)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "AdobeAnalyticsOptions.CustomReportOptions", err)
+	}
+	return &adobeAnalyticsOptionsWire{
+		AggregationWindow:   v.AggregationWindow,
+		SyncStartDate:       v.SyncStartDate,
+		CustomReportOptions: customReportOptionsWireValue,
+	}, nil
+}
+
+func adobeAnalyticsOptionsFromWire(w *adobeAnalyticsOptionsWire) (*AdobeAnalyticsOptions, error) {
+	if w == nil {
+		return nil, nil
+	}
+	customReportOptionsPublicValue, err := adobeAnalyticsOptions_AdobeAnalyticsCustomReportOptionsFromWire(w.CustomReportOptions)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "AdobeAnalyticsOptions.CustomReportOptions", err)
+	}
+	return &AdobeAnalyticsOptions{
+		AggregationWindow:   w.AggregationWindow,
+		SyncStartDate:       w.SyncStartDate,
+		CustomReportOptions: customReportOptionsPublicValue,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v AdobeAnalyticsOptions) MarshalJSON() ([]byte, error) {
+	w, err := adobeAnalyticsOptionsToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *AdobeAnalyticsOptions) UnmarshalJSON(data []byte) error {
+	var w adobeAnalyticsOptionsWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := adobeAnalyticsOptionsFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type adobeAnalyticsOptions_AdobeAnalyticsCustomReportOptionsWire struct {
+	IncludeAllReportSuites      *bool    `json:"include_all_report_suites,omitempty"`
+	IncludeSpecificReportSuites []string `json:"include_specific_report_suites,omitempty"`
+	Metrics                     []string `json:"metrics,omitempty"`
+	CalculatedMetrics           []string `json:"calculated_metrics,omitempty"`
+	Dimensions                  []string `json:"dimensions,omitempty"`
+	Segments                    []string `json:"segments,omitempty"`
+}
+
+func adobeAnalyticsOptions_AdobeAnalyticsCustomReportOptionsToWire(v *AdobeAnalyticsOptions_AdobeAnalyticsCustomReportOptions) (*adobeAnalyticsOptions_AdobeAnalyticsCustomReportOptionsWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &adobeAnalyticsOptions_AdobeAnalyticsCustomReportOptionsWire{
+		IncludeAllReportSuites:      v.IncludeAllReportSuites,
+		IncludeSpecificReportSuites: v.IncludeSpecificReportSuites,
+		Metrics:                     v.Metrics,
+		CalculatedMetrics:           v.CalculatedMetrics,
+		Dimensions:                  v.Dimensions,
+		Segments:                    v.Segments,
+	}, nil
+}
+
+func adobeAnalyticsOptions_AdobeAnalyticsCustomReportOptionsFromWire(w *adobeAnalyticsOptions_AdobeAnalyticsCustomReportOptionsWire) (*AdobeAnalyticsOptions_AdobeAnalyticsCustomReportOptions, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &AdobeAnalyticsOptions_AdobeAnalyticsCustomReportOptions{
+		IncludeAllReportSuites:      w.IncludeAllReportSuites,
+		IncludeSpecificReportSuites: w.IncludeSpecificReportSuites,
+		Metrics:                     w.Metrics,
+		CalculatedMetrics:           w.CalculatedMetrics,
+		Dimensions:                  w.Dimensions,
+		Segments:                    w.Segments,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v AdobeAnalyticsOptions_AdobeAnalyticsCustomReportOptions) MarshalJSON() ([]byte, error) {
+	w, err := adobeAnalyticsOptions_AdobeAnalyticsCustomReportOptionsToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *AdobeAnalyticsOptions_AdobeAnalyticsCustomReportOptions) UnmarshalJSON(data []byte) error {
+	var w adobeAnalyticsOptions_AdobeAnalyticsCustomReportOptionsWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := adobeAnalyticsOptions_AdobeAnalyticsCustomReportOptionsFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type apiSourceConnectorConfigWire struct {
 	Configs map[string]string `json:"configs,omitempty"`
 }
@@ -797,6 +918,7 @@ type connectorOptionsWire struct {
 	RedditAdsOptions          *redditAdsOptionsWire           `json:"reddit_ads_options,omitempty"`
 	ApiSourceConnectorOptions *apiSourceConnectorOptionsWire  `json:"api_source_connector_options,omitempty"`
 	OnedriveOptions           *oneDriveOptionsWire            `json:"onedrive_options,omitempty"`
+	AdobeAnalyticsOptions     *adobeAnalyticsOptionsWire      `json:"adobe_analytics_options,omitempty"`
 }
 
 func connectorOptionsToWire(v *ConnectorOptions) (*connectorOptionsWire, error) {
@@ -820,6 +942,7 @@ func connectorOptionsToWire(v *ConnectorOptions) (*connectorOptionsWire, error) 
 	var connectorOptionsRedditAdsOptionsWire *redditAdsOptionsWire
 	var connectorOptionsApiSourceConnectorOptionsWire *apiSourceConnectorOptionsWire
 	var connectorOptionsOnedriveOptionsWire *oneDriveOptionsWire
+	var connectorOptionsAdobeAnalyticsOptionsWire *adobeAnalyticsOptionsWire
 	switch value := v.ConnectorOptions.(type) {
 	case nil:
 	case *ConnectorOptions_ConnectorOptions_GoogleAdsOptions:
@@ -958,6 +1081,14 @@ func connectorOptionsToWire(v *ConnectorOptions) (*connectorOptionsWire, error) 
 			}
 			connectorOptionsOnedriveOptionsWire = connectorOptionsOnedriveOptionsConverted
 		}
+	case *ConnectorOptions_ConnectorOptions_AdobeAnalyticsOptions:
+		if value != nil {
+			connectorOptionsAdobeAnalyticsOptionsConverted, err := adobeAnalyticsOptionsToWire(&value.AdobeAnalyticsOptions)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "ConnectorOptions.ConnectorOptions.AdobeAnalyticsOptions", err)
+			}
+			connectorOptionsAdobeAnalyticsOptionsWire = connectorOptionsAdobeAnalyticsOptionsConverted
+		}
 	default:
 		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "ConnectorOptions.ConnectorOptions", value)
 	}
@@ -979,6 +1110,7 @@ func connectorOptionsToWire(v *ConnectorOptions) (*connectorOptionsWire, error) 
 		RedditAdsOptions:          connectorOptionsRedditAdsOptionsWire,
 		ApiSourceConnectorOptions: connectorOptionsApiSourceConnectorOptionsWire,
 		OnedriveOptions:           connectorOptionsOnedriveOptionsWire,
+		AdobeAnalyticsOptions:     connectorOptionsAdobeAnalyticsOptionsWire,
 	}, nil
 }
 
@@ -1036,6 +1168,9 @@ func connectorOptionsFromWire(w *connectorOptionsWire) (*ConnectorOptions, error
 		connectorOptionsMembers++
 	}
 	if w.OnedriveOptions != nil {
+		connectorOptionsMembers++
+	}
+	if w.AdobeAnalyticsOptions != nil {
 		connectorOptionsMembers++
 	}
 	if connectorOptionsMembers > 1 {
@@ -1145,6 +1280,12 @@ func connectorOptionsFromWire(w *connectorOptionsWire) (*ConnectorOptions, error
 			return nil, fmt.Errorf("%s: %w", "ConnectorOptions.ConnectorOptions.OnedriveOptions", err)
 		}
 		connectorOptionsSelection = &ConnectorOptions_ConnectorOptions_OnedriveOptions{OnedriveOptions: *connectorOptionsOnedriveOptionsConverted}
+	case w.AdobeAnalyticsOptions != nil:
+		connectorOptionsAdobeAnalyticsOptionsConverted, err := adobeAnalyticsOptionsFromWire(w.AdobeAnalyticsOptions)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "ConnectorOptions.ConnectorOptions.AdobeAnalyticsOptions", err)
+		}
+		connectorOptionsSelection = &ConnectorOptions_ConnectorOptions_AdobeAnalyticsOptions{AdobeAnalyticsOptions: *connectorOptionsAdobeAnalyticsOptionsConverted}
 	}
 	return &ConnectorOptions{
 		ConnectorOptions: connectorOptionsSelection,
@@ -1635,6 +1776,99 @@ func (v *DataStagingOptions) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := dataStagingOptionsFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type datasetWire struct {
+	DatasetType DatasetType_DatasetType `json:"dataset_type,omitempty"`
+	IsPrivate   *bool                   `json:"is_private,omitempty"`
+	InputFlows  []string                `json:"input_flows,omitempty"`
+}
+
+func datasetToWire(v *Dataset) (*datasetWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &datasetWire{
+		DatasetType: v.DatasetType,
+		IsPrivate:   v.IsPrivate,
+		InputFlows:  v.InputFlows,
+	}, nil
+}
+
+func datasetFromWire(w *datasetWire) (*Dataset, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &Dataset{
+		DatasetType: w.DatasetType,
+		IsPrivate:   w.IsPrivate,
+		InputFlows:  w.InputFlows,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v Dataset) MarshalJSON() ([]byte, error) {
+	w, err := datasetToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *Dataset) UnmarshalJSON(data []byte) error {
+	var w datasetWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := datasetFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type datasetTypeWire struct {
+}
+
+func datasetTypeToWire(v *DatasetType) (*datasetTypeWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &datasetTypeWire{}, nil
+}
+
+func datasetTypeFromWire(w *datasetTypeWire) (*DatasetType, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &DatasetType{}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v DatasetType) MarshalJSON() ([]byte, error) {
+	w, err := datasetTypeToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *DatasetType) UnmarshalJSON(data []byte) error {
+	var w datasetTypeWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := datasetTypeFromWire(&w)
 	if err != nil {
 		return err
 	}
@@ -2373,6 +2607,61 @@ func (v *Filters) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type flowWire struct {
+	FlowType      FlowType `json:"flow_type,omitempty"`
+	InputDatasets []string `json:"input_datasets,omitempty"`
+	OutputDataset *string  `json:"output_dataset,omitempty"`
+	OutputSink    *string  `json:"output_sink,omitempty"`
+}
+
+func flowToWire(v *Flow) (*flowWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &flowWire{
+		FlowType:      v.FlowType,
+		InputDatasets: v.InputDatasets,
+		OutputDataset: v.OutputDataset,
+		OutputSink:    v.OutputSink,
+	}, nil
+}
+
+func flowFromWire(w *flowWire) (*Flow, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &Flow{
+		FlowType:      w.FlowType,
+		InputDatasets: w.InputDatasets,
+		OutputDataset: w.OutputDataset,
+		OutputSink:    w.OutputSink,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v Flow) MarshalJSON() ([]byte, error) {
+	w, err := flowToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *Flow) UnmarshalJSON(data []byte) error {
+	var w flowWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := flowFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type getPipelineRequestWire struct {
 	PipelineId *string `json:"pipeline_id,omitempty"`
 }
@@ -2862,6 +3151,125 @@ func (v *GoogleDriveOptions) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := googleDriveOptionsFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type graphElementWire struct {
+	Identifier *string      `json:"identifier,omitempty"`
+	Dataset    *datasetWire `json:"dataset,omitempty"`
+	Sink       *sinkWire    `json:"sink,omitempty"`
+	Flow       *flowWire    `json:"flow,omitempty"`
+}
+
+func graphElementToWire(v *GraphElement) (*graphElementWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var kindDatasetWire *datasetWire
+	var kindSinkWire *sinkWire
+	var kindFlowWire *flowWire
+	switch value := v.Kind.(type) {
+	case nil:
+	case *GraphElement_Kind_Dataset:
+		if value != nil {
+			kindDatasetConverted, err := datasetToWire(&value.Dataset)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "GraphElement.Kind.Dataset", err)
+			}
+			kindDatasetWire = kindDatasetConverted
+		}
+	case *GraphElement_Kind_Sink:
+		if value != nil {
+			kindSinkConverted, err := sinkToWire(&value.Sink)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "GraphElement.Kind.Sink", err)
+			}
+			kindSinkWire = kindSinkConverted
+		}
+	case *GraphElement_Kind_Flow:
+		if value != nil {
+			kindFlowConverted, err := flowToWire(&value.Flow)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "GraphElement.Kind.Flow", err)
+			}
+			kindFlowWire = kindFlowConverted
+		}
+	default:
+		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "GraphElement.Kind", value)
+	}
+	return &graphElementWire{
+		Identifier: v.Identifier,
+		Dataset:    kindDatasetWire,
+		Sink:       kindSinkWire,
+		Flow:       kindFlowWire,
+	}, nil
+}
+
+func graphElementFromWire(w *graphElementWire) (*GraphElement, error) {
+	if w == nil {
+		return nil, nil
+	}
+	kindMembers := 0
+	if w.Dataset != nil {
+		kindMembers++
+	}
+	if w.Sink != nil {
+		kindMembers++
+	}
+	if w.Flow != nil {
+		kindMembers++
+	}
+	if kindMembers > 1 {
+		return nil, fmt.Errorf("%s: multiple oneof members set", "GraphElement.Kind")
+	}
+	var kindSelection isGraphElement_Kind
+	switch {
+	case w.Dataset != nil:
+		kindDatasetConverted, err := datasetFromWire(w.Dataset)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "GraphElement.Kind.Dataset", err)
+		}
+		kindSelection = &GraphElement_Kind_Dataset{Dataset: *kindDatasetConverted}
+	case w.Sink != nil:
+		kindSinkConverted, err := sinkFromWire(w.Sink)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "GraphElement.Kind.Sink", err)
+		}
+		kindSelection = &GraphElement_Kind_Sink{Sink: *kindSinkConverted}
+	case w.Flow != nil:
+		kindFlowConverted, err := flowFromWire(w.Flow)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "GraphElement.Kind.Flow", err)
+		}
+		kindSelection = &GraphElement_Kind_Flow{Flow: *kindFlowConverted}
+	}
+	return &GraphElement{
+		Identifier: w.Identifier,
+		Kind:       kindSelection,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v GraphElement) MarshalJSON() ([]byte, error) {
+	w, err := graphElementToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *GraphElement) UnmarshalJSON(data []byte) error {
+	var w graphElementWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := graphElementFromWire(&w)
 	if err != nil {
 		return err
 	}
@@ -4082,6 +4490,118 @@ func (v *LinkedInAdsOptions_LinkedInAdsCustomReportOptions) UnmarshalJSON(data [
 		return err
 	}
 	decoded, err := linkedInAdsOptions_LinkedInAdsCustomReportOptionsFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type listGraphElementsRequestWire struct {
+	PipelineId *string `json:"pipeline_id,omitempty"`
+	UpdateId   *string `json:"update_id,omitempty"`
+	PageSize   *int    `json:"page_size,omitempty"`
+	PageToken  *string `json:"page_token,omitempty"`
+}
+
+func listGraphElementsRequestToWire(v *ListGraphElementsRequest) (*listGraphElementsRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &listGraphElementsRequestWire{
+		PipelineId: v.PipelineId,
+		UpdateId:   v.UpdateId,
+		PageSize:   v.PageSize,
+		PageToken:  v.PageToken,
+	}, nil
+}
+
+func listGraphElementsRequestFromWire(w *listGraphElementsRequestWire) (*ListGraphElementsRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ListGraphElementsRequest{
+		PipelineId: w.PipelineId,
+		UpdateId:   w.UpdateId,
+		PageSize:   w.PageSize,
+		PageToken:  w.PageToken,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ListGraphElementsRequest) MarshalJSON() ([]byte, error) {
+	w, err := listGraphElementsRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ListGraphElementsRequest) UnmarshalJSON(data []byte) error {
+	var w listGraphElementsRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := listGraphElementsRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type listGraphElementsResponseWire struct {
+	GraphElements []graphElementWire `json:"graph_elements,omitempty"`
+	NextPageToken *string            `json:"next_page_token,omitempty"`
+}
+
+func listGraphElementsResponseToWire(v *ListGraphElementsResponse) (*listGraphElementsResponseWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	graphElementsWireValue, err := convertSlice(v.GraphElements, graphElementToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ListGraphElementsResponse.GraphElements", err)
+	}
+	return &listGraphElementsResponseWire{
+		GraphElements: graphElementsWireValue,
+		NextPageToken: v.NextPageToken,
+	}, nil
+}
+
+func listGraphElementsResponseFromWire(w *listGraphElementsResponseWire) (*ListGraphElementsResponse, error) {
+	if w == nil {
+		return nil, nil
+	}
+	graphElementsPublicValue, err := convertSlice(w.GraphElements, graphElementFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ListGraphElementsResponse.GraphElements", err)
+	}
+	return &ListGraphElementsResponse{
+		GraphElements: graphElementsPublicValue,
+		NextPageToken: w.NextPageToken,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ListGraphElementsResponse) MarshalJSON() ([]byte, error) {
+	w, err := listGraphElementsResponseToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ListGraphElementsResponse) UnmarshalJSON(data []byte) error {
+	var w listGraphElementsResponseWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := listGraphElementsResponseFromWire(&w)
 	if err != nil {
 		return err
 	}
@@ -7816,6 +8336,55 @@ func (v *SharepointOptions) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := sharepointOptionsFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type sinkWire struct {
+	Format     *string  `json:"format,omitempty"`
+	InputFlows []string `json:"input_flows,omitempty"`
+}
+
+func sinkToWire(v *Sink) (*sinkWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &sinkWire{
+		Format:     v.Format,
+		InputFlows: v.InputFlows,
+	}, nil
+}
+
+func sinkFromWire(w *sinkWire) (*Sink, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &Sink{
+		Format:     w.Format,
+		InputFlows: w.InputFlows,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v Sink) MarshalJSON() ([]byte, error) {
+	w, err := sinkToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *Sink) UnmarshalJSON(data []byte) error {
+	var w sinkWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := sinkFromWire(&w)
 	if err != nil {
 		return err
 	}

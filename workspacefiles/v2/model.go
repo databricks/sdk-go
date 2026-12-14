@@ -56,7 +56,8 @@ type ListObjectsRequest struct {
 // One page of the objects in a workspace directory, and a token for the next
 // page..
 type ListObjectsResponse struct {
-	// Objects in the directory that the caller can read, ordered by `object_id`.
+	// Objects in the directory that the caller can read. The order is not
+	// guaranteed.
 	Objects []ObjectInfo
 	// Token for the next page. Empty when there are no more objects.
 	NextPageToken *string
