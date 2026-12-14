@@ -1,5 +1,12 @@
 # Version changelog
 
+## Release v0.21.0 (2026-12-14)
+
+### API Changes
+* Add `ListGraphElements` method for [v2.Client](https://pkg.go.dev/github.com/databricks/sdk-go/pipelines/v2#Client).
+* Add `AdobeAnalyticsOptions` field for [v2.ConnectorOptions](https://pkg.go.dev/github.com/databricks/sdk-go/pipelines/v2#ConnectorOptions).
+* Add `IngestionSourceType_AdobeAnalytics` enum value for [v2.IngestionSourceType](https://pkg.go.dev/github.com/databricks/sdk-go/pipelines/v2#IngestionSourceType).
+
 ## Release v0.20.0 (2026-12-10)
 
 ## Release v0.19.0 (2026-12-09)

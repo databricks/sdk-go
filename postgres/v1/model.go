@@ -1561,11 +1561,11 @@ type DeleteSyncedTableRequest struct {
 
 type DeltaTableSyncInfo struct {
 	// The Delta Lake commit version that was last successfully synced.
-	DeltaCommitVersion *int64
+	DeltaCommitVersion *int64 `fieldmask:"delta_commit_version"`
 	// The timestamp when the above Delta version was committed in the source Delta
 	// table. Note: This is the Delta commit time, not the time the data was written
 	// to the synced table.
-	DeltaCommitTime *types.Time
+	DeltaCommitTime *types.Time `fieldmask:"delta_commit_time"`
 }
 
 // A compute endpoint of a Lakebase Postgres branch. An endpoint provides the
@@ -2220,17 +2220,17 @@ type NewPipelineSpec struct {
 	// UC catalog for the pipeline to store intermediate files (checkpoints, event
 	// logs etc). This needs to be a standard catalog where the user has permissions
 	// to create Delta tables.
-	StorageCatalog *string
+	StorageCatalog *string `fieldmask:"storage_catalog"`
 	// UC schema for the pipeline to store intermediate files (checkpoints, event
 	// logs etc). This needs to be in the standard catalog where the user has
 	// permissions to create Delta tables.
-	StorageSchema *string
+	StorageSchema *string `fieldmask:"storage_schema"`
 	// Budget policy to set on the newly created pipeline.
-	BudgetPolicyId *string
+	BudgetPolicyId *string `fieldmask:"budget_policy_id"`
 	// Release channel of the underlying pipeline's runtime. Some source table
 	// configurations (e.g., read-time CDF) require PREVIEW. Defaults to CURRENT if
 	// not specified.
-	PipelineChannel NewPipelineSpec_PipelineChannel
+	PipelineChannel NewPipelineSpec_PipelineChannel `fieldmask:"pipeline_channel"`
 }
 
 // This resource represents a long-running operation that is the result of a
@@ -2817,27 +2817,27 @@ type SyncedTable struct {
 	//
 	// For the corresponding source table in Unity Catalog, look for the
 	// "source_table_full_name" attribute.
-	Name *string
+	Name *string `fieldmask:"name"`
 	// The Unity Catalog table ID for this synced table.
-	Uid *string
+	Uid *string `fieldmask:"uid"`
 	// Configuration details of the synced table, such as the source table,
 	// scheduling policy, etc.
-	Spec *SyncedTable_SyncedTableSpec
+	Spec *SyncedTable_SyncedTableSpec `fieldmask:"spec"`
 	// Synced Table data synchronization status.
-	Status *SyncedTable_SyncedTableStatus
+	Status *SyncedTable_SyncedTableStatus `fieldmask:"status"`
 	// The time when the synced table was created.
-	CreateTime *types.Time
+	CreateTime *types.Time `fieldmask:"create_time"`
 	// The three-part Unity Catalog name of the synced table, in the format
 	// "{catalog}.{schema}.{table}". It is the synced_table_id that was used to
 	// create the synced table and the last component of name.
-	SyncedTableId *string
+	SyncedTableId *string `fieldmask:"synced_table_id"`
 }
 
 type SyncedTable_SyncedTableSpec struct {
 	// The name of the Postgres database where the synced table is created. A value
 	// must be specified on creation. If the synced table is created inside a
 	// Lakebase catalog, the value must match the Postgres database of that catalog.
-	PostgresDatabase *string
+	PostgresDatabase *string `fieldmask:"postgres_database"`
 	// The full resource name of the branch that contains the synced table.
 	//
 	// Format: "projects/{project_id}/branches/{branch_id}".
@@ -2845,51 +2845,51 @@ type SyncedTable_SyncedTableSpec struct {
 	// A value must be specified when creating a synced table inside a standard
 	// catalog. Inside a Lakebase catalog it can be omitted, and if specified it
 	// must match the branch of that catalog.
-	Branch *string
+	Branch *string `fieldmask:"branch"`
 	// Scheduling policy of the underlying pipeline. A value must be specified on
 	// creation. See https://docs.databricks.com/aws/en/oltp/projects/sync-tables
 	// for how to choose a sync mode.
-	SchedulingPolicy SyncedTable_SyncedTableSpec_SyncedTableSchedulingPolicy
+	SchedulingPolicy SyncedTable_SyncedTableSpec_SyncedTableSchedulingPolicy `fieldmask:"scheduling_policy"`
 	// Three-part (catalog, schema, table) name of the source Delta table.
 	//
 	// For the corresponding destination table, use any of the two:
 	//
 	// * synced_table_id used at the creation of the SyncedTable * "name" consisting
 	// of "synced_tables/" prefix and the full name of the destination table.
-	SourceTableFullName *string
+	SourceTableFullName *string `fieldmask:"source_table_full_name"`
 	// Primary Key columns to be used for data insert/update in the destination. At
 	// least one column must be specified.
-	PrimaryKeyColumns []string
+	PrimaryKeyColumns []string `fieldmask:"primary_key_columns"`
 	// Time series key to deduplicate (tie-break) rows with the same primary key.
-	TimeseriesKey *string
+	TimeseriesKey *string `fieldmask:"timeseries_key"`
 	// ID of an existing pipeline to bin-pack this synced table into. The pipeline
 	// must be a synced table pipeline that runs continuously if and only if
 	// scheduling_policy is CONTINUOUS. At most one of existing_pipeline_id and
 	// new_pipeline_spec should be defined.
 	//
 	// The pipeline used for the synced table is returned in status.pipeline_id.
-	ExistingPipelineId *string
+	ExistingPipelineId *string `fieldmask:"existing_pipeline_id"`
 	// If true, the synced table's logical database and schema resources in PG will
 	// be created if they do not already exist. The request will fail if this is
 	// false and the database/schema do not exist.
 	//
 	// Defaults to true if omitted.
-	CreateDatabaseObjectsIfMissing *bool
+	CreateDatabaseObjectsIfMissing *bool `fieldmask:"create_database_objects_if_missing"`
 	// Specification for creating a new pipeline. At most one of
 	// existing_pipeline_id and new_pipeline_spec should be defined.
 	//
 	// The pipeline used for the synced table is returned in status.pipeline_id.
-	NewPipelineSpec *NewPipelineSpec
+	NewPipelineSpec *NewPipelineSpec `fieldmask:"new_pipeline_spec"`
 	// When true, enables accelerated sync mode for the initial data load. This
 	// significantly improves performance for large tables. Requires workspace-level
 	// enablement through Lakebase Accelerated Sync preview.
-	AcceleratedSync *bool
+	AcceleratedSync *bool `fieldmask:"accelerated_sync"`
 	// Override the default Delta->PG type mapping for specific columns. A
 	// TypeOverride with PG_SPECIFIC_TYPE_UNSPECIFIED is rejected; a valid pg_type
 	// must be set.
-	TypeOverrides []SyncedTable_SyncedTableSpec_TypeOverride
+	TypeOverrides []SyncedTable_SyncedTableSpec_TypeOverride `fieldmask:"type_overrides"`
 	// Extra PostgreSQL-only columns to add to the synced table.
-	ExtraColumns []SyncedTable_SyncedTableSpec_ExtraColumn
+	ExtraColumns []SyncedTable_SyncedTableSpec_ExtraColumn `fieldmask:"extra_columns"`
 }
 
 // An extra PostgreSQL column to add to the synced table..
@@ -2917,31 +2917,31 @@ type SyncedTable_SyncedTableSpec_TypeOverride struct {
 
 type SyncedTable_SyncedTableStatus struct {
 	// A text description of the current state of the synced table.
-	Message *string
+	Message *string `fieldmask:"message"`
 	// The state of the synced table.
-	DetailedState SyncedTableState
+	DetailedState SyncedTableState `fieldmask:"detailed_state"`
 	// Summary of the last successful synchronization from source to destination.
-	LastSync *SyncedTablePosition
+	LastSync *SyncedTablePosition `fieldmask:"last_sync"`
 	// Progress of the sync that is currently running, either the initial data load
 	// or an update of a triggered or snapshot synced table.
-	OngoingSyncProgress *SyncedTablePipelineProgress
+	OngoingSyncProgress *SyncedTablePipelineProgress `fieldmask:"ongoing_sync_progress"`
 	// The current phase of the data synchronization pipeline.
-	ProvisioningPhase ProvisioningPhase
+	ProvisioningPhase ProvisioningPhase `fieldmask:"provisioning_phase"`
 	// The last source table Delta version that was successfully synced to the
 	// synced table.
-	LastProcessedCommitVersion *int64
+	LastProcessedCommitVersion *int64 `fieldmask:"last_processed_commit_version"`
 	// The end timestamp of the last time any data was synchronized from the source
 	// table to the synced table. This is when the data is available in the synced
 	// table.
-	LastSyncTime *types.Time
+	LastSyncTime *types.Time `fieldmask:"last_sync_time"`
 	// ID of the associated pipeline.
-	PipelineId *string
+	PipelineId *string `fieldmask:"pipeline_id"`
 	// The provisioning state of the synced table entity in Unity Catalog.
-	UnityCatalogProvisioningState ProvisioningInfo_State
+	UnityCatalogProvisioningState ProvisioningInfo_State `fieldmask:"unity_catalog_provisioning_state"`
 	// The full resource name of the project associated with the table.
 	//
 	// Format: "projects/{project_id}".
-	Project *string
+	Project *string `fieldmask:"project"`
 }
 
 // Metadata for SyncedTable long-running operations..
@@ -2952,16 +2952,16 @@ type SyncedTableOperationMetadata struct {
 type SyncedTablePipelineProgress struct {
 	// The source table Delta version that was last processed by the pipeline. The
 	// pipeline may not have completely processed this version yet.
-	LatestVersionCurrentlyProcessing *int64
+	LatestVersionCurrentlyProcessing *int64 `fieldmask:"latest_version_currently_processing"`
 	// The number of rows that have been synced in this update.
-	SyncedRowCount *int64
+	SyncedRowCount *int64 `fieldmask:"synced_row_count"`
 	// The total number of rows that need to be synced in this update. This number
 	// may be an estimate.
-	TotalRowCount *int64
+	TotalRowCount *int64 `fieldmask:"total_row_count"`
 	// The completion ratio of this update. This is a number between 0 and 1.
-	SyncProgressCompletion *float64
+	SyncProgressCompletion *float64 `fieldmask:"sync_progress_completion"`
 	// The estimated time remaining to complete this update in seconds.
-	EstimatedCompletionTimeSeconds *float64
+	EstimatedCompletionTimeSeconds *float64 `fieldmask:"estimated_completion_time_seconds"`
 }
 
 type SyncedTablePosition struct {
@@ -2969,12 +2969,13 @@ type SyncedTablePosition struct {
 	// source table to the destination (synced) table. Note this is the starting
 	// timestamp of the sync operation, not the end time. E.g., for a batch, this is
 	// the time when the sync operation started.
-	SyncStartTime *types.Time
+	SyncStartTime *types.Time `fieldmask:"sync_start_time"`
 	// The end timestamp of the most recent successful synchronization. This is the
 	// time when the data is available in the synced table.
-	SyncEndTime *types.Time
+	SyncEndTime *types.Time `fieldmask:"sync_end_time"`
 	// Information about the source system at the time of the last sync.
 	SourceSyncInfo isSyncedTablePosition_SourceSyncInfo
+	_              [0]syncedTablePositionSourceSyncInfoFieldMaskMetadata `fieldmask_oneof:"SourceSyncInfo"`
 }
 
 type isSyncedTablePosition_SourceSyncInfo interface {
@@ -2984,10 +2985,14 @@ type isSyncedTablePosition_SourceSyncInfo interface {
 // SyncedTablePosition_SourceSyncInfo_DeltaTableSyncInfo selects DeltaTableSyncInfo for SyncedTablePosition.SourceSyncInfo.
 // The source Delta table version that the last successful sync read.
 type SyncedTablePosition_SourceSyncInfo_DeltaTableSyncInfo struct {
-	DeltaTableSyncInfo DeltaTableSyncInfo
+	DeltaTableSyncInfo DeltaTableSyncInfo `fieldmask:"delta_table_sync_info"`
 }
 
 func (*SyncedTablePosition_SourceSyncInfo_DeltaTableSyncInfo) isSyncedTablePosition_SourceSyncInfo() {
+}
+
+type syncedTablePositionSourceSyncInfoFieldMaskMetadata struct {
+	*SyncedTablePosition_SourceSyncInfo_DeltaTableSyncInfo
 }
 
 type UndeleteBranchRequest struct {
@@ -3111,6 +3116,14 @@ type UpdateSnapshotScheduleRequest struct {
 	// Fields to update. The only updatable path is `schedule`, which replaces the
 	// entire set of cadences.
 	UpdateMask *types.FieldMask[SnapshotSchedule]
+}
+
+// Update a Synced Table..
+type UpdateSyncedTableRequest struct {
+	SyncedTable *SyncedTable
+	// The list of fields to update. Updatable paths include spec.accelerated_sync
+	// and *.
+	UpdateMask *types.FieldMask[SyncedTable]
 }
 
 // Take a snapshot once per week, on the configured day at the configured hour..

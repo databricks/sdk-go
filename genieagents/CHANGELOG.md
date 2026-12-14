@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.11.0 (2026-12-14)
+
+### API Changes
+* Change [genieagents/v1](https://pkg.go.dev/github.com/databricks/sdk-go/genieagents/v1) package from PRIVATE_PREVIEW to GA stability.
+
 ## Release v0.10.0 (2026-12-10)
 
 ## Release v0.9.0 (2026-12-03)

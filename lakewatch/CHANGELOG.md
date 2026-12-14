@@ -1,5 +1,13 @@
 # Version changelog
 
+## Release v0.12.0 (2026-12-14)
+
+### API Changes
+* Add `Cribl` field for [v1.Envelope](https://pkg.go.dev/github.com/databricks/sdk-go/lakewatch/v1#Envelope).
+* Add `IngestHistoricalData` field for [v1.UnityCatalogConnection](https://pkg.go.dev/github.com/databricks/sdk-go/lakewatch/v1#UnityCatalogConnection).
+* Make `Path` field optional for [v1.JsonArrayEnvelope](https://pkg.go.dev/github.com/databricks/sdk-go/lakewatch/v1#JsonArrayEnvelope).
+* [Breaking] Remove `Slack` field for [v1.ExportConfig](https://pkg.go.dev/github.com/databricks/sdk-go/lakewatch/v1#ExportConfig).
+
 ## Release v0.11.0 (2026-12-10)
 
 ### API Changes

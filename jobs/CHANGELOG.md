@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.24.0 (2026-12-14)
+
+### API Changes
+* Make `JobId` field optional for [v2.JobCompletionTriggerConfiguration_MonitoredJob](https://pkg.go.dev/github.com/databricks/sdk-go/jobs/v2#JobCompletionTriggerConfiguration_MonitoredJob).
+
 ## Release v0.23.0 (2026-12-10)
 
 ## Release v0.22.0 (2026-12-07)

@@ -408,8 +408,9 @@ type Endpoint struct {
 	// ID of the usage policy to apply to the endpoint. The server treats it as the
 	// same setting as `budget_policy_id`, so set only one of the two.
 	UsagePolicyId *string `fieldmask:"usage_policy_id"`
-	// The client-supplied desired number of replicas for the endpoint, applied at
-	// create/update time. Mutually exclusive with `target_qps`.
+	// Deprecated: use `target_qps` to size the endpoint by query throughput
+	// instead. The client-supplied desired number of replicas for the endpoint,
+	// applied at create/update time. Mutually exclusive with `target_qps`.
 	ReplicaCount *int `fieldmask:"replica_count"`
 	// Target QPS for the endpoint. Mutually exclusive with `replica_count`.
 	// Best-effort; the system does not guarantee this QPS will be achieved.
@@ -799,7 +800,9 @@ type UpdateEndpointRequest struct {
 	Endpoint *Endpoint
 	// Comma-separated list of `Endpoint` fields to update. The updatable fields are
 	// `budget_policy_id`, `usage_policy_id`, `custom_tags`, `replica_count`, and
-	// `target_qps`. The server rejects nested paths and unknown fields.
+	// `target_qps`. `target_qps` cannot be updated together with `replica_count` or
+	// with `throughput_info` that requests replicas. The server rejects nested
+	// paths and unknown fields.
 	UpdateMask *types.FieldMask[Endpoint]
 }
 

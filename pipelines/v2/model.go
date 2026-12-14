@@ -63,6 +63,34 @@ const (
 	EventLevel_Metrics     EventLevel = "METRICS"
 )
 
+type FlowType string
+
+const (
+	FlowType_Unspecified FlowType = ""
+	// Flow is incremental and reads only changes since the last update.
+	FlowType_Incremental FlowType = "INCREMENTAL"
+	// Flow writes to its destination in complete (streaming) mode.
+	FlowType_Complete FlowType = "COMPLETE"
+	// Flow writes to its destination with a change flow (APPLY CHANGES INTO).
+	FlowType_Change FlowType = "CHANGE"
+	// Flow writes to its destination with a snapshot change flow (APPLY CHANGES
+	// INTO ... FROM SNAPSHOT ...).
+	FlowType_SnapshotChange FlowType = "SNAPSHOT_CHANGE"
+	// Flow writes to its destination in append (streaming) mode.
+	FlowType_Append FlowType = "APPEND"
+	// Flow writes to its destination in update (streaming) mode.
+	FlowType_Update FlowType = "UPDATE"
+	// Flow writes to a materialized view.
+	FlowType_MaterializedView FlowType = "MATERIALIZED_VIEW"
+	// Flow outputs to a view.
+	FlowType_View FlowType = "VIEW"
+	// Unknown flow type. Used, for example, when we can't determine the output mode
+	// of a streaming flow.
+	FlowType_Unknown FlowType = "UNKNOWN"
+	// A batch flow with a replaceWhere predicate.
+	FlowType_ReplaceWhere FlowType = "REPLACE_WHERE"
+)
+
 // Type of source system that a managed ingestion pipeline reads from.
 type IngestionSourceType string
 
@@ -93,6 +121,7 @@ const (
 	IngestionSourceType_Smartsheet        IngestionSourceType = "SMARTSHEET"
 	IngestionSourceType_Rabbitmq          IngestionSourceType = "RABBITMQ"
 	IngestionSourceType_Onedrive          IngestionSourceType = "ONEDRIVE"
+	IngestionSourceType_AdobeAnalytics    IngestionSourceType = "ADOBE_ANALYTICS"
 	IngestionSourceType_ForeignCatalog    IngestionSourceType = "FOREIGN_CATALOG"
 )
 
@@ -271,6 +300,40 @@ const (
 	UpdateState_Canceled UpdateState = "CANCELED"
 )
 
+// The report's leading time dimension (aggregation grain).
+type AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow string
+
+const (
+	AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow_Unspecified AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow = ""
+	AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow_Hour        AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow = "HOUR"
+	AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow_Day         AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow = "DAY"
+	AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow_Week        AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow = "WEEK"
+	AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow_Month       AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow = "MONTH"
+	AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow_Quarter     AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow = "QUARTER"
+	AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow_Year        AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow = "YEAR"
+)
+
+// The type of a pipeline dataset.
+type DatasetType_DatasetType string
+
+const (
+	DatasetType_DatasetType_Unspecified DatasetType_DatasetType = ""
+	// Dataset is a view.
+	DatasetType_DatasetType_View DatasetType_DatasetType = "VIEW"
+	// Deprecated: use MATERIALIZED_VIEW, STREAMING_TABLE or MANAGED_TABLE.
+	DatasetType_DatasetType_Table DatasetType_DatasetType = "TABLE"
+	// A materialized view.
+	DatasetType_DatasetType_MaterializedView DatasetType_DatasetType = "MATERIALIZED_VIEW"
+	// A streaming table.
+	DatasetType_DatasetType_StreamingTable DatasetType_DatasetType = "STREAMING_TABLE"
+	// The dataset type could not be determined, for example because an upstream
+	// dataset failed or the dataset was not part of a selective refresh.
+	DatasetType_DatasetType_DatasetTypeUnknown DatasetType_DatasetType = "DATASET_TYPE_UNKNOWN"
+	// Dataset is a managed Delta table (created via the `CREATE TABLE ... FLOW` SQL
+	// syntax or the Python `dlt.create_table` API).
+	DatasetType_DatasetType_ManagedTable DatasetType_DatasetType = "MANAGED_TABLE"
+)
+
 type FileIngestionOptions_FileFormat string
 
 const (
@@ -435,6 +498,46 @@ const (
 	Transformer_Format_Avro        Transformer_Format = "AVRO"
 	Transformer_Format_Protobuf    Transformer_Format = "PROTOBUF"
 )
+
+// Adobe Analytics connector options, set in each `custom_report` table object's
+// connector_options.adobe_analytics_options. aggregation_window,
+// sync_start_date and custom_report_options are read per table, not
+// source-wide..
+type AdobeAnalyticsOptions struct {
+	// (Required) Aggregation window selecting the report's leading time dimension.
+	AggregationWindow AdobeAnalyticsOptions_AdobeAnalyticsAggregationWindow
+	// (Required) Start date for the initial sync in YYYY-MM-DD format. Must not be
+	// in the future.
+	SyncStartDate *string
+	// (Required) Custom report definition. Every Adobe Analytics table is a custom
+	// report built from the report suites, metrics, calculated metrics, dimensions,
+	// and segments specified here.
+	CustomReportOptions *AdobeAnalyticsOptions_AdobeAnalyticsCustomReportOptions
+}
+
+// User-defined custom report for the Adobe Analytics connector. Only supported
+// on table-type objects, since a custom report requires a destination table..
+type AdobeAnalyticsOptions_AdobeAnalyticsCustomReportOptions struct {
+	// (Required) Whether to run the report against every report suite the
+	// credential can access. When false, include_specific_report_suites must be
+	// set.
+	IncludeAllReportSuites *bool
+	// (Optional) Report suites to fetch the report against (e.g. "myreportsuite").
+	// Required when include_all_report_suites is false.
+	IncludeSpecificReportSuites []string
+	// (Optional) Metrics to fetch for the report (e.g. "metrics/occurrences"). At
+	// least one metric or calculated metric is required.
+	Metrics []string
+	// (Optional) Calculated metrics to fetch for the report (e.g.
+	// "cm<company_id>_<metric_id>").
+	CalculatedMetrics []string
+	// (Optional) Dimensions to break down the report (e.g.
+	// "variables/mobiledevicetype"). At most five.
+	Dimensions []string
+	// (Optional) Segments to filter the data in the report (e.g.
+	// "s<company_id>_<segment_id>").
+	Segments []string
+}
 
 // Top-level configuration for API Source connectors with arbitrary
 // configuration..
@@ -745,6 +848,14 @@ type ConnectorOptions_ConnectorOptions_OnedriveOptions struct {
 
 func (*ConnectorOptions_ConnectorOptions_OnedriveOptions) isConnectorOptions_ConnectorOptions() {}
 
+// ConnectorOptions_ConnectorOptions_AdobeAnalyticsOptions selects AdobeAnalyticsOptions for ConnectorOptions.ConnectorOptions.
+type ConnectorOptions_ConnectorOptions_AdobeAnalyticsOptions struct {
+	AdobeAnalyticsOptions AdobeAnalyticsOptions
+}
+
+func (*ConnectorOptions_ConnectorOptions_AdobeAnalyticsOptions) isConnectorOptions_ConnectorOptions() {
+}
+
 type CreatePipelineRequest struct {
 	// If false, deployment will fail if name conflicts with that of another
 	// pipeline.
@@ -893,6 +1004,20 @@ type DataStagingOptions struct {
 	// for the volume would be :
 	// __databricks_ingestion_gateway_staging_data-$pipelineId
 	VolumeName *string
+}
+
+// A dataset defined by the pipeline..
+type Dataset struct {
+	// The type of the dataset. TABLE is deprecated and never returned.
+	DatasetType DatasetType_DatasetType
+	// Whether the dataset is private to the pipeline, i.e. not published to the
+	// catalog.
+	IsPrivate *bool
+	// The flows that write to this dataset.
+	InputFlows []string
+}
+
+type DatasetType struct {
 }
 
 type DeletePipelineRequest struct {
@@ -1111,6 +1236,19 @@ type Filters struct {
 	Exclude []string
 }
 
+// A flow defined by the pipeline..
+type Flow struct {
+	// The type of the flow. INCREMENTAL is deprecated and never returned.
+	FlowType FlowType
+	// The datasets of this pipeline this flow reads. Reads outside the pipeline are
+	// not represented.
+	InputDatasets []string
+	// The dataset this flow writes.
+	OutputDataset *string
+	// The sink this flow writes.
+	OutputSink *string
+}
+
 type GetPipelineRequest struct {
 	// The ID of the pipeline.
 	PipelineId *string
@@ -1235,6 +1373,49 @@ type GoogleDriveOptions struct {
 	EntityType           GoogleDriveOptions_GoogleDriveEntityType
 	FileIngestionOptions *FileIngestionOptions
 }
+
+// One element of a pipeline update's graph: a dataset, sink or flow..
+type GraphElement struct {
+	// Always set. Fully qualified and unquoted, e.g. `main.sales.orders`, when the
+	// pipeline qualifies the element. Unique among elements of the same kind.
+	Identifier *string
+	// Details specific to the element's kind. The set kind field is the element's
+	// kind. Later versions may add kinds; clients should treat unknown kinds as
+	// unknown rather than fail.
+	Kind isGraphElement_Kind
+}
+
+type isGraphElement_Kind interface {
+	isGraphElement_Kind()
+}
+
+// GraphElement_Kind_Dataset selects Dataset for GraphElement.Kind.
+// Set when the element is a dataset defined by the pipeline; see
+// Dataset.dataset_type.
+type GraphElement_Kind_Dataset struct {
+	Dataset Dataset
+}
+
+func (*GraphElement_Kind_Dataset) isGraphElement_Kind() {}
+
+// GraphElement_Kind_Sink selects Sink for GraphElement.Kind.
+// Set when the element is a sink: an external destination written by the
+// pipeline, such as a Kafka topic or Delta table.
+type GraphElement_Kind_Sink struct {
+	Sink Sink
+}
+
+func (*GraphElement_Kind_Sink) isGraphElement_Kind() {}
+
+// GraphElement_Kind_Flow selects Flow for GraphElement.Kind.
+// Set when the element is a flow: a query that reads data and writes to one
+// dataset or sink. Every flow is returned as an element, including the flow
+// that defines a materialized view or view.
+type GraphElement_Kind_Flow struct {
+	Flow Flow
+}
+
+func (*GraphElement_Kind_Flow) isGraphElement_Kind() {}
 
 type IngestionGatewayPipelineDefinition struct {
 	// Immutable. The Unity Catalog connection that this gateway pipeline uses to
@@ -1659,6 +1840,29 @@ type LinkedInAdsOptions_LinkedInAdsCustomReportOptions struct {
 	// Ignored for attributedRevenueMetrics (always returns the full
 	// RevenueAttributionMetrics struct).
 	Metrics []string
+}
+
+// Request of ListGraphElements, served by the Pipelines API..
+type ListGraphElementsRequest struct {
+	// ID of the pipeline.
+	PipelineId *string
+	// ID of the pipeline update. The update must have completed.
+	UpdateId *string
+	// Maximum number of elements to return in one page. The server picks a default
+	// when unset and caps larger values.
+	PageSize *int
+	// Page token from a previous response's next_page_token. pipeline_id and
+	// update_id must match the request that returned the token.
+	PageToken *string
+}
+
+// Response of ListGraphElements..
+type ListGraphElementsResponse struct {
+	// The graph elements. Across the pages of one request, each element is returned
+	// exactly once. An element's inputs can reference elements on any page.
+	GraphElements []GraphElement
+	// Token to retrieve the next page of elements. Unset on the last page.
+	NextPageToken *string
 }
 
 // The request/response messages for the ListPipelines API. The default behavior
@@ -2317,10 +2521,10 @@ type PipelineTestOptions struct {
 	// run one test, append `::` and the test name to a file path, for example
 	// `/Workspace/orders/tests/test_orders.py::test_backfill`. When empty, pytest
 	// collects tests from all declared test sources (still filtered by
-	// `pytest_args` if set). The list supports at most 1000 entries, each up to
-	// 4096 characters.
+	// `pytest_args` if set). The list supports at most 200 entries, each up to 4096
+	// characters.
 	TestSelection []string
-	// A list of arguments to pass to pytest, for example `["-m", "slow"]`. Only
+	// A list of arguments to pass to pytest, for example `["-k", "backfill"]`. Only
 	// `-k` and `-m` are accepted, each followed by its value. Other arguments are
 	// rejected.
 	PytestArgs []string
@@ -2848,6 +3052,14 @@ type SharepointOptions struct {
 	EntityType SharepointOptions_SharepointEntityType
 	// (Optional) File ingestion options for processing files.
 	FileIngestionOptions *FileIngestionOptions
+}
+
+// A sink defined by the pipeline..
+type Sink struct {
+	// The format of the sink, e.g. "delta" or "kafka".
+	Format *string
+	// The flows that write to this sink.
+	InputFlows []string
 }
 
 // Smartsheet specific options for ingestion.

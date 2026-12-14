@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.8.0 (2026-12-14)
+
+### API Changes
+* Change [workspacefiles/v2](https://pkg.go.dev/github.com/databricks/sdk-go/workspacefiles/v2) package from PRIVATE_PREVIEW to PUBLIC_BETA stability.
+
 ## Release v0.7.0 (2026-12-10)
 
 ### API Changes

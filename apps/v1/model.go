@@ -1341,9 +1341,9 @@ type AsyncUpdateAppRequest struct {
 	// Comma-separated names of the `app` fields to update, such as `description` or
 	// `resources`. A field named in the mask but absent from `app` is cleared,
 	// except `compute_size`, which resets to `MEDIUM`. Sent in the request body
-	// together with `app`. A `*` mask does not include `custom_domains`; name it to
-	// set or clear them. Apps in a space can only update `description` and
-	// `resources`.
+	// together with `app`. Name `custom_domains` explicitly to update it; a `*`
+	// mask excludes it. Apps in a space can update `description` and, when
+	// supported by the space, `resources`.
 	UpdateMask *types.FieldMask[App]
 	// The name of the app to update.
 	AppName *string
@@ -1594,8 +1594,8 @@ type ListAppDeploymentsResponse struct {
 
 // Request to list all apps deployed in the workspace.
 type ListAppsRequest struct {
-	// Pagination token to go to the next page of apps. Requests first page if
-	// absent.
+	// Opaque token from a previous response. Omit it to request the first page. If
+	// a token is rejected, restart the listing without it.
 	PageToken *string
 	// Upper bound for items returned.
 	PageSize *int
@@ -1604,9 +1604,10 @@ type ListAppsRequest struct {
 	Space *string
 }
 
+// A page of apps. ListApps does not return a total count..
 type ListAppsResponse struct {
 	Apps []App
-	// Pagination token to request the next page of apps.
+	// Opaque token to request the next page of apps.
 	NextPageToken *string
 }
 

@@ -155,7 +155,7 @@ type CreateFunction struct {
 	// JSON-serialized key-value pair map, encoded (escaped) as a string.
 	Properties *string
 	// Function dependencies. For external UDFs, dependencies may contain only
-	// credential, secret, or volume objects.
+	// credential, secret, volume, or connection objects.
 	RoutineDependencies *DependencyList
 	// Unique identifier of parent metastore.
 	MetastoreId *string
@@ -323,7 +323,7 @@ type FunctionInfo struct {
 	// JSON-serialized key-value pair map, encoded (escaped) as a string.
 	Properties *string
 	// Function dependencies. For external UDFs, dependencies may contain only
-	// credential, secret, or volume objects.
+	// credential, secret, volume, or connection objects.
 	RoutineDependencies *DependencyList
 	// Unique identifier of parent metastore.
 	MetastoreId *string
@@ -493,7 +493,7 @@ type UpdateFunctionRequest struct {
 	// JSON-serialized key-value pair map, encoded (escaped) as a string.
 	Properties *string
 	// Function dependencies. For external UDFs, dependencies may contain only
-	// credential, secret, or volume objects.
+	// credential, secret, volume, or connection objects.
 	RoutineDependencies *DependencyList
 	// Unique identifier of parent metastore.
 	MetastoreId *string

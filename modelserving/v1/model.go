@@ -959,7 +959,8 @@ type PtServedModel struct {
 	// The version of the model in Unity Catalog to be served.
 	EntityVersion *string
 	// The number of model units to be provisioned. Dedicated inference requires
-	// positive fixed capacity and does not support scale-to-zero.
+	// positive capacity and does not support scale-to-zero. It is the fixed
+	// capacity, or the minimum capacity when max_provisioned_model_units is set.
 	ProvisionedModelUnits *int64
 	// Whether burst scaling is enabled. When enabled (default), the endpoint can
 	// automatically scale up beyond provisioned capacity to handle traffic spikes.

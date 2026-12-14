@@ -118,12 +118,14 @@ type RescanCatalogResponse struct {
 // Request to update the Data Classification configuration for a catalog.
 //
 // Uses field mask to support partial updates of the configuration. Only the
-// fields specified in the update_mask will be modified..
+// fields specified in the update_mask will be modified. To upgrade a `LITE`
+// catalog, set `catalog_config.mode` to `STANDARD` and include `mode` in
+// `update_mask` or use `*`. If unset, `mode` is not changed..
 type UpdateCatalogConfigRequest struct {
 	// The configuration to apply to the catalog. The name field in catalog_config
 	// identifies which resource to update.
 	CatalogConfig *CatalogConfig
 	// Comma-separated list of the fields of catalog_config to update, for example
-	// `included_schemas` or `auto_tag_configs`.
+	// `included_schemas`, `auto_tag_configs`, or `mode`.
 	UpdateMask *types.FieldMask[CatalogConfig]
 }

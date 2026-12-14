@@ -80,6 +80,7 @@ type ComputeSpec struct {
 
 // Selects a sandbox directory to create and whether to create its parents..
 type CreateDirectoryRequest struct {
+	// Sandbox resource name, for example `sandboxes/my-sandbox`.
 	Parent *string
 	// Absolute UTF-8 path of the directory.
 	Path *string
@@ -106,6 +107,7 @@ type CreateSandboxRequest struct {
 
 // Selects a sandbox path to delete and whether to delete its contents..
 type DeletePathRequest struct {
+	// Sandbox resource name, for example `sandboxes/my-sandbox`.
 	Parent *string
 	// Absolute UTF-8 path of the entry to delete.
 	Path *string
@@ -221,6 +223,7 @@ type ExecuteCommandSyncResponse struct {
 
 // Selects a sandbox path for metadata inspection..
 type GetMetadataRequest struct {
+	// Sandbox resource name, for example `sandboxes/my-sandbox`.
 	Parent *string
 	// Absolute UTF-8 path of the entry to inspect.
 	Path *string
@@ -263,6 +266,7 @@ type ListCommandsResponse struct {
 
 // Selects a page of immediate entries from a sandbox directory..
 type ListDirectoryContentsRequest struct {
+	// Sandbox resource name, for example `sandboxes/my-sandbox`.
 	Parent *string
 	// Absolute UTF-8 path of the directory.
 	Path *string
@@ -277,7 +281,8 @@ type ListDirectoryContentsRequest struct {
 // token. An empty token marks the final page. Pages reflect concurrent
 // directory changes..
 type ListDirectoryContentsResponse struct {
-	Contents      []SandboxFileInfo
+	Contents []SandboxFileInfo
+	// Token for the next page. Empty on the final page.
 	NextPageToken *string
 }
 
@@ -348,16 +353,29 @@ type Sandbox struct {
 
 // Metadata for a sandbox filesystem entry, describing a final symlink itself..
 type SandboxFileInfo struct {
-	Name        *string
-	Path        *string
-	FileType    SandboxFileType
-	Size        *int64
-	Mode        *int
+	// Final component of the entry's path.
+	Name *string
+	// Absolute path of the entry.
+	Path *string
+	// Type of the entry. A symlink is reported as a symlink, not as the type of its
+	// target.
+	FileType SandboxFileType
+	// Size of the entry in bytes.
+	Size *int64
+	// Permission bits of the entry as an integer, for example 420 for `0644`.
+	Mode *int
+	// Type and permissions in `ls -l` form, for example `-rw-r--r--`.
 	Permissions *string
-	Owner       *string
-	Group       *string
+	// Name of the owning user, or the numeric user ID when the sandbox has no name
+	// for it.
+	Owner *string
+	// Name of the owning group, or the numeric group ID when the sandbox has no
+	// name for it.
+	Group *string
+	// Last modification time of the entry itself, not of a symlink's target.
 	// Nanosecond precision is preserved on the wire.
-	ModifyTime    *types.Time
+	ModifyTime *types.Time
+	// Target of a symlink, as stored in the link. Set only for symlinks.
 	SymlinkTarget *string
 }
 
