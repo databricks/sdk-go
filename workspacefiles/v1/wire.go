@@ -241,7 +241,7 @@ func (v *ExportRequest) UnmarshalJSON(data []byte) error {
 }
 
 type exportResponseWire struct {
-	Content  []byte  `json:"content,omitempty"`
+	Content  []byte  `json:"content,omitzero"`
 	FileType *string `json:"file_type,omitempty"`
 }
 
@@ -339,7 +339,7 @@ type importRequestWire struct {
 	Path      *string      `json:"path,omitempty"`
 	Format    ExportFormat `json:"format,omitempty"`
 	Language  Language     `json:"language,omitempty"`
-	Content   []byte       `json:"content,omitempty"`
+	Content   []byte       `json:"content,omitzero"`
 	Overwrite *bool        `json:"overwrite,omitempty"`
 }
 

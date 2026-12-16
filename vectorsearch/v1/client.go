@@ -120,7 +120,7 @@ func (c *internalClient) createEndpointBase(ctx context.Context, req CreateEndpo
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -129,7 +129,7 @@ func (c *internalClient) createEndpointBase(ctx context.Context, req CreateEndpo
 			return err
 		}
 		var wireResp endpointWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = endpointFromWire(&wireResp)
@@ -280,7 +280,7 @@ func (c *internalClient) CreateVectorIndex(ctx context.Context, req CreateVector
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -289,7 +289,7 @@ func (c *internalClient) CreateVectorIndex(ctx context.Context, req CreateVector
 			return err
 		}
 		var wireResp vectorIndexWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = vectorIndexFromWire(&wireResp)
@@ -352,7 +352,7 @@ func (c *internalClient) DeleteDataVectorIndex(ctx context.Context, req DeleteDa
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -361,7 +361,7 @@ func (c *internalClient) DeleteDataVectorIndex(ctx context.Context, req DeleteDa
 			return err
 		}
 		var wireResp deleteDataVectorIndexResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = deleteDataVectorIndexResponseFromWire(&wireResp)
@@ -527,7 +527,7 @@ func (c *internalClient) GetEndpoint(ctx context.Context, req GetEndpointRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -536,7 +536,7 @@ func (c *internalClient) GetEndpoint(ctx context.Context, req GetEndpointRequest
 			return err
 		}
 		var wireResp endpointWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = endpointFromWire(&wireResp)
@@ -596,7 +596,7 @@ func (c *internalClient) GetVectorIndex(ctx context.Context, req GetVectorIndexR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -605,7 +605,7 @@ func (c *internalClient) GetVectorIndex(ctx context.Context, req GetVectorIndexR
 			return err
 		}
 		var wireResp vectorIndexWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = vectorIndexFromWire(&wireResp)
@@ -659,7 +659,7 @@ func (c *internalClient) ListEndpoints(ctx context.Context, req ListEndpointsReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -668,7 +668,7 @@ func (c *internalClient) ListEndpoints(ctx context.Context, req ListEndpointsReq
 			return err
 		}
 		var wireResp listEndpointResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listEndpointResponseFromWire(&wireResp)
@@ -766,7 +766,7 @@ func (c *internalClient) ListVectorIndex(ctx context.Context, req ListVectorInde
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -775,7 +775,7 @@ func (c *internalClient) ListVectorIndex(ctx context.Context, req ListVectorInde
 			return err
 		}
 		var wireResp listVectorIndexResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listVectorIndexResponseFromWire(&wireResp)
@@ -840,6 +840,8 @@ func (c *internalClient) PatchEndpoint(ctx context.Context, req PatchEndpointReq
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -881,7 +883,7 @@ func (c *internalClient) PatchEndpoint(ctx context.Context, req PatchEndpointReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -890,7 +892,7 @@ func (c *internalClient) PatchEndpoint(ctx context.Context, req PatchEndpointReq
 			return err
 		}
 		var wireResp endpointWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = endpointFromWire(&wireResp)
@@ -912,6 +914,8 @@ func (c *internalClient) PatchEndpointBudgetPolicy(ctx context.Context, req Patc
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -954,7 +958,7 @@ func (c *internalClient) PatchEndpointBudgetPolicy(ctx context.Context, req Patc
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -963,7 +967,7 @@ func (c *internalClient) PatchEndpointBudgetPolicy(ctx context.Context, req Patc
 			return err
 		}
 		var wireResp patchEndpointBudgetPolicyResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = patchEndpointBudgetPolicyResponseFromWire(&wireResp)
@@ -986,6 +990,8 @@ func (c *internalClient) QueryVectorIndex(ctx context.Context, req QueryVectorIn
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1028,7 +1034,7 @@ func (c *internalClient) QueryVectorIndex(ctx context.Context, req QueryVectorIn
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1037,7 +1043,7 @@ func (c *internalClient) QueryVectorIndex(ctx context.Context, req QueryVectorIn
 			return err
 		}
 		var wireResp queryVectorIndexResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = queryVectorIndexResponseFromWire(&wireResp)
@@ -1060,6 +1066,8 @@ func (c *internalClient) QueryVectorIndexNextPage(ctx context.Context, req Query
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1102,7 +1110,7 @@ func (c *internalClient) QueryVectorIndexNextPage(ctx context.Context, req Query
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1111,7 +1119,7 @@ func (c *internalClient) QueryVectorIndexNextPage(ctx context.Context, req Query
 			return err
 		}
 		var wireResp queryVectorIndexResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = queryVectorIndexResponseFromWire(&wireResp)
@@ -1135,6 +1143,8 @@ func (c *internalClient) RetrieveUserVisibleMetrics(ctx context.Context, req Ret
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1177,7 +1187,7 @@ func (c *internalClient) RetrieveUserVisibleMetrics(ctx context.Context, req Ret
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1186,7 +1196,7 @@ func (c *internalClient) RetrieveUserVisibleMetrics(ctx context.Context, req Ret
 			return err
 		}
 		var wireResp retrieveUserVisibleMetricsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = retrieveUserVisibleMetricsResponseFromWire(&wireResp)
@@ -1210,6 +1220,8 @@ func (c *internalClient) ScanVectorIndex(ctx context.Context, req ScanVectorInde
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1252,7 +1264,7 @@ func (c *internalClient) ScanVectorIndex(ctx context.Context, req ScanVectorInde
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1261,7 +1273,7 @@ func (c *internalClient) ScanVectorIndex(ctx context.Context, req ScanVectorInde
 			return err
 		}
 		var wireResp scanVectorIndexResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = scanVectorIndexResponseFromWire(&wireResp)
@@ -1284,6 +1296,8 @@ func (c *internalClient) StartEndpoint(ctx context.Context, req StartEndpointReq
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1326,7 +1340,7 @@ func (c *internalClient) StartEndpoint(ctx context.Context, req StartEndpointReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1335,7 +1349,7 @@ func (c *internalClient) StartEndpoint(ctx context.Context, req StartEndpointReq
 			return err
 		}
 		var wireResp endpointWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = endpointFromWire(&wireResp)
@@ -1359,6 +1373,8 @@ func (c *internalClient) StopEndpoint(ctx context.Context, req StopEndpointReque
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1401,7 +1417,7 @@ func (c *internalClient) StopEndpoint(ctx context.Context, req StopEndpointReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1410,7 +1426,7 @@ func (c *internalClient) StopEndpoint(ctx context.Context, req StopEndpointReque
 			return err
 		}
 		var wireResp endpointWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = endpointFromWire(&wireResp)
@@ -1434,6 +1450,8 @@ func (c *internalClient) SyncVectorIndex(ctx context.Context, req SyncVectorInde
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1501,6 +1519,8 @@ func (c *internalClient) UpdateEndpointCustomTags(ctx context.Context, req Updat
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1543,7 +1563,7 @@ func (c *internalClient) UpdateEndpointCustomTags(ctx context.Context, req Updat
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1552,7 +1572,7 @@ func (c *internalClient) UpdateEndpointCustomTags(ctx context.Context, req Updat
 			return err
 		}
 		var wireResp updateEndpointCustomTagsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = updateEndpointCustomTagsResponseFromWire(&wireResp)
@@ -1576,6 +1596,8 @@ func (c *internalClient) UpsertDataVectorIndex(ctx context.Context, req UpsertDa
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1618,7 +1640,7 @@ func (c *internalClient) UpsertDataVectorIndex(ctx context.Context, req UpsertDa
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1627,7 +1649,7 @@ func (c *internalClient) UpsertDataVectorIndex(ctx context.Context, req UpsertDa
 			return err
 		}
 		var wireResp upsertDataVectorIndexResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = upsertDataVectorIndexResponseFromWire(&wireResp)

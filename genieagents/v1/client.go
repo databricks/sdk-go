@@ -122,7 +122,7 @@ func (c *internalClient) CreateGenieAgent(ctx context.Context, req CreateGenieAg
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -131,7 +131,7 @@ func (c *internalClient) CreateGenieAgent(ctx context.Context, req CreateGenieAg
 			return err
 		}
 		var wireResp genieAgentWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieAgentFromWire(&wireResp)
@@ -244,7 +244,7 @@ func (c *internalClient) GetGenieAgent(ctx context.Context, req GetGenieAgentReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -253,7 +253,7 @@ func (c *internalClient) GetGenieAgent(ctx context.Context, req GetGenieAgentReq
 			return err
 		}
 		var wireResp genieAgentWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieAgentFromWire(&wireResp)
@@ -316,7 +316,7 @@ func (c *internalClient) ListGenieAgents(ctx context.Context, req ListGenieAgent
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -325,7 +325,7 @@ func (c *internalClient) ListGenieAgents(ctx context.Context, req ListGenieAgent
 			return err
 		}
 		var wireResp listGenieAgentsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listGenieAgentsResponseFromWire(&wireResp)
@@ -436,7 +436,7 @@ func (c *internalClient) UpdateGenieAgent(ctx context.Context, req UpdateGenieAg
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -445,7 +445,7 @@ func (c *internalClient) UpdateGenieAgent(ctx context.Context, req UpdateGenieAg
 			return err
 		}
 		var wireResp genieAgentWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = genieAgentFromWire(&wireResp)

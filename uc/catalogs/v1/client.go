@@ -120,7 +120,7 @@ func (c *internalClient) CreateCatalog(ctx context.Context, req CreateCatalogReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -129,7 +129,7 @@ func (c *internalClient) CreateCatalog(ctx context.Context, req CreateCatalogReq
 			return err
 		}
 		var wireResp catalogInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = catalogInfoFromWire(&wireResp)
@@ -255,7 +255,7 @@ func (c *internalClient) GetCatalog(ctx context.Context, req GetCatalogRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -264,7 +264,7 @@ func (c *internalClient) GetCatalog(ctx context.Context, req GetCatalogRequest, 
 			return err
 		}
 		var wireResp catalogInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = catalogInfoFromWire(&wireResp)
@@ -339,7 +339,7 @@ func (c *internalClient) ListCatalogs(ctx context.Context, req ListCatalogsReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -348,7 +348,7 @@ func (c *internalClient) ListCatalogs(ctx context.Context, req ListCatalogsReque
 			return err
 		}
 		var wireResp listCatalogsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listCatalogsResponseFromWire(&wireResp)
@@ -413,6 +413,8 @@ func (c *internalClient) UpdateCatalog(ctx context.Context, req UpdateCatalogReq
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.NameArg = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -454,7 +456,7 @@ func (c *internalClient) UpdateCatalog(ctx context.Context, req UpdateCatalogReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -463,7 +465,7 @@ func (c *internalClient) UpdateCatalog(ctx context.Context, req UpdateCatalogReq
 			return err
 		}
 		var wireResp catalogInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = catalogInfoFromWire(&wireResp)

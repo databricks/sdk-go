@@ -133,7 +133,7 @@ func (c *internalClient) createWorkspaceBaseEnvironmentBase(ctx context.Context,
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -142,7 +142,7 @@ func (c *internalClient) createWorkspaceBaseEnvironmentBase(ctx context.Context,
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -357,7 +357,7 @@ func (c *internalClient) GetDefaultWorkspaceBaseEnvironment(ctx context.Context,
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -366,7 +366,7 @@ func (c *internalClient) GetDefaultWorkspaceBaseEnvironment(ctx context.Context,
 			return err
 		}
 		var wireResp defaultWorkspaceBaseEnvironmentWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = defaultWorkspaceBaseEnvironmentFromWire(&wireResp)
@@ -427,7 +427,7 @@ func (c *internalClient) getOperation(ctx context.Context, req GetOperationReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -436,7 +436,7 @@ func (c *internalClient) getOperation(ctx context.Context, req GetOperationReque
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -489,7 +489,7 @@ func (c *internalClient) GetWorkspaceBaseEnvironment(ctx context.Context, req Ge
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -498,7 +498,7 @@ func (c *internalClient) GetWorkspaceBaseEnvironment(ctx context.Context, req Ge
 			return err
 		}
 		var wireResp workspaceBaseEnvironmentWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = workspaceBaseEnvironmentFromWire(&wireResp)
@@ -566,7 +566,7 @@ func (c *internalClient) ListWorkspaceBaseEnvironments(ctx context.Context, req 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -575,7 +575,7 @@ func (c *internalClient) ListWorkspaceBaseEnvironments(ctx context.Context, req 
 			return err
 		}
 		var wireResp listWorkspaceBaseEnvironmentsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listWorkspaceBaseEnvironmentsResponseFromWire(&wireResp)
@@ -644,6 +644,8 @@ func (c *internalClient) refreshWorkspaceBaseEnvironmentBase(ctx context.Context
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -686,7 +688,7 @@ func (c *internalClient) refreshWorkspaceBaseEnvironmentBase(ctx context.Context
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -695,7 +697,7 @@ func (c *internalClient) refreshWorkspaceBaseEnvironmentBase(ctx context.Context
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -871,7 +873,7 @@ func (c *internalClient) UpdateDefaultWorkspaceBaseEnvironment(ctx context.Conte
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -880,7 +882,7 @@ func (c *internalClient) UpdateDefaultWorkspaceBaseEnvironment(ctx context.Conte
 			return err
 		}
 		var wireResp defaultWorkspaceBaseEnvironmentWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = defaultWorkspaceBaseEnvironmentFromWire(&wireResp)
@@ -948,7 +950,7 @@ func (c *internalClient) updateWorkspaceBaseEnvironmentBase(ctx context.Context,
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -957,7 +959,7 @@ func (c *internalClient) updateWorkspaceBaseEnvironmentBase(ctx context.Context,
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)

@@ -119,7 +119,7 @@ func (c *internalClient) CreateCredentials(ctx context.Context, req CreateCreden
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -128,7 +128,7 @@ func (c *internalClient) CreateCredentials(ctx context.Context, req CreateCreden
 			return err
 		}
 		var wireResp createCredentialsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createCredentialsResponseFromWire(&wireResp)
@@ -251,7 +251,7 @@ func (c *internalClient) GetCredentials(ctx context.Context, req GetCredentialsR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -260,7 +260,7 @@ func (c *internalClient) GetCredentials(ctx context.Context, req GetCredentialsR
 			return err
 		}
 		var wireResp getCredentialsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getCredentialsResponseFromWire(&wireResp)
@@ -314,7 +314,7 @@ func (c *internalClient) ListCredentials(ctx context.Context, req ListCredential
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -323,7 +323,7 @@ func (c *internalClient) ListCredentials(ctx context.Context, req ListCredential
 			return err
 		}
 		var wireResp listCredentialsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listCredentialsResponseFromWire(&wireResp)
@@ -346,6 +346,8 @@ func (c *internalClient) UpdateCredentials(ctx context.Context, req UpdateCreden
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err

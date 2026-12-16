@@ -130,7 +130,7 @@ func (c *internalClient) Exchange(ctx context.Context, req ExchangeTokenExchange
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -139,7 +139,7 @@ func (c *internalClient) Exchange(ctx context.Context, req ExchangeTokenExchange
 			return err
 		}
 		var wireResp exchangeTokenExchangeRequest_ResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = exchangeTokenExchangeRequest_ResponseFromWire(&wireResp)
@@ -167,6 +167,8 @@ func (c *internalClient) CreateCustomOAuthAppIntegration(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -207,7 +209,7 @@ func (c *internalClient) CreateCustomOAuthAppIntegration(ctx context.Context, re
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -216,7 +218,7 @@ func (c *internalClient) CreateCustomOAuthAppIntegration(ctx context.Context, re
 			return err
 		}
 		var wireResp customOAuthAppIntegrationSecretWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = customOAuthAppIntegrationSecretFromWire(&wireResp)
@@ -244,6 +246,8 @@ func (c *internalClient) CreatePublishedOAuthAppIntegration(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -284,7 +288,7 @@ func (c *internalClient) CreatePublishedOAuthAppIntegration(ctx context.Context,
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -293,7 +297,7 @@ func (c *internalClient) CreatePublishedOAuthAppIntegration(ctx context.Context,
 			return err
 		}
 		var wireResp createPublishedOAuthAppIntegrationResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createPublishedOAuthAppIntegrationResponseFromWire(&wireResp)
@@ -480,7 +484,7 @@ func (c *internalClient) GetCustomOAuthAppIntegration(ctx context.Context, req G
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -489,7 +493,7 @@ func (c *internalClient) GetCustomOAuthAppIntegration(ctx context.Context, req G
 			return err
 		}
 		var wireResp customOAuthAppIntegrationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = customOAuthAppIntegrationFromWire(&wireResp)
@@ -547,7 +551,7 @@ func (c *internalClient) GetPublishedOAuthAppIntegration(ctx context.Context, re
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -556,7 +560,7 @@ func (c *internalClient) GetPublishedOAuthAppIntegration(ctx context.Context, re
 			return err
 		}
 		var wireResp publishedOAuthAppIntegrationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = publishedOAuthAppIntegrationFromWire(&wireResp)
@@ -623,7 +627,7 @@ func (c *internalClient) ListCustomOAuthAppIntegrations(ctx context.Context, req
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -632,7 +636,7 @@ func (c *internalClient) ListCustomOAuthAppIntegrations(ctx context.Context, req
 			return err
 		}
 		var wireResp listCustomOAuthAppIntegrationsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listCustomOAuthAppIntegrationsResponseFromWire(&wireResp)
@@ -737,7 +741,7 @@ func (c *internalClient) ListPublishedOAuthAppIntegrations(ctx context.Context, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -746,7 +750,7 @@ func (c *internalClient) ListPublishedOAuthAppIntegrations(ctx context.Context, 
 			return err
 		}
 		var wireResp listPublishedOAuthAppIntegrationsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listPublishedOAuthAppIntegrationsResponseFromWire(&wireResp)
@@ -850,7 +854,7 @@ func (c *internalClient) ListPublishedOAuthApps(ctx context.Context, req ListPub
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -859,7 +863,7 @@ func (c *internalClient) ListPublishedOAuthApps(ctx context.Context, req ListPub
 			return err
 		}
 		var wireResp listPublishedOAuthAppsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listPublishedOAuthAppsResponseFromWire(&wireResp)
@@ -926,6 +930,9 @@ func (c *internalClient) UpdateCustomOAuthAppIntegration(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
+	wireReq.IntegrationId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1000,6 +1007,9 @@ func (c *internalClient) UpdatePublishedOAuthAppIntegration(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
+	wireReq.IntegrationId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err

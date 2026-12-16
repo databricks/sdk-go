@@ -6,44 +6,51 @@ import (
 	"strings"
 )
 
-func validateFieldMaskPaths(root reflect.Type, paths []string) error {
+// resolveFieldMaskPaths checks paths against the fields of root and returns each
+// path spelled with field names, in input order.
+func resolveFieldMaskPaths(root reflect.Type, paths []string) ([]string, error) {
 	if root.Kind() != reflect.Struct {
-		return fmt.Errorf("field mask root %s must be a struct", root)
+		return nil, fmt.Errorf("field mask root %s must be a struct", root)
 	}
+	resolved := make([]string, 0, len(paths))
 	for _, path := range paths {
-		if err := validateFieldMaskPath(root, path); err != nil {
-			return fmt.Errorf("invalid field mask path %q: %w", path, err)
+		fieldPath, err := resolveFieldMaskPath(root, path)
+		if err != nil {
+			return nil, fmt.Errorf("invalid field mask path %q: %w", path, err)
 		}
+		resolved = append(resolved, fieldPath)
 	}
-	return nil
+	return resolved, nil
 }
 
-func validateFieldMaskPath(root reflect.Type, path string) error {
+func resolveFieldMaskPath(root reflect.Type, path string) (string, error) {
 	if path == "" {
-		return fmt.Errorf("path is empty")
+		return "", fmt.Errorf("path is empty")
 	}
 	if path == "*" {
-		return nil
+		return path, nil
 	}
 	current := root
 	segments := strings.Split(path, ".")
+	fieldNames := make([]string, len(segments))
 	for i, segment := range segments {
 		if segment == "*" {
-			return fmt.Errorf("wildcard %q must be the entire path", segment)
+			return "", fmt.Errorf("wildcard %q must be the entire path", segment)
 		}
 		field, ok := findFieldMaskField(current, segment)
 		if !ok {
-			return fmt.Errorf("field %q does not exist", segment)
+			return "", fmt.Errorf("field %q does not exist", segment)
 		}
+		fieldNames[i] = field.Tag.Get("fieldmask")
 		if i < len(segments)-1 {
 			child, ok := fieldMaskMessageType(field.Type)
 			if !ok {
-				return fmt.Errorf("field %q may only appear at the end of a path", segment)
+				return "", fmt.Errorf("field %q may only appear at the end of a path", segment)
 			}
 			current = child
 		}
 	}
-	return nil
+	return strings.Join(fieldNames, "."), nil
 }
 
 func findFieldMaskField(root reflect.Type, path string) (reflect.StructField, bool) {

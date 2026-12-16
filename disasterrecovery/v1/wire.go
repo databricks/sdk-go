@@ -853,6 +853,109 @@ func (v *LocationMappingEntry) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type refreshAssetReplicationConfigRequestWire struct {
+	Name         *string `json:"name,omitempty"`
+	ValidateOnly *bool   `json:"validate_only,omitempty"`
+}
+
+func refreshAssetReplicationConfigRequestToWire(v *RefreshAssetReplicationConfigRequest) (*refreshAssetReplicationConfigRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &refreshAssetReplicationConfigRequestWire{
+		Name:         v.Name,
+		ValidateOnly: v.ValidateOnly,
+	}, nil
+}
+
+func refreshAssetReplicationConfigRequestFromWire(w *refreshAssetReplicationConfigRequestWire) (*RefreshAssetReplicationConfigRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &RefreshAssetReplicationConfigRequest{
+		Name:         w.Name,
+		ValidateOnly: w.ValidateOnly,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v RefreshAssetReplicationConfigRequest) MarshalJSON() ([]byte, error) {
+	w, err := refreshAssetReplicationConfigRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *RefreshAssetReplicationConfigRequest) UnmarshalJSON(data []byte) error {
+	var w refreshAssetReplicationConfigRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := refreshAssetReplicationConfigRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type refreshAssetReplicationConfigResponseWire struct {
+	FailoverGroup *failoverGroupWire `json:"failover_group,omitempty"`
+}
+
+func refreshAssetReplicationConfigResponseToWire(v *RefreshAssetReplicationConfigResponse) (*refreshAssetReplicationConfigResponseWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	failoverGroupWireValue, err := failoverGroupToWire(v.FailoverGroup)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "RefreshAssetReplicationConfigResponse.FailoverGroup", err)
+	}
+	return &refreshAssetReplicationConfigResponseWire{
+		FailoverGroup: failoverGroupWireValue,
+	}, nil
+}
+
+func refreshAssetReplicationConfigResponseFromWire(w *refreshAssetReplicationConfigResponseWire) (*RefreshAssetReplicationConfigResponse, error) {
+	if w == nil {
+		return nil, nil
+	}
+	failoverGroupPublicValue, err := failoverGroupFromWire(w.FailoverGroup)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "RefreshAssetReplicationConfigResponse.FailoverGroup", err)
+	}
+	return &RefreshAssetReplicationConfigResponse{
+		FailoverGroup: failoverGroupPublicValue,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v RefreshAssetReplicationConfigResponse) MarshalJSON() ([]byte, error) {
+	w, err := refreshAssetReplicationConfigResponseToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *RefreshAssetReplicationConfigResponse) UnmarshalJSON(data []byte) error {
+	var w refreshAssetReplicationConfigResponseWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := refreshAssetReplicationConfigResponseFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type stableUrlWire struct {
 	Name                 *string `json:"name,omitempty"`
 	Url                  *string `json:"url,omitempty"`

@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.11.0 (2026-12-16)
+
+### Bug Fixes
+* Send `PutSecretRequest.BytesValue` set to an empty value, `[]byte{}`, as `""` in the request. Before, the SDK left it out of the request, as it still does for a `nil` `BytesValue`.
+
 ## Release v0.10.0 (2026-12-10)
 
 ## Release v0.9.0 (2026-12-02)

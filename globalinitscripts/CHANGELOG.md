@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.10.0 (2026-12-16)
+
+### Bug Fixes
+* Send a `Script` that is set to an empty value, such as `CreateGlobalInitScriptRequest.Script` set to `[]byte{}`, as `""` in the request. Before, the SDK left it out of the request, as it still does for a `nil` `Script`.
+
 ## Release v0.9.0 (2026-12-10)
 
 ## Release v0.8.0 (2026-12-02)

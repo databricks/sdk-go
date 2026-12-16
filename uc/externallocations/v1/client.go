@@ -121,7 +121,7 @@ func (c *internalClient) CreateExternalLocation(ctx context.Context, req CreateE
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -130,7 +130,7 @@ func (c *internalClient) CreateExternalLocation(ctx context.Context, req CreateE
 			return err
 		}
 		var wireResp externalLocationInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = externalLocationInfoFromWire(&wireResp)
@@ -256,7 +256,7 @@ func (c *internalClient) GetExternalLocation(ctx context.Context, req GetExterna
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -265,7 +265,7 @@ func (c *internalClient) GetExternalLocation(ctx context.Context, req GetExterna
 			return err
 		}
 		var wireResp externalLocationInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = externalLocationInfoFromWire(&wireResp)
@@ -340,7 +340,7 @@ func (c *internalClient) ListExternalLocations(ctx context.Context, req ListExte
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -349,7 +349,7 @@ func (c *internalClient) ListExternalLocations(ctx context.Context, req ListExte
 			return err
 		}
 		var wireResp listExternalLocationsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listExternalLocationsResponseFromWire(&wireResp)
@@ -414,6 +414,8 @@ func (c *internalClient) UpdateExternalLocation(ctx context.Context, req UpdateE
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.NameArg = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -455,7 +457,7 @@ func (c *internalClient) UpdateExternalLocation(ctx context.Context, req UpdateE
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -464,7 +466,7 @@ func (c *internalClient) UpdateExternalLocation(ctx context.Context, req UpdateE
 			return err
 		}
 		var wireResp externalLocationInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = externalLocationInfoFromWire(&wireResp)

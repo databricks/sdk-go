@@ -1534,15 +1534,18 @@ func (v *RevertDashboardResponse) UnmarshalJSON(data []byte) error {
 }
 
 type scheduleWire struct {
-	ScheduleId   *string             `json:"schedule_id,omitempty"`
-	DashboardId  *string             `json:"dashboard_id,omitempty"`
-	CronSchedule *cronScheduleWire   `json:"cron_schedule,omitempty"`
-	PauseStatus  SchedulePauseStatus `json:"pause_status,omitempty"`
-	DisplayName  *string             `json:"display_name,omitempty"`
-	Etag         *string             `json:"etag,omitempty"`
-	CreateTime   *types.Time         `json:"create_time,omitempty"`
-	UpdateTime   *types.Time         `json:"update_time,omitempty"`
-	WarehouseId  *string             `json:"warehouse_id,omitempty"`
+	ScheduleId    *string                  `json:"schedule_id,omitempty"`
+	DashboardId   *string                  `json:"dashboard_id,omitempty"`
+	CronSchedule  *cronScheduleWire        `json:"cron_schedule,omitempty"`
+	PauseStatus   SchedulePauseStatus      `json:"pause_status,omitempty"`
+	DisplayName   *string                  `json:"display_name,omitempty"`
+	Etag          *string                  `json:"etag,omitempty"`
+	CreateTime    *types.Time              `json:"create_time,omitempty"`
+	UpdateTime    *types.Time              `json:"update_time,omitempty"`
+	WarehouseId   *string                  `json:"warehouse_id,omitempty"`
+	CustomSubject *string                  `json:"custom_subject,omitempty"`
+	Attachment    *schedule_AttachmentWire `json:"attachment,omitempty"`
+	Filters       []schedule_FilterWire    `json:"filters,omitempty"`
 }
 
 func scheduleToWire(v *Schedule) (*scheduleWire, error) {
@@ -1553,16 +1556,27 @@ func scheduleToWire(v *Schedule) (*scheduleWire, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "Schedule.CronSchedule", err)
 	}
+	attachmentWireValue, err := schedule_AttachmentToWire(v.Attachment)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Schedule.Attachment", err)
+	}
+	filtersWireValue, err := convertSlice(v.Filters, schedule_FilterToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Schedule.Filters", err)
+	}
 	return &scheduleWire{
-		ScheduleId:   v.ScheduleId,
-		DashboardId:  v.DashboardId,
-		CronSchedule: cronScheduleWireValue,
-		PauseStatus:  v.PauseStatus,
-		DisplayName:  v.DisplayName,
-		Etag:         v.Etag,
-		CreateTime:   v.CreateTime,
-		UpdateTime:   v.UpdateTime,
-		WarehouseId:  v.WarehouseId,
+		ScheduleId:    v.ScheduleId,
+		DashboardId:   v.DashboardId,
+		CronSchedule:  cronScheduleWireValue,
+		PauseStatus:   v.PauseStatus,
+		DisplayName:   v.DisplayName,
+		Etag:          v.Etag,
+		CreateTime:    v.CreateTime,
+		UpdateTime:    v.UpdateTime,
+		WarehouseId:   v.WarehouseId,
+		CustomSubject: v.CustomSubject,
+		Attachment:    attachmentWireValue,
+		Filters:       filtersWireValue,
 	}, nil
 }
 
@@ -1574,16 +1588,27 @@ func scheduleFromWire(w *scheduleWire) (*Schedule, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "Schedule.CronSchedule", err)
 	}
+	attachmentPublicValue, err := schedule_AttachmentFromWire(w.Attachment)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Schedule.Attachment", err)
+	}
+	filtersPublicValue, err := convertSlice(w.Filters, schedule_FilterFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Schedule.Filters", err)
+	}
 	return &Schedule{
-		ScheduleId:   w.ScheduleId,
-		DashboardId:  w.DashboardId,
-		CronSchedule: cronSchedulePublicValue,
-		PauseStatus:  w.PauseStatus,
-		DisplayName:  w.DisplayName,
-		Etag:         w.Etag,
-		CreateTime:   w.CreateTime,
-		UpdateTime:   w.UpdateTime,
-		WarehouseId:  w.WarehouseId,
+		ScheduleId:    w.ScheduleId,
+		DashboardId:   w.DashboardId,
+		CronSchedule:  cronSchedulePublicValue,
+		PauseStatus:   w.PauseStatus,
+		DisplayName:   w.DisplayName,
+		Etag:          w.Etag,
+		CreateTime:    w.CreateTime,
+		UpdateTime:    w.UpdateTime,
+		WarehouseId:   w.WarehouseId,
+		CustomSubject: w.CustomSubject,
+		Attachment:    attachmentPublicValue,
+		Filters:       filtersPublicValue,
 	}, nil
 }
 
@@ -1611,15 +1636,296 @@ func (v *Schedule) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type schedule_AttachmentWire struct {
+	DataAttachment *schedule_Attachment_DataAttachmentWire `json:"data_attachment,omitempty"`
+	PageAttachment *schedule_Attachment_PageAttachmentWire `json:"page_attachment,omitempty"`
+}
+
+func schedule_AttachmentToWire(v *Schedule_Attachment) (*schedule_AttachmentWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	dataAttachmentWireValue, err := schedule_Attachment_DataAttachmentToWire(v.DataAttachment)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Schedule_Attachment.DataAttachment", err)
+	}
+	pageAttachmentWireValue, err := schedule_Attachment_PageAttachmentToWire(v.PageAttachment)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Schedule_Attachment.PageAttachment", err)
+	}
+	return &schedule_AttachmentWire{
+		DataAttachment: dataAttachmentWireValue,
+		PageAttachment: pageAttachmentWireValue,
+	}, nil
+}
+
+func schedule_AttachmentFromWire(w *schedule_AttachmentWire) (*Schedule_Attachment, error) {
+	if w == nil {
+		return nil, nil
+	}
+	dataAttachmentPublicValue, err := schedule_Attachment_DataAttachmentFromWire(w.DataAttachment)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Schedule_Attachment.DataAttachment", err)
+	}
+	pageAttachmentPublicValue, err := schedule_Attachment_PageAttachmentFromWire(w.PageAttachment)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Schedule_Attachment.PageAttachment", err)
+	}
+	return &Schedule_Attachment{
+		DataAttachment: dataAttachmentPublicValue,
+		PageAttachment: pageAttachmentPublicValue,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v Schedule_Attachment) MarshalJSON() ([]byte, error) {
+	w, err := schedule_AttachmentToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *Schedule_Attachment) UnmarshalJSON(data []byte) error {
+	var w schedule_AttachmentWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := schedule_AttachmentFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type schedule_Attachment_DataAttachmentWire struct {
+	Widgets               []schedule_Attachment_DataAttachment_WidgetWire `json:"widgets,omitempty"`
+	FileFormat            Schedule_Attachment_DataAttachment_FileFormat   `json:"file_format,omitempty"`
+	IncludeAppliedFilters *bool                                           `json:"include_applied_filters,omitempty"`
+}
+
+func schedule_Attachment_DataAttachmentToWire(v *Schedule_Attachment_DataAttachment) (*schedule_Attachment_DataAttachmentWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	widgetsWireValue, err := convertSlice(v.Widgets, schedule_Attachment_DataAttachment_WidgetToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Schedule_Attachment_DataAttachment.Widgets", err)
+	}
+	return &schedule_Attachment_DataAttachmentWire{
+		Widgets:               widgetsWireValue,
+		FileFormat:            v.FileFormat,
+		IncludeAppliedFilters: v.IncludeAppliedFilters,
+	}, nil
+}
+
+func schedule_Attachment_DataAttachmentFromWire(w *schedule_Attachment_DataAttachmentWire) (*Schedule_Attachment_DataAttachment, error) {
+	if w == nil {
+		return nil, nil
+	}
+	widgetsPublicValue, err := convertSlice(w.Widgets, schedule_Attachment_DataAttachment_WidgetFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Schedule_Attachment_DataAttachment.Widgets", err)
+	}
+	return &Schedule_Attachment_DataAttachment{
+		Widgets:               widgetsPublicValue,
+		FileFormat:            w.FileFormat,
+		IncludeAppliedFilters: w.IncludeAppliedFilters,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v Schedule_Attachment_DataAttachment) MarshalJSON() ([]byte, error) {
+	w, err := schedule_Attachment_DataAttachmentToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *Schedule_Attachment_DataAttachment) UnmarshalJSON(data []byte) error {
+	var w schedule_Attachment_DataAttachmentWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := schedule_Attachment_DataAttachmentFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type schedule_Attachment_DataAttachment_WidgetWire struct {
+	PageId   *string `json:"page_id,omitempty"`
+	WidgetId *string `json:"widget_id,omitempty"`
+}
+
+func schedule_Attachment_DataAttachment_WidgetToWire(v *Schedule_Attachment_DataAttachment_Widget) (*schedule_Attachment_DataAttachment_WidgetWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &schedule_Attachment_DataAttachment_WidgetWire{
+		PageId:   v.PageId,
+		WidgetId: v.WidgetId,
+	}, nil
+}
+
+func schedule_Attachment_DataAttachment_WidgetFromWire(w *schedule_Attachment_DataAttachment_WidgetWire) (*Schedule_Attachment_DataAttachment_Widget, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &Schedule_Attachment_DataAttachment_Widget{
+		PageId:   w.PageId,
+		WidgetId: w.WidgetId,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v Schedule_Attachment_DataAttachment_Widget) MarshalJSON() ([]byte, error) {
+	w, err := schedule_Attachment_DataAttachment_WidgetToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *Schedule_Attachment_DataAttachment_Widget) UnmarshalJSON(data []byte) error {
+	var w schedule_Attachment_DataAttachment_WidgetWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := schedule_Attachment_DataAttachment_WidgetFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type schedule_Attachment_PageAttachmentWire struct {
+	PageSelection Schedule_Attachment_PageAttachment_PageSelection `json:"page_selection,omitempty"`
+	PageIds       []string                                         `json:"page_ids,omitempty"`
+}
+
+func schedule_Attachment_PageAttachmentToWire(v *Schedule_Attachment_PageAttachment) (*schedule_Attachment_PageAttachmentWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &schedule_Attachment_PageAttachmentWire{
+		PageSelection: v.PageSelection,
+		PageIds:       v.PageIds,
+	}, nil
+}
+
+func schedule_Attachment_PageAttachmentFromWire(w *schedule_Attachment_PageAttachmentWire) (*Schedule_Attachment_PageAttachment, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &Schedule_Attachment_PageAttachment{
+		PageSelection: w.PageSelection,
+		PageIds:       w.PageIds,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v Schedule_Attachment_PageAttachment) MarshalJSON() ([]byte, error) {
+	w, err := schedule_Attachment_PageAttachmentToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *Schedule_Attachment_PageAttachment) UnmarshalJSON(data []byte) error {
+	var w schedule_Attachment_PageAttachmentWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := schedule_Attachment_PageAttachmentFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type schedule_FilterWire struct {
+	PageId    *string `json:"page_id,omitempty"`
+	WidgetId  *string `json:"widget_id,omitempty"`
+	Value     *string `json:"value,omitempty"`
+	IsExclude *bool   `json:"is_exclude,omitempty"`
+}
+
+func schedule_FilterToWire(v *Schedule_Filter) (*schedule_FilterWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &schedule_FilterWire{
+		PageId:    v.PageId,
+		WidgetId:  v.WidgetId,
+		Value:     v.Value,
+		IsExclude: v.IsExclude,
+	}, nil
+}
+
+func schedule_FilterFromWire(w *schedule_FilterWire) (*Schedule_Filter, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &Schedule_Filter{
+		PageId:    w.PageId,
+		WidgetId:  w.WidgetId,
+		Value:     w.Value,
+		IsExclude: w.IsExclude,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v Schedule_Filter) MarshalJSON() ([]byte, error) {
+	w, err := schedule_FilterToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *Schedule_Filter) UnmarshalJSON(data []byte) error {
+	var w schedule_FilterWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := schedule_FilterFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type scheduleCreateWire struct {
-	ScheduleId   *string             `json:"schedule_id,omitempty"`
-	DashboardId  *string             `json:"dashboard_id,omitempty"`
-	CronSchedule *cronScheduleWire   `json:"cron_schedule,omitempty"`
-	PauseStatus  SchedulePauseStatus `json:"pause_status,omitempty"`
-	DisplayName  *string             `json:"display_name,omitempty"`
-	CreateTime   *types.Time         `json:"create_time,omitempty"`
-	UpdateTime   *types.Time         `json:"update_time,omitempty"`
-	WarehouseId  *string             `json:"warehouse_id,omitempty"`
+	ScheduleId    *string                  `json:"schedule_id,omitempty"`
+	DashboardId   *string                  `json:"dashboard_id,omitempty"`
+	CronSchedule  *cronScheduleWire        `json:"cron_schedule,omitempty"`
+	PauseStatus   SchedulePauseStatus      `json:"pause_status,omitempty"`
+	DisplayName   *string                  `json:"display_name,omitempty"`
+	CreateTime    *types.Time              `json:"create_time,omitempty"`
+	UpdateTime    *types.Time              `json:"update_time,omitempty"`
+	WarehouseId   *string                  `json:"warehouse_id,omitempty"`
+	CustomSubject *string                  `json:"custom_subject,omitempty"`
+	Attachment    *schedule_AttachmentWire `json:"attachment,omitempty"`
+	Filters       []schedule_FilterWire    `json:"filters,omitempty"`
 }
 
 func scheduleCreateToWire(v *ScheduleCreate) (*scheduleCreateWire, error) {
@@ -1630,15 +1936,26 @@ func scheduleCreateToWire(v *ScheduleCreate) (*scheduleCreateWire, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "ScheduleCreate.CronSchedule", err)
 	}
+	attachmentWireValue, err := schedule_AttachmentToWire(v.Attachment)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ScheduleCreate.Attachment", err)
+	}
+	filtersWireValue, err := convertSlice(v.Filters, schedule_FilterToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ScheduleCreate.Filters", err)
+	}
 	return &scheduleCreateWire{
-		ScheduleId:   v.ScheduleId,
-		DashboardId:  v.DashboardId,
-		CronSchedule: cronScheduleWireValue,
-		PauseStatus:  v.PauseStatus,
-		DisplayName:  v.DisplayName,
-		CreateTime:   v.CreateTime,
-		UpdateTime:   v.UpdateTime,
-		WarehouseId:  v.WarehouseId,
+		ScheduleId:    v.ScheduleId,
+		DashboardId:   v.DashboardId,
+		CronSchedule:  cronScheduleWireValue,
+		PauseStatus:   v.PauseStatus,
+		DisplayName:   v.DisplayName,
+		CreateTime:    v.CreateTime,
+		UpdateTime:    v.UpdateTime,
+		WarehouseId:   v.WarehouseId,
+		CustomSubject: v.CustomSubject,
+		Attachment:    attachmentWireValue,
+		Filters:       filtersWireValue,
 	}, nil
 }
 
@@ -1650,15 +1967,26 @@ func scheduleCreateFromWire(w *scheduleCreateWire) (*ScheduleCreate, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "ScheduleCreate.CronSchedule", err)
 	}
+	attachmentPublicValue, err := schedule_AttachmentFromWire(w.Attachment)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ScheduleCreate.Attachment", err)
+	}
+	filtersPublicValue, err := convertSlice(w.Filters, schedule_FilterFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ScheduleCreate.Filters", err)
+	}
 	return &ScheduleCreate{
-		ScheduleId:   w.ScheduleId,
-		DashboardId:  w.DashboardId,
-		CronSchedule: cronSchedulePublicValue,
-		PauseStatus:  w.PauseStatus,
-		DisplayName:  w.DisplayName,
-		CreateTime:   w.CreateTime,
-		UpdateTime:   w.UpdateTime,
-		WarehouseId:  w.WarehouseId,
+		ScheduleId:    w.ScheduleId,
+		DashboardId:   w.DashboardId,
+		CronSchedule:  cronSchedulePublicValue,
+		PauseStatus:   w.PauseStatus,
+		DisplayName:   w.DisplayName,
+		CreateTime:    w.CreateTime,
+		UpdateTime:    w.UpdateTime,
+		WarehouseId:   w.WarehouseId,
+		CustomSubject: w.CustomSubject,
+		Attachment:    attachmentPublicValue,
+		Filters:       filtersPublicValue,
 	}, nil
 }
 

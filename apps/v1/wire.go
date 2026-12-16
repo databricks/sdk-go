@@ -2019,7 +2019,7 @@ func (v *AppResourceUcSecurable) UnmarshalJSON(data []byte) error {
 }
 
 type appThumbnailWire struct {
-	Thumbnail []byte `json:"thumbnail,omitempty"`
+	Thumbnail []byte `json:"thumbnail,omitzero"`
 }
 
 func appThumbnailToWire(v *AppThumbnail) (*appThumbnailWire, error) {

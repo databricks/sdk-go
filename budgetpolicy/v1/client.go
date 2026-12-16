@@ -89,6 +89,8 @@ func (c *internalClient) CreateBudgetPolicy(ctx context.Context, req CreateBudge
 	if wireReq.RequestId == nil || *wireReq.RequestId == "" {
 		wireReq.RequestId = new(generateRequestID())
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -129,7 +131,7 @@ func (c *internalClient) CreateBudgetPolicy(ctx context.Context, req CreateBudge
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -138,7 +140,7 @@ func (c *internalClient) CreateBudgetPolicy(ctx context.Context, req CreateBudge
 			return err
 		}
 		var wireResp budgetPolicyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = budgetPolicyFromWire(&wireResp)
@@ -252,7 +254,7 @@ func (c *internalClient) GetBudgetPolicy(ctx context.Context, req GetBudgetPolic
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -261,7 +263,7 @@ func (c *internalClient) GetBudgetPolicy(ctx context.Context, req GetBudgetPolic
 			return err
 		}
 		var wireResp budgetPolicyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = budgetPolicyFromWire(&wireResp)
@@ -332,7 +334,7 @@ func (c *internalClient) ListBudgetPolicies(ctx context.Context, req ListBudgetP
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -341,7 +343,7 @@ func (c *internalClient) ListBudgetPolicies(ctx context.Context, req ListBudgetP
 			return err
 		}
 		var wireResp listBudgetPoliciesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listBudgetPoliciesResponseFromWire(&wireResp)
@@ -454,7 +456,7 @@ func (c *internalClient) UpdateBudgetPolicy(ctx context.Context, req UpdateBudge
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -463,7 +465,7 @@ func (c *internalClient) UpdateBudgetPolicy(ctx context.Context, req UpdateBudge
 			return err
 		}
 		var wireResp budgetPolicyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = budgetPolicyFromWire(&wireResp)

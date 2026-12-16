@@ -86,6 +86,8 @@ func (c *internalClient) CreateAccountGroup(ctx context.Context, req CreateAccou
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -126,7 +128,7 @@ func (c *internalClient) CreateAccountGroup(ctx context.Context, req CreateAccou
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -135,7 +137,7 @@ func (c *internalClient) CreateAccountGroup(ctx context.Context, req CreateAccou
 			return err
 		}
 		var wireResp accountGroupWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountGroupFromWire(&wireResp)
@@ -249,7 +251,7 @@ func (c *internalClient) GetAccountGroup(ctx context.Context, req GetAccountGrou
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -258,7 +260,7 @@ func (c *internalClient) GetAccountGroup(ctx context.Context, req GetAccountGrou
 			return err
 		}
 		var wireResp accountGroupWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountGroupFromWire(&wireResp)
@@ -342,7 +344,7 @@ func (c *internalClient) ListAccountGroups(ctx context.Context, req ListAccountG
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -351,7 +353,7 @@ func (c *internalClient) ListAccountGroups(ctx context.Context, req ListAccountG
 			return err
 		}
 		var wireResp listAccountGroupsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAccountGroupsResponseFromWire(&wireResp)
@@ -420,6 +422,9 @@ func (c *internalClient) PatchAccountGroup(ctx context.Context, req PatchAccount
 	if err != nil {
 		return err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return err
@@ -487,6 +492,9 @@ func (c *internalClient) UpdateAccountGroup(ctx context.Context, req UpdateAccou
 	if err != nil {
 		return err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return err
@@ -555,6 +563,8 @@ func (c *internalClient) CreateAccountServicePrincipal(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -595,7 +605,7 @@ func (c *internalClient) CreateAccountServicePrincipal(ctx context.Context, req 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -604,7 +614,7 @@ func (c *internalClient) CreateAccountServicePrincipal(ctx context.Context, req 
 			return err
 		}
 		var wireResp accountServicePrincipalWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountServicePrincipalFromWire(&wireResp)
@@ -718,7 +728,7 @@ func (c *internalClient) GetAccountServicePrincipal(ctx context.Context, req Get
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -727,7 +737,7 @@ func (c *internalClient) GetAccountServicePrincipal(ctx context.Context, req Get
 			return err
 		}
 		var wireResp accountServicePrincipalWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountServicePrincipalFromWire(&wireResp)
@@ -807,7 +817,7 @@ func (c *internalClient) ListAccountServicePrincipals(ctx context.Context, req L
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -816,7 +826,7 @@ func (c *internalClient) ListAccountServicePrincipals(ctx context.Context, req L
 			return err
 		}
 		var wireResp listAccountServicePrincipalsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAccountServicePrincipalsResponseFromWire(&wireResp)
@@ -886,6 +896,9 @@ func (c *internalClient) PatchAccountServicePrincipal(ctx context.Context, req P
 	if err != nil {
 		return err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return err
@@ -955,6 +968,9 @@ func (c *internalClient) UpdateAccountServicePrincipal(ctx context.Context, req 
 	if err != nil {
 		return err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return err
@@ -1024,6 +1040,8 @@ func (c *internalClient) CreateAccountUser(ctx context.Context, req CreateAccoun
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1064,7 +1082,7 @@ func (c *internalClient) CreateAccountUser(ctx context.Context, req CreateAccoun
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1073,7 +1091,7 @@ func (c *internalClient) CreateAccountUser(ctx context.Context, req CreateAccoun
 			return err
 		}
 		var wireResp accountUserWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountUserFromWire(&wireResp)
@@ -1215,7 +1233,7 @@ func (c *internalClient) GetAccountUser(ctx context.Context, req GetAccountUserR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1224,7 +1242,7 @@ func (c *internalClient) GetAccountUser(ctx context.Context, req GetAccountUserR
 			return err
 		}
 		var wireResp accountUserWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = accountUserFromWire(&wireResp)
@@ -1304,7 +1322,7 @@ func (c *internalClient) ListAccountUsers(ctx context.Context, req ListAccountUs
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1313,7 +1331,7 @@ func (c *internalClient) ListAccountUsers(ctx context.Context, req ListAccountUs
 			return err
 		}
 		var wireResp listAccountUsersResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAccountUsersResponseFromWire(&wireResp)
@@ -1384,6 +1402,9 @@ func (c *internalClient) PatchAccountUser(ctx context.Context, req PatchAccountU
 	if err != nil {
 		return err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return err
@@ -1453,6 +1474,9 @@ func (c *internalClient) UpdateAccountUser(ctx context.Context, req UpdateAccoun
 	if err != nil {
 		return err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return err
@@ -1555,7 +1579,7 @@ func (c *internalClient) Me(ctx context.Context, req MeRequest, opts ...call.Opt
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1564,7 +1588,7 @@ func (c *internalClient) Me(ctx context.Context, req MeRequest, opts ...call.Opt
 			return err
 		}
 		var wireResp userWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = userFromWire(&wireResp)
@@ -1622,7 +1646,7 @@ func (c *internalClient) CreateGroup(ctx context.Context, req CreateGroupRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1631,7 +1655,7 @@ func (c *internalClient) CreateGroup(ctx context.Context, req CreateGroupRequest
 			return err
 		}
 		var wireResp groupWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = groupFromWire(&wireResp)
@@ -1737,7 +1761,7 @@ func (c *internalClient) GetGroup(ctx context.Context, req GetGroupRequest, opts
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1746,7 +1770,7 @@ func (c *internalClient) GetGroup(ctx context.Context, req GetGroupRequest, opts
 			return err
 		}
 		var wireResp groupWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = groupFromWire(&wireResp)
@@ -1820,7 +1844,7 @@ func (c *internalClient) ListGroups(ctx context.Context, req ListGroupsRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1829,7 +1853,7 @@ func (c *internalClient) ListGroups(ctx context.Context, req ListGroupsRequest, 
 			return err
 		}
 		var wireResp listGroupsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listGroupsResponseFromWire(&wireResp)
@@ -1897,6 +1921,8 @@ func (c *internalClient) PatchGroup(ctx context.Context, req PatchGroupRequest, 
 	if err != nil {
 		return err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return err
@@ -1960,6 +1986,8 @@ func (c *internalClient) UpdateGroup(ctx context.Context, req UpdateGroupRequest
 	if err != nil {
 		return err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return err
@@ -2059,7 +2087,7 @@ func (c *internalClient) CreateServicePrincipal(ctx context.Context, req CreateS
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2068,7 +2096,7 @@ func (c *internalClient) CreateServicePrincipal(ctx context.Context, req CreateS
 			return err
 		}
 		var wireResp servicePrincipalWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = servicePrincipalFromWire(&wireResp)
@@ -2175,7 +2203,7 @@ func (c *internalClient) GetServicePrincipal(ctx context.Context, req GetService
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2184,7 +2212,7 @@ func (c *internalClient) GetServicePrincipal(ctx context.Context, req GetService
 			return err
 		}
 		var wireResp servicePrincipalWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = servicePrincipalFromWire(&wireResp)
@@ -2258,7 +2286,7 @@ func (c *internalClient) ListServicePrincipals(ctx context.Context, req ListServ
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2267,7 +2295,7 @@ func (c *internalClient) ListServicePrincipals(ctx context.Context, req ListServ
 			return err
 		}
 		var wireResp listServicePrincipalResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listServicePrincipalResponseFromWire(&wireResp)
@@ -2336,6 +2364,8 @@ func (c *internalClient) PatchServicePrincipal(ctx context.Context, req PatchSer
 	if err != nil {
 		return err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return err
@@ -2401,6 +2431,8 @@ func (c *internalClient) UpdateServicePrincipal(ctx context.Context, req UpdateS
 	if err != nil {
 		return err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return err
@@ -2501,7 +2533,7 @@ func (c *internalClient) CreateUser(ctx context.Context, req CreateUserRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2510,7 +2542,7 @@ func (c *internalClient) CreateUser(ctx context.Context, req CreateUserRequest, 
 			return err
 		}
 		var wireResp userWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = userFromWire(&wireResp)
@@ -2611,7 +2643,7 @@ func (c *internalClient) GetPermissionLevels(ctx context.Context, req GetPasswor
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2620,7 +2652,7 @@ func (c *internalClient) GetPermissionLevels(ctx context.Context, req GetPasswor
 			return err
 		}
 		var wireResp getPasswordPermissionLevelsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getPasswordPermissionLevelsResponseFromWire(&wireResp)
@@ -2668,7 +2700,7 @@ func (c *internalClient) GetPermissions(ctx context.Context, req GetPasswordPerm
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2677,7 +2709,7 @@ func (c *internalClient) GetPermissions(ctx context.Context, req GetPasswordPerm
 			return err
 		}
 		var wireResp passwordPermissionsWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = passwordPermissionsFromWire(&wireResp)
@@ -2757,7 +2789,7 @@ func (c *internalClient) GetUser(ctx context.Context, req GetUserRequest, opts .
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2766,7 +2798,7 @@ func (c *internalClient) GetUser(ctx context.Context, req GetUserRequest, opts .
 			return err
 		}
 		var wireResp userWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = userFromWire(&wireResp)
@@ -2840,7 +2872,7 @@ func (c *internalClient) ListUsers(ctx context.Context, req ListUsersRequest, op
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2849,7 +2881,7 @@ func (c *internalClient) ListUsers(ctx context.Context, req ListUsersRequest, op
 			return err
 		}
 		var wireResp listUsersResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listUsersResponseFromWire(&wireResp)
@@ -2919,6 +2951,8 @@ func (c *internalClient) PatchUser(ctx context.Context, req PatchUserRequest, op
 	if err != nil {
 		return err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return err
@@ -3019,7 +3053,7 @@ func (c *internalClient) SetPermissions(ctx context.Context, req PasswordPermiss
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3028,7 +3062,7 @@ func (c *internalClient) SetPermissions(ctx context.Context, req PasswordPermiss
 			return err
 		}
 		var wireResp passwordPermissionsWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = passwordPermissionsFromWire(&wireResp)
@@ -3086,7 +3120,7 @@ func (c *internalClient) UpdatePermissions(ctx context.Context, req PasswordPerm
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3095,7 +3129,7 @@ func (c *internalClient) UpdatePermissions(ctx context.Context, req PasswordPerm
 			return err
 		}
 		var wireResp passwordPermissionsWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = passwordPermissionsFromWire(&wireResp)
@@ -3119,6 +3153,8 @@ func (c *internalClient) UpdateUser(ctx context.Context, req UpdateUserRequest, 
 	if err != nil {
 		return err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return err

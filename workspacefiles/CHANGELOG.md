@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.9.0 (2026-12-16)
+
+### Bug Fixes
+* Send `ImportRequest.Content` set to an empty value, `[]byte{}`, as `""` in the request. Before, the SDK left it out of the request, as it still does for a `nil` `Content`.
+
 ## Release v0.8.0 (2026-12-14)
 
 ### API Changes

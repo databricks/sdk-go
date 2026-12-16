@@ -1,5 +1,13 @@
 # Version changelog
 
+## Release v0.10.0 (2026-12-16)
+
+### API Changes
+* Add `DeltaSharingSecureConnectEnablement` and `CleanRoomSecureConnectEnablement` fields for [v1.GetMetastoreSummaryResponse](https://pkg.go.dev/github.com/databricks/sdk-go/uc/metastores/v1#GetMetastoreSummaryResponse).
+* Add `DeltaSharingSecureConnectEnablement` and `CleanRoomSecureConnectEnablement` fields for [v1.MetastoreInfo](https://pkg.go.dev/github.com/databricks/sdk-go/uc/metastores/v1#MetastoreInfo).
+* Add `DeltaSharingSecureConnectEnablement` and `CleanRoomSecureConnectEnablement` fields for [v1.UpdateAccountsMetastore](https://pkg.go.dev/github.com/databricks/sdk-go/uc/metastores/v1#UpdateAccountsMetastore).
+* Add `DeltaSharingSecureConnectEnablement` and `CleanRoomSecureConnectEnablement` fields for [v1.UpdateMetastoreRequest](https://pkg.go.dev/github.com/databricks/sdk-go/uc/metastores/v1#UpdateMetastoreRequest).
+
 ## Release v0.9.0 (2026-12-10)
 
 ## Release v0.8.0 (2026-12-02)

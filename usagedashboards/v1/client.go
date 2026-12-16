@@ -87,6 +87,8 @@ func (c *internalClient) CreateBillingUsageDashboard(ctx context.Context, req Cr
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -127,7 +129,7 @@ func (c *internalClient) CreateBillingUsageDashboard(ctx context.Context, req Cr
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -136,7 +138,7 @@ func (c *internalClient) CreateBillingUsageDashboard(ctx context.Context, req Cr
 			return err
 		}
 		var wireResp createBillingUsageDashboardResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createBillingUsageDashboardResponseFromWire(&wireResp)
@@ -203,7 +205,7 @@ func (c *internalClient) GetBillingUsageDashboard(ctx context.Context, req GetBi
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -212,7 +214,7 @@ func (c *internalClient) GetBillingUsageDashboard(ctx context.Context, req GetBi
 			return err
 		}
 		var wireResp getBillingUsageDashboardResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getBillingUsageDashboardResponseFromWire(&wireResp)

@@ -189,7 +189,7 @@ func (c *internalClient) ListWorkspacePermissionAssignments(ctx context.Context,
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -198,7 +198,7 @@ func (c *internalClient) ListWorkspacePermissionAssignments(ctx context.Context,
 			return err
 		}
 		var wireResp listWorkspacePermissionAssignmentsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listWorkspacePermissionAssignmentsResponseFromWire(&wireResp)
@@ -258,7 +258,7 @@ func (c *internalClient) ListWorkspacePermissions(ctx context.Context, req ListW
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -267,7 +267,7 @@ func (c *internalClient) ListWorkspacePermissions(ctx context.Context, req ListW
 			return err
 		}
 		var wireResp listWorkspacePermissionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listWorkspacePermissionsResponseFromWire(&wireResp)
@@ -291,6 +291,10 @@ func (c *internalClient) UpdateWorkspacePermissionAssignment(ctx context.Context
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
+	wireReq.WorkspaceId = nil
+	wireReq.PrincipalId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -342,7 +346,7 @@ func (c *internalClient) UpdateWorkspacePermissionAssignment(ctx context.Context
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -351,7 +355,7 @@ func (c *internalClient) UpdateWorkspacePermissionAssignment(ctx context.Context
 			return err
 		}
 		var wireResp workspacePermissionAssignmentOutputWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = workspacePermissionAssignmentOutputFromWire(&wireResp)
@@ -416,7 +420,7 @@ func (c *internalClient) GetRuleSet(ctx context.Context, req GetRuleSetRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -425,7 +429,7 @@ func (c *internalClient) GetRuleSet(ctx context.Context, req GetRuleSetRequest, 
 			return err
 		}
 		var wireResp ruleSetWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = ruleSetFromWire(&wireResp)
@@ -487,7 +491,7 @@ func (c *internalClient) GetRuleSetProxy(ctx context.Context, req GetRuleSetRequ
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -496,7 +500,7 @@ func (c *internalClient) GetRuleSetProxy(ctx context.Context, req GetRuleSetRequ
 			return err
 		}
 		var wireResp ruleSetWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = ruleSetFromWire(&wireResp)
@@ -558,7 +562,7 @@ func (c *internalClient) ListAssignableRolesForResource(ctx context.Context, req
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -567,7 +571,7 @@ func (c *internalClient) ListAssignableRolesForResource(ctx context.Context, req
 			return err
 		}
 		var wireResp listAssignableRolesForResourceResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAssignableRolesForResourceResponseFromWire(&wireResp)
@@ -626,7 +630,7 @@ func (c *internalClient) ListAssignableRolesForResourceProxy(ctx context.Context
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -635,7 +639,7 @@ func (c *internalClient) ListAssignableRolesForResourceProxy(ctx context.Context
 			return err
 		}
 		var wireResp listAssignableRolesForResourceResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAssignableRolesForResourceResponseFromWire(&wireResp)
@@ -660,6 +664,8 @@ func (c *internalClient) UpdateRuleSet(ctx context.Context, req UpdateRuleSetReq
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -700,7 +706,7 @@ func (c *internalClient) UpdateRuleSet(ctx context.Context, req UpdateRuleSetReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -709,7 +715,7 @@ func (c *internalClient) UpdateRuleSet(ctx context.Context, req UpdateRuleSetReq
 			return err
 		}
 		var wireResp ruleSetWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = ruleSetFromWire(&wireResp)
@@ -768,7 +774,7 @@ func (c *internalClient) UpdateRuleSetProxy(ctx context.Context, req UpdateRuleS
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -777,7 +783,7 @@ func (c *internalClient) UpdateRuleSetProxy(ctx context.Context, req UpdateRuleS
 			return err
 		}
 		var wireResp ruleSetWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = ruleSetFromWire(&wireResp)
@@ -838,7 +844,7 @@ func (c *internalClient) CreateRestrictedSharingGroup(ctx context.Context, req C
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -847,7 +853,7 @@ func (c *internalClient) CreateRestrictedSharingGroup(ctx context.Context, req C
 			return err
 		}
 		var wireResp restrictedSharingGroupWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = restrictedSharingGroupFromWire(&wireResp)
@@ -955,7 +961,7 @@ func (c *internalClient) GetRestrictedSharingGroup(ctx context.Context, req GetR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -964,7 +970,7 @@ func (c *internalClient) GetRestrictedSharingGroup(ctx context.Context, req GetR
 			return err
 		}
 		var wireResp restrictedSharingGroupWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = restrictedSharingGroupFromWire(&wireResp)
@@ -1022,7 +1028,7 @@ func (c *internalClient) ListRestrictedSharingGroups(ctx context.Context, req Li
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1031,7 +1037,7 @@ func (c *internalClient) ListRestrictedSharingGroups(ctx context.Context, req Li
 			return err
 		}
 		var wireResp listRestrictedSharingGroupsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listRestrictedSharingGroupsResponseFromWire(&wireResp)
@@ -1129,7 +1135,7 @@ func (c *internalClient) MigratePermissions(ctx context.Context, req MigratePerm
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1138,7 +1144,7 @@ func (c *internalClient) MigratePermissions(ctx context.Context, req MigratePerm
 			return err
 		}
 		var wireResp migratePermissionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = migratePermissionsResponseFromWire(&wireResp)
@@ -1199,7 +1205,7 @@ func (c *internalClient) GetObjectPermissions(ctx context.Context, req GetObject
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1208,7 +1214,7 @@ func (c *internalClient) GetObjectPermissions(ctx context.Context, req GetObject
 			return err
 		}
 		var wireResp permissionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = permissionsResponseFromWire(&wireResp)
@@ -1269,7 +1275,7 @@ func (c *internalClient) ListPermissionLevels(ctx context.Context, req ListPermi
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1278,7 +1284,7 @@ func (c *internalClient) ListPermissionLevels(ctx context.Context, req ListPermi
 			return err
 		}
 		var wireResp listPermissionLevelsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listPermissionLevelsResponseFromWire(&wireResp)
@@ -1304,6 +1310,9 @@ func (c *internalClient) SetObjectPermissions(ctx context.Context, req SetObject
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.RequestObjectType = nil
+	wireReq.RequestObjectId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1352,7 +1361,7 @@ func (c *internalClient) SetObjectPermissions(ctx context.Context, req SetObject
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1361,7 +1370,7 @@ func (c *internalClient) SetObjectPermissions(ctx context.Context, req SetObject
 			return err
 		}
 		var wireResp permissionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = permissionsResponseFromWire(&wireResp)
@@ -1386,6 +1395,9 @@ func (c *internalClient) UpdateObjectPermissions(ctx context.Context, req Update
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.RequestObjectType = nil
+	wireReq.RequestObjectId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1434,7 +1446,7 @@ func (c *internalClient) UpdateObjectPermissions(ctx context.Context, req Update
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1443,7 +1455,7 @@ func (c *internalClient) UpdateObjectPermissions(ctx context.Context, req Update
 			return err
 		}
 		var wireResp permissionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = permissionsResponseFromWire(&wireResp)
@@ -1514,7 +1526,7 @@ func (c *internalClient) CheckPolicy(ctx context.Context, req CheckPolicyRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1523,7 +1535,7 @@ func (c *internalClient) CheckPolicy(ctx context.Context, req CheckPolicyRequest
 			return err
 		}
 		var wireResp checkPolicyResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = checkPolicyResponseFromWire(&wireResp)

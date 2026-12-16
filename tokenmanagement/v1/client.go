@@ -117,7 +117,7 @@ func (c *internalClient) CreateOnBehalfOfToken(ctx context.Context, req CreateOn
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -126,7 +126,7 @@ func (c *internalClient) CreateOnBehalfOfToken(ctx context.Context, req CreateOn
 			return err
 		}
 		var wireResp createOnBehalfOfTokenResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createOnBehalfOfTokenResponseFromWire(&wireResp)
@@ -237,7 +237,7 @@ func (c *internalClient) GetToken(ctx context.Context, req GetTokenRequest, opts
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -246,7 +246,7 @@ func (c *internalClient) GetToken(ctx context.Context, req GetTokenRequest, opts
 			return err
 		}
 		var wireResp getTokenResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getTokenResponseFromWire(&wireResp)
@@ -303,7 +303,7 @@ func (c *internalClient) ListTokens(ctx context.Context, req ListTokensRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -312,7 +312,7 @@ func (c *internalClient) ListTokens(ctx context.Context, req ListTokensRequest, 
 			return err
 		}
 		var wireResp listTokensResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listTokensResponseFromWire(&wireResp)
@@ -333,6 +333,10 @@ func (c *internalClient) UpdateToken(ctx context.Context, req UpdateTokenRequest
 	wireReq, err := updateTokenRequestToWire(&req)
 	if err != nil {
 		return nil, err
+	}
+	// A body of "*" leaves out the fields that the path holds.
+	if wireReq.Token != nil {
+		wireReq.Token.TokenId = nil
 	}
 	body, err := json.Marshal(wireReq)
 	if err != nil {
@@ -376,7 +380,7 @@ func (c *internalClient) UpdateToken(ctx context.Context, req UpdateTokenRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -385,7 +389,7 @@ func (c *internalClient) UpdateToken(ctx context.Context, req UpdateTokenRequest
 			return err
 		}
 		var wireResp adminTokenInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = adminTokenInfoFromWire(&wireResp)

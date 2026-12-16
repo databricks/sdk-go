@@ -1651,8 +1651,9 @@ type IngressNetworkPolicy_PrivateIngressRule struct {
 	Label *string
 }
 
-// The origin of a private access request, identified by the endpoint through
-// which the request arrives..
+// A private access rule matches requests that arrive through a private
+// endpoint, or requests from the Databricks Slack App or Teams App that reach
+// the workspace through Databricks' own network..
 type IngressNetworkPolicy_PrivateRequestOrigin struct {
 	Source isIngressNetworkPolicy_PrivateRequestOrigin_Source
 }

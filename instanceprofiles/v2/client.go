@@ -243,7 +243,7 @@ func (c *internalClient) ListInstanceProfiles(ctx context.Context, req ListInsta
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -252,7 +252,7 @@ func (c *internalClient) ListInstanceProfiles(ctx context.Context, req ListInsta
 			return err
 		}
 		var wireResp listInstanceProfilesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listInstanceProfilesResponseFromWire(&wireResp)

@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.31.0 (2026-12-16)
+
+### API Changes
+* Add `MaxRowsPerSecond` field for [v1.StreamingMode](https://pkg.go.dev/github.com/databricks/sdk-go/features/v1#StreamingMode).
+
 ## Release v0.30.0 (2026-12-10)
 
 ### API Changes

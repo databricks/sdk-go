@@ -83,6 +83,8 @@ func (c *internalClient) Query(ctx context.Context, req QueryEndpointRequest, op
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -134,7 +136,7 @@ func (c *internalClient) Query(ctx context.Context, req QueryEndpointRequest, op
 			return err
 		}
 		var wireResp queryEndpointResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = queryEndpointResponseFromWire(&wireResp)

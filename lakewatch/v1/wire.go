@@ -570,6 +570,332 @@ func (v *CommonConfig) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type contentLibraryRuleWire struct {
+	Name              *string                         `json:"name,omitempty"`
+	ContentResourceId *string                         `json:"content_resource_id,omitempty"`
+	Resource          *string                         `json:"resource,omitempty"`
+	RuleType          ContentLibraryRule_RuleType     `json:"rule_type,omitempty"`
+	DisplayName       *string                         `json:"display_name,omitempty"`
+	Severity          *string                         `json:"severity,omitempty"`
+	MitreTactics      []string                        `json:"mitre_tactics,omitempty"`
+	MitreTechniqueIds []string                        `json:"mitre_technique_ids,omitempty"`
+	ParserIds         []string                        `json:"parser_ids,omitempty"`
+	Template          *contentLibraryRuleTemplateWire `json:"template,omitempty"`
+	MitreTechniques   []string                        `json:"mitre_techniques,omitempty"`
+	Revision          *int                            `json:"revision,omitempty"`
+	ReleaseNotes      *string                         `json:"release_notes,omitempty"`
+}
+
+func contentLibraryRuleToWire(v *ContentLibraryRule) (*contentLibraryRuleWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	templateWireValue, err := contentLibraryRuleTemplateToWire(v.Template)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ContentLibraryRule.Template", err)
+	}
+	return &contentLibraryRuleWire{
+		Name:              v.Name,
+		ContentResourceId: v.ContentResourceId,
+		Resource:          v.Resource,
+		RuleType:          v.RuleType,
+		DisplayName:       v.DisplayName,
+		Severity:          v.Severity,
+		MitreTactics:      v.MitreTactics,
+		MitreTechniqueIds: v.MitreTechniqueIds,
+		ParserIds:         v.ParserIds,
+		Template:          templateWireValue,
+		MitreTechniques:   v.MitreTechniques,
+		Revision:          v.Revision,
+		ReleaseNotes:      v.ReleaseNotes,
+	}, nil
+}
+
+func contentLibraryRuleFromWire(w *contentLibraryRuleWire) (*ContentLibraryRule, error) {
+	if w == nil {
+		return nil, nil
+	}
+	templatePublicValue, err := contentLibraryRuleTemplateFromWire(w.Template)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ContentLibraryRule.Template", err)
+	}
+	return &ContentLibraryRule{
+		Name:              w.Name,
+		ContentResourceId: w.ContentResourceId,
+		Resource:          w.Resource,
+		RuleType:          w.RuleType,
+		DisplayName:       w.DisplayName,
+		Severity:          w.Severity,
+		MitreTactics:      w.MitreTactics,
+		MitreTechniqueIds: w.MitreTechniqueIds,
+		ParserIds:         w.ParserIds,
+		Template:          templatePublicValue,
+		MitreTechniques:   w.MitreTechniques,
+		Revision:          w.Revision,
+		ReleaseNotes:      w.ReleaseNotes,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ContentLibraryRule) MarshalJSON() ([]byte, error) {
+	w, err := contentLibraryRuleToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ContentLibraryRule) UnmarshalJSON(data []byte) error {
+	var w contentLibraryRuleWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := contentLibraryRuleFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type contentLibraryRuleTemplateWire struct {
+	CatalogName             *string                                     `json:"catalog_name,omitempty"`
+	SchemaName              *string                                     `json:"schema_name,omitempty"`
+	Fidelity                RuleFidelity                                `json:"fidelity,omitempty"`
+	Schedule                *ruleScheduleWire                           `json:"schedule,omitempty"`
+	Batch                   *ruleInputBatchWire                         `json:"batch,omitempty"`
+	Streaming               *ruleInputStreamingWire                     `json:"streaming,omitempty"`
+	Output                  *ruleOutputWire                             `json:"output,omitempty"`
+	TableParameters         map[string]contentLibraryTableParameterWire `json:"table_parameters,omitempty"`
+	Description             *string                                     `json:"description,omitempty"`
+	Category                *string                                     `json:"category,omitempty"`
+	Objective               *string                                     `json:"objective,omitempty"`
+	Mitre                   []ruleMitreMappingWire                      `json:"mitre,omitempty"`
+	References              []string                                    `json:"references,omitempty"`
+	Runbook                 *string                                     `json:"runbook,omitempty"`
+	Annotations             map[string]string                           `json:"annotations,omitempty"`
+	Deduplication           RuleDeduplication                           `json:"deduplication,omitempty"`
+	DeduplicationTimeWindow *string                                     `json:"deduplication_time_window,omitempty"`
+	Timerange               *ruleTimeRangeWire                          `json:"timerange,omitempty"`
+	SuppressUntilTime       *types.Time                                 `json:"suppress_until_time,omitempty"`
+}
+
+func contentLibraryRuleTemplateToWire(v *ContentLibraryRuleTemplate) (*contentLibraryRuleTemplateWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	scheduleWireValue, err := ruleScheduleToWire(v.Schedule)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ContentLibraryRuleTemplate.Schedule", err)
+	}
+	outputWireValue, err := ruleOutputToWire(v.Output)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ContentLibraryRuleTemplate.Output", err)
+	}
+	tableParametersWireValue, err := convertMap(v.TableParameters, contentLibraryTableParameterToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ContentLibraryRuleTemplate.TableParameters", err)
+	}
+	mitreWireValue, err := convertSlice(v.Mitre, ruleMitreMappingToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ContentLibraryRuleTemplate.Mitre", err)
+	}
+	timerangeWireValue, err := ruleTimeRangeToWire(v.Timerange)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ContentLibraryRuleTemplate.Timerange", err)
+	}
+	var sourceBatchWire *ruleInputBatchWire
+	var sourceStreamingWire *ruleInputStreamingWire
+	switch value := v.Source.(type) {
+	case nil:
+	case *ContentLibraryRuleTemplate_Source_Batch:
+		if value != nil {
+			sourceBatchConverted, err := ruleInputBatchToWire(&value.Batch)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "ContentLibraryRuleTemplate.Source.Batch", err)
+			}
+			sourceBatchWire = sourceBatchConverted
+		}
+	case *ContentLibraryRuleTemplate_Source_Streaming:
+		if value != nil {
+			sourceStreamingConverted, err := ruleInputStreamingToWire(&value.Streaming)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "ContentLibraryRuleTemplate.Source.Streaming", err)
+			}
+			sourceStreamingWire = sourceStreamingConverted
+		}
+	default:
+		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "ContentLibraryRuleTemplate.Source", value)
+	}
+	return &contentLibraryRuleTemplateWire{
+		CatalogName:             v.CatalogName,
+		SchemaName:              v.SchemaName,
+		Fidelity:                v.Fidelity,
+		Schedule:                scheduleWireValue,
+		Batch:                   sourceBatchWire,
+		Streaming:               sourceStreamingWire,
+		Output:                  outputWireValue,
+		TableParameters:         tableParametersWireValue,
+		Description:             v.Description,
+		Category:                v.Category,
+		Objective:               v.Objective,
+		Mitre:                   mitreWireValue,
+		References:              v.References,
+		Runbook:                 v.Runbook,
+		Annotations:             v.Annotations,
+		Deduplication:           v.Deduplication,
+		DeduplicationTimeWindow: v.DeduplicationTimeWindow,
+		Timerange:               timerangeWireValue,
+		SuppressUntilTime:       v.SuppressUntilTime,
+	}, nil
+}
+
+func contentLibraryRuleTemplateFromWire(w *contentLibraryRuleTemplateWire) (*ContentLibraryRuleTemplate, error) {
+	if w == nil {
+		return nil, nil
+	}
+	sourceMembers := 0
+	if w.Batch != nil {
+		sourceMembers++
+	}
+	if w.Streaming != nil {
+		sourceMembers++
+	}
+	if sourceMembers > 1 {
+		return nil, fmt.Errorf("%s: multiple oneof members set", "ContentLibraryRuleTemplate.Source")
+	}
+	schedulePublicValue, err := ruleScheduleFromWire(w.Schedule)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ContentLibraryRuleTemplate.Schedule", err)
+	}
+	outputPublicValue, err := ruleOutputFromWire(w.Output)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ContentLibraryRuleTemplate.Output", err)
+	}
+	tableParametersPublicValue, err := convertMap(w.TableParameters, contentLibraryTableParameterFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ContentLibraryRuleTemplate.TableParameters", err)
+	}
+	mitrePublicValue, err := convertSlice(w.Mitre, ruleMitreMappingFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ContentLibraryRuleTemplate.Mitre", err)
+	}
+	timerangePublicValue, err := ruleTimeRangeFromWire(w.Timerange)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ContentLibraryRuleTemplate.Timerange", err)
+	}
+	var sourceSelection isContentLibraryRuleTemplate_Source
+	switch {
+	case w.Batch != nil:
+		sourceBatchConverted, err := ruleInputBatchFromWire(w.Batch)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "ContentLibraryRuleTemplate.Source.Batch", err)
+		}
+		sourceSelection = &ContentLibraryRuleTemplate_Source_Batch{Batch: *sourceBatchConverted}
+	case w.Streaming != nil:
+		sourceStreamingConverted, err := ruleInputStreamingFromWire(w.Streaming)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "ContentLibraryRuleTemplate.Source.Streaming", err)
+		}
+		sourceSelection = &ContentLibraryRuleTemplate_Source_Streaming{Streaming: *sourceStreamingConverted}
+	}
+	return &ContentLibraryRuleTemplate{
+		CatalogName:             w.CatalogName,
+		SchemaName:              w.SchemaName,
+		Fidelity:                w.Fidelity,
+		Schedule:                schedulePublicValue,
+		Output:                  outputPublicValue,
+		TableParameters:         tableParametersPublicValue,
+		Description:             w.Description,
+		Category:                w.Category,
+		Objective:               w.Objective,
+		Mitre:                   mitrePublicValue,
+		References:              w.References,
+		Runbook:                 w.Runbook,
+		Annotations:             w.Annotations,
+		Deduplication:           w.Deduplication,
+		DeduplicationTimeWindow: w.DeduplicationTimeWindow,
+		Timerange:               timerangePublicValue,
+		SuppressUntilTime:       w.SuppressUntilTime,
+		Source:                  sourceSelection,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ContentLibraryRuleTemplate) MarshalJSON() ([]byte, error) {
+	w, err := contentLibraryRuleTemplateToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ContentLibraryRuleTemplate) UnmarshalJSON(data []byte) error {
+	var w contentLibraryRuleTemplateWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := contentLibraryRuleTemplateFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type contentLibraryTableParameterWire struct {
+	DisplayName *string  `json:"display_name,omitempty"`
+	ParserIds   []string `json:"parser_ids,omitempty"`
+}
+
+func contentLibraryTableParameterToWire(v *ContentLibraryTableParameter) (*contentLibraryTableParameterWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &contentLibraryTableParameterWire{
+		DisplayName: v.DisplayName,
+		ParserIds:   v.ParserIds,
+	}, nil
+}
+
+func contentLibraryTableParameterFromWire(w *contentLibraryTableParameterWire) (*ContentLibraryTableParameter, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ContentLibraryTableParameter{
+		DisplayName: w.DisplayName,
+		ParserIds:   w.ParserIds,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ContentLibraryTableParameter) MarshalJSON() ([]byte, error) {
+	w, err := contentLibraryTableParameterToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ContentLibraryTableParameter) UnmarshalJSON(data []byte) error {
+	var w contentLibraryTableParameterWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := contentLibraryTableParameterFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type contentPackReferenceWire struct {
 	Uuid    *string `json:"uuid,omitempty"`
 	Version *string `json:"version,omitempty"`
@@ -2339,6 +2665,52 @@ func (v *GetCommonConfigRequest) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type getContentLibraryRuleRequestWire struct {
+	Name *string `json:"name,omitempty"`
+}
+
+func getContentLibraryRuleRequestToWire(v *GetContentLibraryRuleRequest) (*getContentLibraryRuleRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &getContentLibraryRuleRequestWire{
+		Name: v.Name,
+	}, nil
+}
+
+func getContentLibraryRuleRequestFromWire(w *getContentLibraryRuleRequestWire) (*GetContentLibraryRuleRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &GetContentLibraryRuleRequest{
+		Name: w.Name,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v GetContentLibraryRuleRequest) MarshalJSON() ([]byte, error) {
+	w, err := getContentLibraryRuleRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *GetContentLibraryRuleRequest) UnmarshalJSON(data []byte) error {
+	var w getContentLibraryRuleRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := getContentLibraryRuleRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type getDatasourceConfigRequestWire struct {
 	Name *string `json:"name,omitempty"`
 }
@@ -2930,6 +3302,112 @@ func (v *ListBuiltinParsersResponse) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := listBuiltinParsersResponseFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type listContentLibraryRulesRequestWire struct {
+	PageSize  *int    `json:"page_size,omitempty"`
+	PageToken *string `json:"page_token,omitempty"`
+}
+
+func listContentLibraryRulesRequestToWire(v *ListContentLibraryRulesRequest) (*listContentLibraryRulesRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &listContentLibraryRulesRequestWire{
+		PageSize:  v.PageSize,
+		PageToken: v.PageToken,
+	}, nil
+}
+
+func listContentLibraryRulesRequestFromWire(w *listContentLibraryRulesRequestWire) (*ListContentLibraryRulesRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ListContentLibraryRulesRequest{
+		PageSize:  w.PageSize,
+		PageToken: w.PageToken,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ListContentLibraryRulesRequest) MarshalJSON() ([]byte, error) {
+	w, err := listContentLibraryRulesRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ListContentLibraryRulesRequest) UnmarshalJSON(data []byte) error {
+	var w listContentLibraryRulesRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := listContentLibraryRulesRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type listContentLibraryRulesResponseWire struct {
+	ContentLibraryRules []contentLibraryRuleWire `json:"content_library_rules,omitempty"`
+	NextPageToken       *string                  `json:"next_page_token,omitempty"`
+}
+
+func listContentLibraryRulesResponseToWire(v *ListContentLibraryRulesResponse) (*listContentLibraryRulesResponseWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	contentLibraryRulesWireValue, err := convertSlice(v.ContentLibraryRules, contentLibraryRuleToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ListContentLibraryRulesResponse.ContentLibraryRules", err)
+	}
+	return &listContentLibraryRulesResponseWire{
+		ContentLibraryRules: contentLibraryRulesWireValue,
+		NextPageToken:       v.NextPageToken,
+	}, nil
+}
+
+func listContentLibraryRulesResponseFromWire(w *listContentLibraryRulesResponseWire) (*ListContentLibraryRulesResponse, error) {
+	if w == nil {
+		return nil, nil
+	}
+	contentLibraryRulesPublicValue, err := convertSlice(w.ContentLibraryRules, contentLibraryRuleFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ListContentLibraryRulesResponse.ContentLibraryRules", err)
+	}
+	return &ListContentLibraryRulesResponse{
+		ContentLibraryRules: contentLibraryRulesPublicValue,
+		NextPageToken:       w.NextPageToken,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ListContentLibraryRulesResponse) MarshalJSON() ([]byte, error) {
+	w, err := listContentLibraryRulesResponseToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ListContentLibraryRulesResponse) UnmarshalJSON(data []byte) error {
+	var w listContentLibraryRulesResponseWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := listContentLibraryRulesResponseFromWire(&w)
 	if err != nil {
 		return err
 	}
@@ -5569,6 +6047,21 @@ func convertSlice[T, W any](s []T, conv func(*T) (*W, error)) ([]W, error) {
 			return nil, fmt.Errorf("element %d: %w", i, err)
 		}
 		out[i] = *converted
+	}
+	return out, nil
+}
+
+func convertMap[K comparable, V, W any](m map[K]V, conv func(*V) (*W, error)) (map[K]W, error) {
+	if m == nil {
+		return nil, nil
+	}
+	out := make(map[K]W, len(m))
+	for k, v := range m {
+		converted, err := conv(&v)
+		if err != nil {
+			return nil, fmt.Errorf("key %v: %w", k, err)
+		}
+		out[k] = *converted
 	}
 	return out, nil
 }

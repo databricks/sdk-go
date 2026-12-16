@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"reflect"
 	"testing"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 type fieldMaskRecursiveTestModel struct {
@@ -55,17 +57,19 @@ type fieldMaskPartialEditionMetadataTest struct {
 	*fieldMaskMalformedWrapperTest
 }
 
-func TestValidateFieldMaskPaths(t *testing.T) {
+func TestResolveFieldMaskPaths(t *testing.T) {
 	pointerRoot := reflect.TypeOf(&struct{}{})
 	testCases := []struct {
 		name    string
 		root    reflect.Type
 		paths   []string
+		want    []string
 		wantErr string
 	}{
 		{
 			name: "empty",
 			root: reflect.TypeOf(struct{}{}),
+			want: []string{},
 		},
 		{
 			name: "flat",
@@ -73,6 +77,7 @@ func TestValidateFieldMaskPaths(t *testing.T) {
 				Name string `fieldmask:"name"`
 			}{}),
 			paths: []string{"name"},
+			want:  []string{"name"},
 		},
 		{
 			name: "nested",
@@ -82,11 +87,13 @@ func TestValidateFieldMaskPaths(t *testing.T) {
 				} `fieldmask:"child"`
 			}{}),
 			paths: []string{"child.name"},
+			want:  []string{"child.name"},
 		},
 		{
 			name:  "recursive",
 			root:  reflect.TypeFor[fieldMaskRecursiveTestModel](),
 			paths: []string{"related.related.title"},
+			want:  []string{"related.related.title"},
 		},
 		{
 			name: "oneof",
@@ -95,6 +102,7 @@ func TestValidateFieldMaskPaths(t *testing.T) {
 				_       [0]fieldMaskEditionMetadataTest `fieldmask_oneof:"Edition"`
 			}{}),
 			paths: []string{"printed_edition.printer", "digital_uri"},
+			want:  []string{"printed_edition.printer", "digital_uri"},
 		},
 		{
 			name: "terminal fields",
@@ -107,6 +115,7 @@ func TestValidateFieldMaskPaths(t *testing.T) {
 				} `fieldmask:"custom"`
 			}{}),
 			paths: []string{"scalar", "array", "map", "custom"},
+			want:  []string{"scalar", "array", "map", "custom"},
 		},
 		{
 			name: "non-snake tag",
@@ -114,6 +123,16 @@ func TestValidateFieldMaskPaths(t *testing.T) {
 				Legacy string `fieldmask:"legacyName"`
 			}{}),
 			paths: []string{"legacyName"},
+			want:  []string{"legacyName"},
+		},
+		{
+			name: "duplicate paths keep input order",
+			root: reflect.TypeOf(struct {
+				Name  string `fieldmask:"name"`
+				Title string `fieldmask:"title"`
+			}{}),
+			paths: []string{"title", "name", "title"},
+			want:  []string{"title", "name", "title"},
 		},
 		{
 			name: "duplicate tag keeps first field",
@@ -181,6 +200,7 @@ func TestValidateFieldMaskPaths(t *testing.T) {
 				_       [0]fieldMaskPartialEditionMetadataTest `fieldmask_oneof:"Edition"`
 			}{}),
 			paths: []string{"printed_edition.printer"},
+			want:  []string{"printed_edition.printer"},
 		},
 		{
 			name: "partially usable oneof omits malformed wrapper",
@@ -197,6 +217,7 @@ func TestValidateFieldMaskPaths(t *testing.T) {
 				Name string `fieldmask:"name"`
 			}{}),
 			paths: []string{"*"},
+			want:  []string{"*"},
 		},
 		{
 			name: "wildcard path segment",
@@ -276,18 +297,21 @@ func TestValidateFieldMaskPaths(t *testing.T) {
 
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
-			err := validateFieldMaskPaths(testCase.root, testCase.paths)
-			if testCase.wantErr == "" {
-				if err != nil {
-					t.Fatalf("validateFieldMaskPaths() returned error: %v", err)
+			got, err := resolveFieldMaskPaths(testCase.root, testCase.paths)
+			if testCase.wantErr != "" {
+				if err == nil {
+					t.Fatalf("resolveFieldMaskPaths(%q) = %q, want error %q", testCase.paths, got, testCase.wantErr)
+				}
+				if got := err.Error(); got != testCase.wantErr {
+					t.Errorf("resolveFieldMaskPaths(%q) error = %q, want %q", testCase.paths, got, testCase.wantErr)
 				}
 				return
 			}
-			if err == nil {
-				t.Fatal("validateFieldMaskPaths() returned nil error")
+			if err != nil {
+				t.Fatalf("resolveFieldMaskPaths(%q) returned error: %v", testCase.paths, err)
 			}
-			if got := err.Error(); got != testCase.wantErr {
-				t.Errorf("validateFieldMaskPaths() error = %q, want %q", got, testCase.wantErr)
+			if diff := cmp.Diff(testCase.want, got); diff != "" {
+				t.Errorf("resolveFieldMaskPaths(%q) mismatch (-want +got):\n%s", testCase.paths, diff)
 			}
 		})
 	}

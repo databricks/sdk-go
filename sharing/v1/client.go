@@ -152,7 +152,7 @@ func (c *internalClient) CreateFederationPolicy(ctx context.Context, req CreateF
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -161,7 +161,7 @@ func (c *internalClient) CreateFederationPolicy(ctx context.Context, req CreateF
 			return err
 		}
 		var wireResp federationPolicyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = federationPolicyFromWire(&wireResp)
@@ -219,7 +219,7 @@ func (c *internalClient) CreateProvider(ctx context.Context, req CreateProviderR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -228,7 +228,7 @@ func (c *internalClient) CreateProvider(ctx context.Context, req CreateProviderR
 			return err
 		}
 		var wireResp providerInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = providerInfoFromWire(&wireResp)
@@ -287,7 +287,7 @@ func (c *internalClient) CreateRecipient(ctx context.Context, req CreateRecipien
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -296,7 +296,7 @@ func (c *internalClient) CreateRecipient(ctx context.Context, req CreateRecipien
 			return err
 		}
 		var wireResp recipientInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = recipientInfoFromWire(&wireResp)
@@ -355,7 +355,7 @@ func (c *internalClient) CreateShare(ctx context.Context, req CreateShareRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -364,7 +364,7 @@ func (c *internalClient) CreateShare(ctx context.Context, req CreateShareRequest
 			return err
 		}
 		var wireResp shareInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = shareInfoFromWire(&wireResp)
@@ -710,7 +710,7 @@ func (c *internalClient) GetFederationPolicy(ctx context.Context, req GetFederat
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -719,7 +719,7 @@ func (c *internalClient) GetFederationPolicy(ctx context.Context, req GetFederat
 			return err
 		}
 		var wireResp federationPolicyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = federationPolicyFromWire(&wireResp)
@@ -774,7 +774,7 @@ func (c *internalClient) GetProvider(ctx context.Context, req GetProviderRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -783,7 +783,7 @@ func (c *internalClient) GetProvider(ctx context.Context, req GetProviderRequest
 			return err
 		}
 		var wireResp providerInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = providerInfoFromWire(&wireResp)
@@ -838,7 +838,7 @@ func (c *internalClient) GetRecipient(ctx context.Context, req GetRecipientReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -847,7 +847,7 @@ func (c *internalClient) GetRecipient(ctx context.Context, req GetRecipientReque
 			return err
 		}
 		var wireResp recipientInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = recipientInfoFromWire(&wireResp)
@@ -908,7 +908,7 @@ func (c *internalClient) GetShare(ctx context.Context, req GetShareRequest, opts
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -917,10 +917,90 @@ func (c *internalClient) GetShare(ctx context.Context, req GetShareRequest, opts
 			return err
 		}
 		var wireResp shareInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = shareInfoFromWire(&wireResp)
+		if err != nil {
+			return err
+		}
+		return nil
+	}
+
+	if err := c.executeCall(ctx, call, opts); err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// Lists the global distribution status of every asset in a share for one
+// region. Requires the same privileges as GetShare.
+func (c *internalClient) ListAssetGlobalDistributionStatuses(ctx context.Context, req ListAssetGlobalDistributionStatusesRequest, opts ...call.Option) (*ListAssetGlobalDistributionStatusesResponse, error) {
+	wireReq, err := listAssetGlobalDistributionStatusesRequestToWire(&req)
+	if err != nil {
+		return nil, err
+	}
+
+	headers := http.Header{}
+	if c.workspaceID != "" {
+		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
+	}
+
+	baseURL, err := url.Parse(c.host)
+	if err != nil {
+		return nil, err
+	}
+	pb := pathBuilder{}
+	pb.literal("/api/2.1/data-sharing/shares/")
+	if req.ShareName == nil {
+		return nil, fmt.Errorf("path parameter %q is required", "share_name")
+	}
+	pb.singleSegment(*req.ShareName)
+	pb.literal("/asset-global-distribution-statuses")
+	baseURL.Path, baseURL.RawPath = pb.build()
+	queryParams := url.Values{}
+	if err := addQueryValue(queryParams, "cloud", wireReq.Cloud); err != nil {
+		return nil, err
+	}
+	if err := addQueryValue(queryParams, "region", wireReq.Region); err != nil {
+		return nil, err
+	}
+	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
+		return nil, err
+	}
+	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
+		return nil, err
+	}
+	baseURL.RawQuery = queryParams.Encode()
+	urlStr := baseURL.String()
+
+	var resp *ListAssetGlobalDistributionStatusesResponse
+
+	call := func(ctx context.Context) error {
+		httpReq, err := newHTTPRequest(ctx, httpRequestOptions{
+			Method:      "GET",
+			URL:         urlStr,
+			Credentials: c.credentials,
+			UserAgent:   c.userAgent,
+			Headers:     headers,
+		})
+		if err != nil {
+			return err
+		}
+
+		respBody, _, err := executeHTTPCall(httpCallOptions{
+			req:    httpReq,
+			client: c.httpClient,
+			logger: c.logger,
+		})
+		if err != nil {
+			return err
+		}
+		var wireResp listAssetGlobalDistributionStatusesResponseWire
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
+			return err
+		}
+		resp, err = listAssetGlobalDistributionStatusesResponseFromWire(&wireResp)
 		if err != nil {
 			return err
 		}
@@ -983,7 +1063,7 @@ func (c *internalClient) ListFederationPolicies(ctx context.Context, req ListFed
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -992,7 +1072,7 @@ func (c *internalClient) ListFederationPolicies(ctx context.Context, req ListFed
 			return err
 		}
 		var wireResp listFederationPoliciesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listFederationPoliciesResponseFromWire(&wireResp)
@@ -1047,6 +1127,86 @@ func (c *internalClient) ListFederationPoliciesIter(ctx context.Context, req Lis
 			pageReq.PageToken = resp.NextPageToken
 		}
 	}
+}
+
+// Lists the global distribution status of every table and view in a share the
+// caller receives, as copied to the caller's metastore region. Requires the
+// same privileges as GetProvider.
+func (c *internalClient) ListProviderShareAssetGlobalDistributionStatuses(ctx context.Context, req ListProviderShareAssetGlobalDistributionStatusesRequest, opts ...call.Option) (*ListProviderShareAssetGlobalDistributionStatusesResponse, error) {
+	wireReq, err := listProviderShareAssetGlobalDistributionStatusesRequestToWire(&req)
+	if err != nil {
+		return nil, err
+	}
+
+	headers := http.Header{}
+	if c.workspaceID != "" {
+		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
+	}
+
+	baseURL, err := url.Parse(c.host)
+	if err != nil {
+		return nil, err
+	}
+	pb := pathBuilder{}
+	pb.literal("/api/2.1/data-sharing/providers/")
+	if req.ProviderName == nil {
+		return nil, fmt.Errorf("path parameter %q is required", "provider_name")
+	}
+	pb.singleSegment(*req.ProviderName)
+	pb.literal("/shares/")
+	if req.ShareName == nil {
+		return nil, fmt.Errorf("path parameter %q is required", "share_name")
+	}
+	pb.singleSegment(*req.ShareName)
+	pb.literal("/asset-global-distribution-statuses")
+	baseURL.Path, baseURL.RawPath = pb.build()
+	queryParams := url.Values{}
+	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
+		return nil, err
+	}
+	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
+		return nil, err
+	}
+	baseURL.RawQuery = queryParams.Encode()
+	urlStr := baseURL.String()
+
+	var resp *ListProviderShareAssetGlobalDistributionStatusesResponse
+
+	call := func(ctx context.Context) error {
+		httpReq, err := newHTTPRequest(ctx, httpRequestOptions{
+			Method:      "GET",
+			URL:         urlStr,
+			Credentials: c.credentials,
+			UserAgent:   c.userAgent,
+			Headers:     headers,
+		})
+		if err != nil {
+			return err
+		}
+
+		respBody, _, err := executeHTTPCall(httpCallOptions{
+			req:    httpReq,
+			client: c.httpClient,
+			logger: c.logger,
+		})
+		if err != nil {
+			return err
+		}
+		var wireResp listProviderShareAssetGlobalDistributionStatusesResponseWire
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
+			return err
+		}
+		resp, err = listProviderShareAssetGlobalDistributionStatusesResponseFromWire(&wireResp)
+		if err != nil {
+			return err
+		}
+		return nil
+	}
+
+	if err := c.executeCall(ctx, call, opts); err != nil {
+		return nil, err
+	}
+	return resp, nil
 }
 
 // Get arrays of assets associated with a specified provider's share. The caller
@@ -1111,7 +1271,7 @@ func (c *internalClient) ListProviderShareAssets(ctx context.Context, req ListPr
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1120,7 +1280,7 @@ func (c *internalClient) ListProviderShareAssets(ctx context.Context, req ListPr
 			return err
 		}
 		var wireResp listProviderShareAssetsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listProviderShareAssetsResponseFromWire(&wireResp)
@@ -1185,7 +1345,7 @@ func (c *internalClient) ListProviderShares(ctx context.Context, req ListProvide
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1194,7 +1354,7 @@ func (c *internalClient) ListProviderShares(ctx context.Context, req ListProvide
 			return err
 		}
 		var wireResp listProviderSharesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listProviderSharesResponseFromWire(&wireResp)
@@ -1300,7 +1460,7 @@ func (c *internalClient) ListProviders(ctx context.Context, req ListProvidersReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1309,7 +1469,7 @@ func (c *internalClient) ListProviders(ctx context.Context, req ListProvidersReq
 			return err
 		}
 		var wireResp listProvidersResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listProvidersResponseFromWire(&wireResp)
@@ -1416,7 +1576,7 @@ func (c *internalClient) ListRecipientSharePermissions(ctx context.Context, req 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1425,7 +1585,7 @@ func (c *internalClient) ListRecipientSharePermissions(ctx context.Context, req 
 			return err
 		}
 		var wireResp getRecipientSharePermissionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getRecipientSharePermissionsResponseFromWire(&wireResp)
@@ -1470,6 +1630,9 @@ func (c *internalClient) ListRecipients(ctx context.Context, req ListRecipientsR
 	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
 		return nil, err
 	}
+	if err := addQueryValue(queryParams, "parent_recipient_name", wireReq.ParentRecipientName); err != nil {
+		return nil, err
+	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
 
@@ -1487,7 +1650,7 @@ func (c *internalClient) ListRecipients(ctx context.Context, req ListRecipientsR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1496,7 +1659,7 @@ func (c *internalClient) ListRecipients(ctx context.Context, req ListRecipientsR
 			return err
 		}
 		var wireResp listRecipientsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listRecipientsResponseFromWire(&wireResp)
@@ -1553,6 +1716,80 @@ func (c *internalClient) ListRecipientsIter(ctx context.Context, req ListRecipie
 	}
 }
 
+// Lists the regions a share is distributed to. Requires the same privileges as
+// GetShare.
+func (c *internalClient) ListShareGlobalDistributionRegions(ctx context.Context, req ListShareGlobalDistributionRegionsRequest, opts ...call.Option) (*ListShareGlobalDistributionRegionsResponse, error) {
+	wireReq, err := listShareGlobalDistributionRegionsRequestToWire(&req)
+	if err != nil {
+		return nil, err
+	}
+
+	headers := http.Header{}
+	if c.workspaceID != "" {
+		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
+	}
+
+	baseURL, err := url.Parse(c.host)
+	if err != nil {
+		return nil, err
+	}
+	pb := pathBuilder{}
+	pb.literal("/api/2.1/data-sharing/shares/")
+	if req.ShareName == nil {
+		return nil, fmt.Errorf("path parameter %q is required", "share_name")
+	}
+	pb.singleSegment(*req.ShareName)
+	pb.literal("/global-distribution-regions")
+	baseURL.Path, baseURL.RawPath = pb.build()
+	queryParams := url.Values{}
+	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
+		return nil, err
+	}
+	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
+		return nil, err
+	}
+	baseURL.RawQuery = queryParams.Encode()
+	urlStr := baseURL.String()
+
+	var resp *ListShareGlobalDistributionRegionsResponse
+
+	call := func(ctx context.Context) error {
+		httpReq, err := newHTTPRequest(ctx, httpRequestOptions{
+			Method:      "GET",
+			URL:         urlStr,
+			Credentials: c.credentials,
+			UserAgent:   c.userAgent,
+			Headers:     headers,
+		})
+		if err != nil {
+			return err
+		}
+
+		respBody, _, err := executeHTTPCall(httpCallOptions{
+			req:    httpReq,
+			client: c.httpClient,
+			logger: c.logger,
+		})
+		if err != nil {
+			return err
+		}
+		var wireResp listShareGlobalDistributionRegionsResponseWire
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
+			return err
+		}
+		resp, err = listShareGlobalDistributionRegionsResponseFromWire(&wireResp)
+		if err != nil {
+			return err
+		}
+		return nil
+	}
+
+	if err := c.executeCall(ctx, call, opts); err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
 // Gets the permissions for a data share from the metastore. The caller must
 // have the USE_SHARE privilege on the metastore or be the owner of the share.
 func (c *internalClient) ListSharePermissions(ctx context.Context, req ListSharePermissionsRequest, opts ...call.Option) (*GetSharePermissionsResponse, error) {
@@ -1602,7 +1839,7 @@ func (c *internalClient) ListSharePermissions(ctx context.Context, req ListShare
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1611,7 +1848,7 @@ func (c *internalClient) ListSharePermissions(ctx context.Context, req ListShare
 			return err
 		}
 		var wireResp getSharePermissionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getSharePermissionsResponseFromWire(&wireResp)
@@ -1671,7 +1908,7 @@ func (c *internalClient) ListShares(ctx context.Context, req ListSharesRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1680,7 +1917,7 @@ func (c *internalClient) ListShares(ctx context.Context, req ListSharesRequest, 
 			return err
 		}
 		var wireResp listSharesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSharesResponseFromWire(&wireResp)
@@ -1737,6 +1974,82 @@ func (c *internalClient) ListSharesIter(ctx context.Context, req ListSharesReque
 	}
 }
 
+// Starts an on-demand Global Distribution refresh for a share. Returns once the
+// refresh is accepted, without waiting for it to finish.
+func (c *internalClient) RefreshShareGlobalDistribution(ctx context.Context, req RefreshShareGlobalDistributionRequest, opts ...call.Option) (*RefreshShareGlobalDistributionResponse, error) {
+	wireReq, err := refreshShareGlobalDistributionRequestToWire(&req)
+	if err != nil {
+		return nil, err
+	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
+	body, err := json.Marshal(wireReq)
+	if err != nil {
+		return nil, err
+	}
+
+	headers := http.Header{}
+	headers.Set("Content-Type", "application/json")
+	if c.workspaceID != "" {
+		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
+	}
+
+	baseURL, err := url.Parse(c.host)
+	if err != nil {
+		return nil, err
+	}
+	pb := pathBuilder{}
+	pb.literal("/api/2.1/unity-catalog/")
+	if req.Name == nil {
+		return nil, fmt.Errorf("path parameter %q is required", "name")
+	}
+	pb.singleSegment(*req.Name)
+	pb.literal("/refresh-global-distribution")
+	baseURL.Path, baseURL.RawPath = pb.build()
+	queryParams := url.Values{}
+	baseURL.RawQuery = queryParams.Encode()
+	urlStr := baseURL.String()
+
+	var resp *RefreshShareGlobalDistributionResponse
+
+	call := func(ctx context.Context) error {
+		httpReq, err := newHTTPRequest(ctx, httpRequestOptions{
+			Method:      "POST",
+			URL:         urlStr,
+			Credentials: c.credentials,
+			UserAgent:   c.userAgent,
+			Headers:     headers,
+			Body:        bytes.NewBuffer(body),
+		})
+		if err != nil {
+			return err
+		}
+
+		respBody, _, err := executeHTTPCall(httpCallOptions{
+			req:    httpReq,
+			client: c.httpClient,
+			logger: c.logger,
+		})
+		if err != nil {
+			return err
+		}
+		var wireResp refreshShareGlobalDistributionResponseWire
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
+			return err
+		}
+		resp, err = refreshShareGlobalDistributionResponseFromWire(&wireResp)
+		if err != nil {
+			return err
+		}
+		return nil
+	}
+
+	if err := c.executeCall(ctx, call, opts); err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
 // Retrieve access token with an activation url. This is a public API without
 // any authentication.
 func (c *internalClient) RetrieveAccessToken(ctx context.Context, req RetrieveTokenRequest, opts ...call.Option) (*RetrieveTokenResponse, error) {
@@ -1775,7 +2088,7 @@ func (c *internalClient) RetrieveAccessToken(ctx context.Context, req RetrieveTo
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1784,7 +2097,7 @@ func (c *internalClient) RetrieveAccessToken(ctx context.Context, req RetrieveTo
 			return err
 		}
 		var wireResp retrieveTokenResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = retrieveTokenResponseFromWire(&wireResp)
@@ -1811,6 +2124,8 @@ func (c *internalClient) RotateRecipientToken(ctx context.Context, req RotateRec
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1853,7 +2168,7 @@ func (c *internalClient) RotateRecipientToken(ctx context.Context, req RotateRec
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1862,7 +2177,7 @@ func (c *internalClient) RotateRecipientToken(ctx context.Context, req RotateRec
 			return err
 		}
 		var wireResp recipientInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = recipientInfoFromWire(&wireResp)
@@ -1887,6 +2202,8 @@ func (c *internalClient) UpdateProvider(ctx context.Context, req UpdateProviderR
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.NameArg = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1928,7 +2245,7 @@ func (c *internalClient) UpdateProvider(ctx context.Context, req UpdateProviderR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1937,7 +2254,7 @@ func (c *internalClient) UpdateProvider(ctx context.Context, req UpdateProviderR
 			return err
 		}
 		var wireResp providerInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = providerInfoFromWire(&wireResp)
@@ -1962,6 +2279,8 @@ func (c *internalClient) UpdateRecipient(ctx context.Context, req UpdateRecipien
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.NameArg = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -2003,7 +2322,7 @@ func (c *internalClient) UpdateRecipient(ctx context.Context, req UpdateRecipien
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2012,7 +2331,7 @@ func (c *internalClient) UpdateRecipient(ctx context.Context, req UpdateRecipien
 			return err
 		}
 		var wireResp recipientInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = recipientInfoFromWire(&wireResp)
@@ -2045,6 +2364,8 @@ func (c *internalClient) UpdateShare(ctx context.Context, req UpdateShareRequest
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.NameArg = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -2086,7 +2407,7 @@ func (c *internalClient) UpdateShare(ctx context.Context, req UpdateShareRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2095,7 +2416,7 @@ func (c *internalClient) UpdateShare(ctx context.Context, req UpdateShareRequest
 			return err
 		}
 		var wireResp shareInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = shareInfoFromWire(&wireResp)
@@ -2122,6 +2443,8 @@ func (c *internalClient) UpdateSharePermissions(ctx context.Context, req UpdateS
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -2164,7 +2487,7 @@ func (c *internalClient) UpdateSharePermissions(ctx context.Context, req UpdateS
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2173,7 +2496,7 @@ func (c *internalClient) UpdateSharePermissions(ctx context.Context, req UpdateS
 			return err
 		}
 		var wireResp updateSharePermissionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = updateSharePermissionsResponseFromWire(&wireResp)

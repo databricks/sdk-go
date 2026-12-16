@@ -119,7 +119,7 @@ func (c *internalClient) CreateOnlineStore(ctx context.Context, req CreateOnline
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -128,7 +128,7 @@ func (c *internalClient) CreateOnlineStore(ctx context.Context, req CreateOnline
 			return err
 		}
 		var wireResp onlineStoreWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = onlineStoreFromWire(&wireResp)
@@ -287,7 +287,7 @@ func (c *internalClient) GetOnlineStore(ctx context.Context, req GetOnlineStoreR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -296,7 +296,7 @@ func (c *internalClient) GetOnlineStore(ctx context.Context, req GetOnlineStoreR
 			return err
 		}
 		var wireResp onlineStoreWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = onlineStoreFromWire(&wireResp)
@@ -353,7 +353,7 @@ func (c *internalClient) ListOnlineStores(ctx context.Context, req ListOnlineSto
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -362,7 +362,7 @@ func (c *internalClient) ListOnlineStores(ctx context.Context, req ListOnlineSto
 			return err
 		}
 		var wireResp listOnlineStoresResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listOnlineStoresResponseFromWire(&wireResp)
@@ -425,6 +425,8 @@ func (c *internalClient) PublishTable(ctx context.Context, req PublishTableReque
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.SourceTableName = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -467,7 +469,7 @@ func (c *internalClient) PublishTable(ctx context.Context, req PublishTableReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -476,7 +478,7 @@ func (c *internalClient) PublishTable(ctx context.Context, req PublishTableReque
 			return err
 		}
 		var wireResp publishTableResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = publishTableResponseFromWire(&wireResp)
@@ -546,7 +548,7 @@ func (c *internalClient) UpdateOnlineStore(ctx context.Context, req UpdateOnline
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -555,7 +557,7 @@ func (c *internalClient) UpdateOnlineStore(ctx context.Context, req UpdateOnline
 			return err
 		}
 		var wireResp onlineStoreWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = onlineStoreFromWire(&wireResp)

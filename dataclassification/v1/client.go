@@ -129,7 +129,7 @@ func (c *internalClient) CreateCatalogConfig(ctx context.Context, req CreateCata
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -138,7 +138,7 @@ func (c *internalClient) CreateCatalogConfig(ctx context.Context, req CreateCata
 			return err
 		}
 		var wireResp catalogConfigWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = catalogConfigFromWire(&wireResp)
@@ -248,7 +248,7 @@ func (c *internalClient) GetCatalogConfig(ctx context.Context, req GetCatalogCon
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -257,7 +257,7 @@ func (c *internalClient) GetCatalogConfig(ctx context.Context, req GetCatalogCon
 			return err
 		}
 		var wireResp catalogConfigWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = catalogConfigFromWire(&wireResp)
@@ -289,6 +289,8 @@ func (c *internalClient) RescanCatalog(ctx context.Context, req RescanCatalogReq
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -404,7 +406,7 @@ func (c *internalClient) UpdateCatalogConfig(ctx context.Context, req UpdateCata
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -413,7 +415,7 @@ func (c *internalClient) UpdateCatalogConfig(ctx context.Context, req UpdateCata
 			return err
 		}
 		var wireResp catalogConfigWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = catalogConfigFromWire(&wireResp)

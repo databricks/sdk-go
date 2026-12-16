@@ -85,6 +85,9 @@ func (c *internalClient) CancelStatement(ctx context.Context, req CancelStatemen
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.WarehouseId = nil
+	wireReq.StatementId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -205,6 +208,8 @@ func (c *internalClient) ExecuteStatement(ctx context.Context, req ExecuteStatem
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.WarehouseId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -247,7 +252,7 @@ func (c *internalClient) ExecuteStatement(ctx context.Context, req ExecuteStatem
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -256,7 +261,7 @@ func (c *internalClient) ExecuteStatement(ctx context.Context, req ExecuteStatem
 			return err
 		}
 		var wireResp statementResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = statementResponseFromWire(&wireResp)
@@ -326,7 +331,7 @@ func (c *internalClient) GetResultData(ctx context.Context, req GetResultDataReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -335,7 +340,7 @@ func (c *internalClient) GetResultData(ctx context.Context, req GetResultDataReq
 			return err
 		}
 		var wireResp resultDataWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = resultDataFromWire(&wireResp)
@@ -403,7 +408,7 @@ func (c *internalClient) GetStatementResult(ctx context.Context, req GetStatemen
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -412,7 +417,7 @@ func (c *internalClient) GetStatementResult(ctx context.Context, req GetStatemen
 			return err
 		}
 		var wireResp statementResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = statementResponseFromWire(&wireResp)

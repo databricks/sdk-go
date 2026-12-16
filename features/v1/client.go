@@ -123,7 +123,7 @@ func (c *internalClient) backfillFeaturesBase(ctx context.Context, req BackfillF
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -132,7 +132,7 @@ func (c *internalClient) backfillFeaturesBase(ctx context.Context, req BackfillF
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -295,7 +295,7 @@ func (c *internalClient) BatchCreateMaterializedFeatures(ctx context.Context, re
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -304,7 +304,7 @@ func (c *internalClient) BatchCreateMaterializedFeatures(ctx context.Context, re
 			return err
 		}
 		var wireResp batchCreateMaterializedFeaturesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = batchCreateMaterializedFeaturesResponseFromWire(&wireResp)
@@ -326,6 +326,8 @@ func (c *internalClient) cancelOperation(ctx context.Context, req CancelOperatio
 	if err != nil {
 		return err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return err
@@ -426,7 +428,7 @@ func (c *internalClient) CreateFeature(ctx context.Context, req CreateFeatureReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -435,7 +437,7 @@ func (c *internalClient) CreateFeature(ctx context.Context, req CreateFeatureReq
 			return err
 		}
 		var wireResp featureWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = featureFromWire(&wireResp)
@@ -492,7 +494,7 @@ func (c *internalClient) CreateFeatureSpec(ctx context.Context, req CreateFeatur
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -501,7 +503,7 @@ func (c *internalClient) CreateFeatureSpec(ctx context.Context, req CreateFeatur
 			return err
 		}
 		var wireResp featureSpecWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = featureSpecFromWire(&wireResp)
@@ -560,7 +562,7 @@ func (c *internalClient) CreateKafkaConfig(ctx context.Context, req CreateKafkaC
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -569,7 +571,7 @@ func (c *internalClient) CreateKafkaConfig(ctx context.Context, req CreateKafkaC
 			return err
 		}
 		var wireResp kafkaConfigWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = kafkaConfigFromWire(&wireResp)
@@ -632,7 +634,7 @@ func (c *internalClient) createMaterializationSetBase(ctx context.Context, req C
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -641,7 +643,7 @@ func (c *internalClient) createMaterializationSetBase(ctx context.Context, req C
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -797,7 +799,7 @@ func (c *internalClient) CreateMaterializedFeature(ctx context.Context, req Crea
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -806,7 +808,7 @@ func (c *internalClient) CreateMaterializedFeature(ctx context.Context, req Crea
 			return err
 		}
 		var wireResp materializedFeatureWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = materializedFeatureFromWire(&wireResp)
@@ -864,7 +866,7 @@ func (c *internalClient) CreateStream(ctx context.Context, req CreateStreamReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -873,7 +875,7 @@ func (c *internalClient) CreateStream(ctx context.Context, req CreateStreamReque
 			return err
 		}
 		var wireResp streamWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = streamFromWire(&wireResp)
@@ -1102,7 +1104,7 @@ func (c *internalClient) deleteMaterializationSetBase(ctx context.Context, req D
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1111,7 +1113,7 @@ func (c *internalClient) deleteMaterializationSetBase(ctx context.Context, req D
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -1362,7 +1364,7 @@ func (c *internalClient) GetFeature(ctx context.Context, req GetFeatureRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1371,7 +1373,7 @@ func (c *internalClient) GetFeature(ctx context.Context, req GetFeatureRequest, 
 			return err
 		}
 		var wireResp featureWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = featureFromWire(&wireResp)
@@ -1424,7 +1426,7 @@ func (c *internalClient) GetFeatureSpec(ctx context.Context, req GetFeatureSpecR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1433,7 +1435,7 @@ func (c *internalClient) GetFeatureSpec(ctx context.Context, req GetFeatureSpecR
 			return err
 		}
 		var wireResp featureSpecWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = featureSpecFromWire(&wireResp)
@@ -1488,7 +1490,7 @@ func (c *internalClient) GetKafkaConfig(ctx context.Context, req GetKafkaConfigR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1497,7 +1499,7 @@ func (c *internalClient) GetKafkaConfig(ctx context.Context, req GetKafkaConfigR
 			return err
 		}
 		var wireResp kafkaConfigWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = kafkaConfigFromWire(&wireResp)
@@ -1552,7 +1554,7 @@ func (c *internalClient) GetMaterializationSet(ctx context.Context, req GetMater
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1561,7 +1563,7 @@ func (c *internalClient) GetMaterializationSet(ctx context.Context, req GetMater
 			return err
 		}
 		var wireResp materializationSetWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = materializationSetFromWire(&wireResp)
@@ -1614,7 +1616,7 @@ func (c *internalClient) GetMaterializedFeature(ctx context.Context, req GetMate
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1623,7 +1625,7 @@ func (c *internalClient) GetMaterializedFeature(ctx context.Context, req GetMate
 			return err
 		}
 		var wireResp materializedFeatureWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = materializedFeatureFromWire(&wireResp)
@@ -1677,7 +1679,7 @@ func (c *internalClient) getOperation(ctx context.Context, req GetOperationReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1686,7 +1688,7 @@ func (c *internalClient) getOperation(ctx context.Context, req GetOperationReque
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -1739,7 +1741,7 @@ func (c *internalClient) GetStream(ctx context.Context, req GetStreamRequest, op
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1748,7 +1750,7 @@ func (c *internalClient) GetStream(ctx context.Context, req GetStreamRequest, op
 			return err
 		}
 		var wireResp streamWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = streamFromWire(&wireResp)
@@ -1811,7 +1813,7 @@ func (c *internalClient) ListFeatures(ctx context.Context, req ListFeaturesReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1820,7 +1822,7 @@ func (c *internalClient) ListFeatures(ctx context.Context, req ListFeaturesReque
 			return err
 		}
 		var wireResp listFeaturesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listFeaturesResponseFromWire(&wireResp)
@@ -1920,7 +1922,7 @@ func (c *internalClient) ListKafkaConfigs(ctx context.Context, req ListKafkaConf
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1929,7 +1931,7 @@ func (c *internalClient) ListKafkaConfigs(ctx context.Context, req ListKafkaConf
 			return err
 		}
 		var wireResp listKafkaConfigsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listKafkaConfigsResponseFromWire(&wireResp)
@@ -2030,7 +2032,7 @@ func (c *internalClient) ListMaterializedFeatures(ctx context.Context, req ListM
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2039,7 +2041,7 @@ func (c *internalClient) ListMaterializedFeatures(ctx context.Context, req ListM
 			return err
 		}
 		var wireResp listMaterializedFeaturesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listMaterializedFeaturesResponseFromWire(&wireResp)
@@ -2140,7 +2142,7 @@ func (c *internalClient) ListStreams(ctx context.Context, req ListStreamsRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2149,7 +2151,7 @@ func (c *internalClient) ListStreams(ctx context.Context, req ListStreamsRequest
 			return err
 		}
 		var wireResp listStreamsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listStreamsResponseFromWire(&wireResp)
@@ -2250,7 +2252,7 @@ func (c *internalClient) purgeFeatureEntitiesBase(ctx context.Context, req Purge
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2259,7 +2261,7 @@ func (c *internalClient) purgeFeatureEntitiesBase(ctx context.Context, req Purge
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -2397,6 +2399,8 @@ func (c *internalClient) triggerMaterializationSetBase(ctx context.Context, req 
 	if wireReq.RequestId == nil || *wireReq.RequestId == "" {
 		wireReq.RequestId = new(generateRequestID())
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.MaterializationSetId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -2439,7 +2443,7 @@ func (c *internalClient) triggerMaterializationSetBase(ctx context.Context, req 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2448,7 +2452,7 @@ func (c *internalClient) triggerMaterializationSetBase(ctx context.Context, req 
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -2634,7 +2638,7 @@ func (c *internalClient) UpdateFeature(ctx context.Context, req UpdateFeatureReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2643,7 +2647,7 @@ func (c *internalClient) UpdateFeature(ctx context.Context, req UpdateFeatureReq
 			return err
 		}
 		var wireResp featureWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = featureFromWire(&wireResp)
@@ -2711,7 +2715,7 @@ func (c *internalClient) UpdateKafkaConfig(ctx context.Context, req UpdateKafkaC
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2720,7 +2724,7 @@ func (c *internalClient) UpdateKafkaConfig(ctx context.Context, req UpdateKafkaC
 			return err
 		}
 		var wireResp kafkaConfigWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = kafkaConfigFromWire(&wireResp)
@@ -2798,7 +2802,7 @@ func (c *internalClient) updateMaterializationSetBase(ctx context.Context, req U
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2807,7 +2811,7 @@ func (c *internalClient) updateMaterializationSetBase(ctx context.Context, req U
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -2978,7 +2982,7 @@ func (c *internalClient) UpdateMaterializedFeature(ctx context.Context, req Upda
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2987,7 +2991,7 @@ func (c *internalClient) UpdateMaterializedFeature(ctx context.Context, req Upda
 			return err
 		}
 		var wireResp materializedFeatureWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = materializedFeatureFromWire(&wireResp)
@@ -3053,7 +3057,7 @@ func (c *internalClient) UpdateStream(ctx context.Context, req UpdateStreamReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3062,7 +3066,7 @@ func (c *internalClient) UpdateStream(ctx context.Context, req UpdateStreamReque
 			return err
 		}
 		var wireResp streamWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = streamFromWire(&wireResp)

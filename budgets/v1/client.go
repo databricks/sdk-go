@@ -86,6 +86,10 @@ func (c *internalClient) CreateBudgetConfiguration(ctx context.Context, req Crea
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	if wireReq.Budget != nil {
+		wireReq.Budget.AccountId = nil
+	}
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -126,7 +130,7 @@ func (c *internalClient) CreateBudgetConfiguration(ctx context.Context, req Crea
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -135,7 +139,7 @@ func (c *internalClient) CreateBudgetConfiguration(ctx context.Context, req Crea
 			return err
 		}
 		var wireResp createBudgetConfigurationResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createBudgetConfigurationResponseFromWire(&wireResp)
@@ -254,7 +258,7 @@ func (c *internalClient) GetBudgetConfiguration(ctx context.Context, req GetBudg
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -263,7 +267,7 @@ func (c *internalClient) GetBudgetConfiguration(ctx context.Context, req GetBudg
 			return err
 		}
 		var wireResp getBudgetConfigurationResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getBudgetConfigurationResponseFromWire(&wireResp)
@@ -320,7 +324,7 @@ func (c *internalClient) GetBudgetSpendStatus(ctx context.Context, req GetBudget
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -329,7 +333,7 @@ func (c *internalClient) GetBudgetSpendStatus(ctx context.Context, req GetBudget
 			return err
 		}
 		var wireResp budgetSpendStatusWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = budgetSpendStatusFromWire(&wireResp)
@@ -389,7 +393,7 @@ func (c *internalClient) ListBudgetConfigurations(ctx context.Context, req ListB
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -398,7 +402,7 @@ func (c *internalClient) ListBudgetConfigurations(ctx context.Context, req ListB
 			return err
 		}
 		var wireResp listBudgetConfigurationsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listBudgetConfigurationsResponseFromWire(&wireResp)
@@ -511,7 +515,7 @@ func (c *internalClient) ListBudgetSpendStatuses(ctx context.Context, req ListBu
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -520,7 +524,7 @@ func (c *internalClient) ListBudgetSpendStatuses(ctx context.Context, req ListBu
 			return err
 		}
 		var wireResp listBudgetSpendStatusesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listBudgetSpendStatusesResponseFromWire(&wireResp)
@@ -544,6 +548,11 @@ func (c *internalClient) UpdateBudgetConfiguration(ctx context.Context, req Upda
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	if wireReq.Budget != nil {
+		wireReq.Budget.AccountId = nil
+	}
+	wireReq.BudgetId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -588,7 +597,7 @@ func (c *internalClient) UpdateBudgetConfiguration(ctx context.Context, req Upda
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -597,7 +606,7 @@ func (c *internalClient) UpdateBudgetConfiguration(ctx context.Context, req Upda
 			return err
 		}
 		var wireResp updateBudgetConfigurationResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = updateBudgetConfigurationResponseFromWire(&wireResp)

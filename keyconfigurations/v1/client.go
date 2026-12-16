@@ -110,6 +110,8 @@ func (c *internalClient) CreateCustomerManagedKeyPublic(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -150,7 +152,7 @@ func (c *internalClient) CreateCustomerManagedKeyPublic(ctx context.Context, req
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -159,7 +161,7 @@ func (c *internalClient) CreateCustomerManagedKeyPublic(ctx context.Context, req
 			return err
 		}
 		var wireResp customerManagedKeyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = customerManagedKeyFromWire(&wireResp)
@@ -217,7 +219,7 @@ func (c *internalClient) DeleteCustomerManagedKeyPublic(ctx context.Context, req
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -226,7 +228,7 @@ func (c *internalClient) DeleteCustomerManagedKeyPublic(ctx context.Context, req
 			return err
 		}
 		var wireResp customerManagedKeyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = customerManagedKeyFromWire(&wireResp)
@@ -297,7 +299,7 @@ func (c *internalClient) GetCustomerManagedKeyPublic(ctx context.Context, req Ge
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -306,7 +308,7 @@ func (c *internalClient) GetCustomerManagedKeyPublic(ctx context.Context, req Ge
 			return err
 		}
 		var wireResp customerManagedKeyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = customerManagedKeyFromWire(&wireResp)
@@ -359,7 +361,7 @@ func (c *internalClient) ListCustomerManagedKeyPublic(ctx context.Context, req L
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -368,7 +370,7 @@ func (c *internalClient) ListCustomerManagedKeyPublic(ctx context.Context, req L
 			return err
 		}
 		var wireResp []customerManagedKeyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		convertedResponseBody, err := convertSlice(wireResp, customerManagedKeyFromWire)

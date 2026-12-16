@@ -118,7 +118,7 @@ func (c *internalClient) CreateNotificationDestination(ctx context.Context, req 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -127,7 +127,7 @@ func (c *internalClient) CreateNotificationDestination(ctx context.Context, req 
 			return err
 		}
 		var wireResp notificationDestinationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = notificationDestinationFromWire(&wireResp)
@@ -239,7 +239,7 @@ func (c *internalClient) GetNotificationDestination(ctx context.Context, req Get
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -248,7 +248,7 @@ func (c *internalClient) GetNotificationDestination(ctx context.Context, req Get
 			return err
 		}
 		var wireResp notificationDestinationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = notificationDestinationFromWire(&wireResp)
@@ -306,7 +306,7 @@ func (c *internalClient) ListNotificationDestinations(ctx context.Context, req L
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -315,7 +315,7 @@ func (c *internalClient) ListNotificationDestinations(ctx context.Context, req L
 			return err
 		}
 		var wireResp listNotificationDestinationsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listNotificationDestinationsResponseFromWire(&wireResp)
@@ -380,6 +380,8 @@ func (c *internalClient) UpdateNotificationDestination(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -422,7 +424,7 @@ func (c *internalClient) UpdateNotificationDestination(ctx context.Context, req 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -431,7 +433,7 @@ func (c *internalClient) UpdateNotificationDestination(ctx context.Context, req 
 			return err
 		}
 		var wireResp notificationDestinationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = notificationDestinationFromWire(&wireResp)

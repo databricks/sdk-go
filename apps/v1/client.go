@@ -87,6 +87,8 @@ func (c *internalClient) asyncUpdateAppBase(ctx context.Context, req AsyncUpdate
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AppName = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -130,7 +132,7 @@ func (c *internalClient) asyncUpdateAppBase(ctx context.Context, req AsyncUpdate
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -139,7 +141,7 @@ func (c *internalClient) asyncUpdateAppBase(ctx context.Context, req AsyncUpdate
 			return err
 		}
 		var wireResp appUpdateWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = appUpdateFromWire(&wireResp)
@@ -294,7 +296,7 @@ func (c *internalClient) createAppBase(ctx context.Context, req CreateAppRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -303,7 +305,7 @@ func (c *internalClient) createAppBase(ctx context.Context, req CreateAppRequest
 			return err
 		}
 		var wireResp appWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = appFromWire(&wireResp)
@@ -463,7 +465,7 @@ func (c *internalClient) createAppDeploymentBase(ctx context.Context, req Create
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -472,7 +474,7 @@ func (c *internalClient) createAppDeploymentBase(ctx context.Context, req Create
 			return err
 		}
 		var wireResp appDeploymentWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = appDeploymentFromWire(&wireResp)
@@ -637,7 +639,7 @@ func (c *internalClient) CreateCustomTemplate(ctx context.Context, req CreateCus
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -646,7 +648,7 @@ func (c *internalClient) CreateCustomTemplate(ctx context.Context, req CreateCus
 			return err
 		}
 		var wireResp customTemplateWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = customTemplateFromWire(&wireResp)
@@ -703,7 +705,7 @@ func (c *internalClient) createSpaceBase(ctx context.Context, req CreateSpaceReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -712,7 +714,7 @@ func (c *internalClient) createSpaceBase(ctx context.Context, req CreateSpaceReq
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -865,7 +867,7 @@ func (c *internalClient) DeleteApp(ctx context.Context, req DeleteAppRequest, op
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -874,7 +876,7 @@ func (c *internalClient) DeleteApp(ctx context.Context, req DeleteAppRequest, op
 			return err
 		}
 		var wireResp appWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = appFromWire(&wireResp)
@@ -983,7 +985,7 @@ func (c *internalClient) DeleteCustomTemplate(ctx context.Context, req DeleteCus
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -992,7 +994,7 @@ func (c *internalClient) DeleteCustomTemplate(ctx context.Context, req DeleteCus
 			return err
 		}
 		var wireResp customTemplateWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = customTemplateFromWire(&wireResp)
@@ -1046,7 +1048,7 @@ func (c *internalClient) deleteSpaceBase(ctx context.Context, req DeleteSpaceReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1055,7 +1057,7 @@ func (c *internalClient) deleteSpaceBase(ctx context.Context, req DeleteSpaceReq
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -1200,7 +1202,7 @@ func (c *internalClient) GetApp(ctx context.Context, req GetAppRequest, opts ...
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1209,7 +1211,7 @@ func (c *internalClient) GetApp(ctx context.Context, req GetAppRequest, opts ...
 			return err
 		}
 		var wireResp appWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = appFromWire(&wireResp)
@@ -1270,7 +1272,7 @@ func (c *internalClient) GetAppDeployment(ctx context.Context, req GetAppDeploym
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1279,7 +1281,7 @@ func (c *internalClient) GetAppDeployment(ctx context.Context, req GetAppDeploym
 			return err
 		}
 		var wireResp appDeploymentWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = appDeploymentFromWire(&wireResp)
@@ -1332,7 +1334,7 @@ func (c *internalClient) GetAppDeploymentScanFinding(ctx context.Context, req Ge
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1341,7 +1343,7 @@ func (c *internalClient) GetAppDeploymentScanFinding(ctx context.Context, req Ge
 			return err
 		}
 		var wireResp appDeploymentScanFindingWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = appDeploymentScanFindingFromWire(&wireResp)
@@ -1396,7 +1398,7 @@ func (c *internalClient) GetAppUpdate(ctx context.Context, req GetAppUpdateReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1405,7 +1407,7 @@ func (c *internalClient) GetAppUpdate(ctx context.Context, req GetAppUpdateReque
 			return err
 		}
 		var wireResp appUpdateWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = appUpdateFromWire(&wireResp)
@@ -1458,7 +1460,7 @@ func (c *internalClient) GetCustomTemplate(ctx context.Context, req GetCustomTem
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1467,7 +1469,7 @@ func (c *internalClient) GetCustomTemplate(ctx context.Context, req GetCustomTem
 			return err
 		}
 		var wireResp customTemplateWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = customTemplateFromWire(&wireResp)
@@ -1522,7 +1524,7 @@ func (c *internalClient) GetSpace(ctx context.Context, req GetSpaceRequest, opts
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1531,7 +1533,7 @@ func (c *internalClient) GetSpace(ctx context.Context, req GetSpaceRequest, opts
 			return err
 		}
 		var wireResp spaceWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = spaceFromWire(&wireResp)
@@ -1586,7 +1588,7 @@ func (c *internalClient) getSpaceOperation(ctx context.Context, req GetOperation
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1595,7 +1597,7 @@ func (c *internalClient) getSpaceOperation(ctx context.Context, req GetOperation
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -1659,7 +1661,7 @@ func (c *internalClient) ListAppDeploymentScanFindings(ctx context.Context, req 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1668,7 +1670,7 @@ func (c *internalClient) ListAppDeploymentScanFindings(ctx context.Context, req 
 			return err
 		}
 		var wireResp listAppDeploymentScanFindingsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAppDeploymentScanFindingsResponseFromWire(&wireResp)
@@ -1775,7 +1777,7 @@ func (c *internalClient) ListAppDeployments(ctx context.Context, req ListAppDepl
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1784,7 +1786,7 @@ func (c *internalClient) ListAppDeployments(ctx context.Context, req ListAppDepl
 			return err
 		}
 		var wireResp listAppDeploymentsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAppDeploymentsResponseFromWire(&wireResp)
@@ -1885,7 +1887,7 @@ func (c *internalClient) ListApps(ctx context.Context, req ListAppsRequest, opts
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1894,7 +1896,7 @@ func (c *internalClient) ListApps(ctx context.Context, req ListAppsRequest, opts
 			return err
 		}
 		var wireResp listAppsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAppsResponseFromWire(&wireResp)
@@ -1992,7 +1994,7 @@ func (c *internalClient) ListCustomTemplates(ctx context.Context, req ListCustom
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2001,7 +2003,7 @@ func (c *internalClient) ListCustomTemplates(ctx context.Context, req ListCustom
 			return err
 		}
 		var wireResp listCustomTemplatesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listCustomTemplatesResponseFromWire(&wireResp)
@@ -2099,7 +2101,7 @@ func (c *internalClient) ListSpaces(ctx context.Context, req ListSpacesRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2108,7 +2110,7 @@ func (c *internalClient) ListSpaces(ctx context.Context, req ListSpacesRequest, 
 			return err
 		}
 		var wireResp listSpacesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSpacesResponseFromWire(&wireResp)
@@ -2171,6 +2173,8 @@ func (c *internalClient) startAppBase(ctx context.Context, req StartAppRequest, 
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -2214,7 +2218,7 @@ func (c *internalClient) startAppBase(ctx context.Context, req StartAppRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2223,7 +2227,7 @@ func (c *internalClient) startAppBase(ctx context.Context, req StartAppRequest, 
 			return err
 		}
 		var wireResp appWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = appFromWire(&wireResp)
@@ -2338,6 +2342,8 @@ func (c *internalClient) stopAppBase(ctx context.Context, req StopAppRequest, op
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -2381,7 +2387,7 @@ func (c *internalClient) stopAppBase(ctx context.Context, req StopAppRequest, op
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2390,7 +2396,7 @@ func (c *internalClient) stopAppBase(ctx context.Context, req StopAppRequest, op
 			return err
 		}
 		var wireResp appWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = appFromWire(&wireResp)
@@ -2553,7 +2559,7 @@ func (c *internalClient) UpdateApp(ctx context.Context, req UpdateAppRequest, op
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2562,7 +2568,7 @@ func (c *internalClient) UpdateApp(ctx context.Context, req UpdateAppRequest, op
 			return err
 		}
 		var wireResp appWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = appFromWire(&wireResp)
@@ -2629,7 +2635,7 @@ func (c *internalClient) UpdateAppDeploymentScanFinding(ctx context.Context, req
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2638,7 +2644,7 @@ func (c *internalClient) UpdateAppDeploymentScanFinding(ctx context.Context, req
 			return err
 		}
 		var wireResp appDeploymentScanFindingWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = appDeploymentScanFindingFromWire(&wireResp)
@@ -2662,6 +2668,8 @@ func (c *internalClient) UpdateAppThumbnail(ctx context.Context, req UpdateAppTh
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -2705,7 +2713,7 @@ func (c *internalClient) UpdateAppThumbnail(ctx context.Context, req UpdateAppTh
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2714,7 +2722,7 @@ func (c *internalClient) UpdateAppThumbnail(ctx context.Context, req UpdateAppTh
 			return err
 		}
 		var wireResp appThumbnailWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = appThumbnailFromWire(&wireResp)
@@ -2778,7 +2786,7 @@ func (c *internalClient) UpdateCustomTemplate(ctx context.Context, req UpdateCus
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2787,7 +2795,7 @@ func (c *internalClient) UpdateCustomTemplate(ctx context.Context, req UpdateCus
 			return err
 		}
 		var wireResp customTemplateWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = customTemplateFromWire(&wireResp)
@@ -2856,7 +2864,7 @@ func (c *internalClient) updateSpaceBase(ctx context.Context, req UpdateSpaceReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2865,7 +2873,7 @@ func (c *internalClient) updateSpaceBase(ctx context.Context, req UpdateSpaceReq
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)

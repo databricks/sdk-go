@@ -85,6 +85,8 @@ func (c *internalClient) acknowledgeAssessmentWarningsBase(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -127,7 +129,7 @@ func (c *internalClient) acknowledgeAssessmentWarningsBase(ctx context.Context, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -136,7 +138,7 @@ func (c *internalClient) acknowledgeAssessmentWarningsBase(ctx context.Context, 
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -258,6 +260,8 @@ func (c *internalClient) assessMigrationBase(ctx context.Context, req AssessMigr
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -300,7 +304,7 @@ func (c *internalClient) assessMigrationBase(ctx context.Context, req AssessMigr
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -309,7 +313,7 @@ func (c *internalClient) assessMigrationBase(ctx context.Context, req AssessMigr
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -479,7 +483,7 @@ func (c *internalClient) createBranchBase(ctx context.Context, req CreateBranchR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -488,7 +492,7 @@ func (c *internalClient) createBranchBase(ctx context.Context, req CreateBranchR
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -652,7 +656,7 @@ func (c *internalClient) createCatalogBase(ctx context.Context, req CreateCatalo
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -661,7 +665,7 @@ func (c *internalClient) createCatalogBase(ctx context.Context, req CreateCatalo
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -839,7 +843,7 @@ func (c *internalClient) createCdfConfigBase(ctx context.Context, req CreateCdfC
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -848,7 +852,7 @@ func (c *internalClient) createCdfConfigBase(ctx context.Context, req CreateCdfC
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -1018,7 +1022,7 @@ func (c *internalClient) createDataApiBase(ctx context.Context, req CreateDataAp
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1027,7 +1031,7 @@ func (c *internalClient) createDataApiBase(ctx context.Context, req CreateDataAp
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -1199,7 +1203,7 @@ func (c *internalClient) createDatabaseBase(ctx context.Context, req CreateDatab
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1208,7 +1212,7 @@ func (c *internalClient) createDatabaseBase(ctx context.Context, req CreateDatab
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -1383,7 +1387,7 @@ func (c *internalClient) createEndpointBase(ctx context.Context, req CreateEndpo
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1392,7 +1396,7 @@ func (c *internalClient) createEndpointBase(ctx context.Context, req CreateEndpo
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -1554,7 +1558,7 @@ func (c *internalClient) createMigrationBase(ctx context.Context, req CreateMigr
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1563,7 +1567,7 @@ func (c *internalClient) createMigrationBase(ctx context.Context, req CreateMigr
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -1725,7 +1729,7 @@ func (c *internalClient) createProjectBase(ctx context.Context, req CreateProjec
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1734,7 +1738,7 @@ func (c *internalClient) createProjectBase(ctx context.Context, req CreateProjec
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -1906,7 +1910,7 @@ func (c *internalClient) createRoleBase(ctx context.Context, req CreateRoleReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1915,7 +1919,7 @@ func (c *internalClient) createRoleBase(ctx context.Context, req CreateRoleReque
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -2083,7 +2087,7 @@ func (c *internalClient) createSnapshotBase(ctx context.Context, req CreateSnaps
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2092,7 +2096,7 @@ func (c *internalClient) createSnapshotBase(ctx context.Context, req CreateSnaps
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -2255,7 +2259,7 @@ func (c *internalClient) createSyncedTableBase(ctx context.Context, req CreateSy
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2264,7 +2268,7 @@ func (c *internalClient) createSyncedTableBase(ctx context.Context, req CreateSy
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -2425,7 +2429,7 @@ func (c *internalClient) deleteBranchBase(ctx context.Context, req DeleteBranchR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2434,7 +2438,7 @@ func (c *internalClient) deleteBranchBase(ctx context.Context, req DeleteBranchR
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -2579,7 +2583,7 @@ func (c *internalClient) deleteCatalogBase(ctx context.Context, req DeleteCatalo
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2588,7 +2592,7 @@ func (c *internalClient) deleteCatalogBase(ctx context.Context, req DeleteCatalo
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -2744,7 +2748,7 @@ func (c *internalClient) deleteCdfConfigBase(ctx context.Context, req DeleteCdfC
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2753,7 +2757,7 @@ func (c *internalClient) deleteCdfConfigBase(ctx context.Context, req DeleteCdfC
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -2900,7 +2904,7 @@ func (c *internalClient) deleteDataApiBase(ctx context.Context, req DeleteDataAp
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2909,7 +2913,7 @@ func (c *internalClient) deleteDataApiBase(ctx context.Context, req DeleteDataAp
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -3052,7 +3056,7 @@ func (c *internalClient) deleteDatabaseBase(ctx context.Context, req DeleteDatab
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3061,7 +3065,7 @@ func (c *internalClient) deleteDatabaseBase(ctx context.Context, req DeleteDatab
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -3207,7 +3211,7 @@ func (c *internalClient) deleteEndpointBase(ctx context.Context, req DeleteEndpo
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3216,7 +3220,7 @@ func (c *internalClient) deleteEndpointBase(ctx context.Context, req DeleteEndpo
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -3362,7 +3366,7 @@ func (c *internalClient) deleteMigrationBase(ctx context.Context, req DeleteMigr
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3371,7 +3375,7 @@ func (c *internalClient) deleteMigrationBase(ctx context.Context, req DeleteMigr
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -3533,7 +3537,7 @@ func (c *internalClient) deleteProjectBase(ctx context.Context, req DeleteProjec
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3542,7 +3546,7 @@ func (c *internalClient) deleteProjectBase(ctx context.Context, req DeleteProjec
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -3694,7 +3698,7 @@ func (c *internalClient) deleteRoleBase(ctx context.Context, req DeleteRoleReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3703,7 +3707,7 @@ func (c *internalClient) deleteRoleBase(ctx context.Context, req DeleteRoleReque
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -3847,7 +3851,7 @@ func (c *internalClient) deleteSnapshotBase(ctx context.Context, req DeleteSnaps
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3856,7 +3860,7 @@ func (c *internalClient) deleteSnapshotBase(ctx context.Context, req DeleteSnaps
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -4002,7 +4006,7 @@ func (c *internalClient) deleteSyncedTableBase(ctx context.Context, req DeleteSy
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4011,7 +4015,7 @@ func (c *internalClient) deleteSyncedTableBase(ctx context.Context, req DeleteSy
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -4164,7 +4168,7 @@ func (c *internalClient) GenerateDatabaseCredential(ctx context.Context, req Gen
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4173,7 +4177,7 @@ func (c *internalClient) GenerateDatabaseCredential(ctx context.Context, req Gen
 			return err
 		}
 		var wireResp databaseCredentialWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = databaseCredentialFromWire(&wireResp)
@@ -4226,7 +4230,7 @@ func (c *internalClient) GetAssessment(ctx context.Context, req GetAssessmentReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4235,7 +4239,7 @@ func (c *internalClient) GetAssessment(ctx context.Context, req GetAssessmentReq
 			return err
 		}
 		var wireResp assessmentWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = assessmentFromWire(&wireResp)
@@ -4288,7 +4292,7 @@ func (c *internalClient) GetBranch(ctx context.Context, req GetBranchRequest, op
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4297,7 +4301,7 @@ func (c *internalClient) GetBranch(ctx context.Context, req GetBranchRequest, op
 			return err
 		}
 		var wireResp branchWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = branchFromWire(&wireResp)
@@ -4351,7 +4355,7 @@ func (c *internalClient) GetCatalog(ctx context.Context, req GetCatalogRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4360,7 +4364,7 @@ func (c *internalClient) GetCatalog(ctx context.Context, req GetCatalogRequest, 
 			return err
 		}
 		var wireResp catalogWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = catalogFromWire(&wireResp)
@@ -4415,7 +4419,7 @@ func (c *internalClient) GetCdfConfig(ctx context.Context, req GetCdfConfigReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4424,7 +4428,7 @@ func (c *internalClient) GetCdfConfig(ctx context.Context, req GetCdfConfigReque
 			return err
 		}
 		var wireResp cdfConfigWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = cdfConfigFromWire(&wireResp)
@@ -4480,7 +4484,7 @@ func (c *internalClient) GetCdfStatus(ctx context.Context, req GetCdfStatusReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4489,7 +4493,7 @@ func (c *internalClient) GetCdfStatus(ctx context.Context, req GetCdfStatusReque
 			return err
 		}
 		var wireResp cdfStatusWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = cdfStatusFromWire(&wireResp)
@@ -4542,7 +4546,7 @@ func (c *internalClient) GetDataApi(ctx context.Context, req GetDataApiRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4551,7 +4555,7 @@ func (c *internalClient) GetDataApi(ctx context.Context, req GetDataApiRequest, 
 			return err
 		}
 		var wireResp dataApiWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = dataApiFromWire(&wireResp)
@@ -4604,7 +4608,7 @@ func (c *internalClient) GetDatabase(ctx context.Context, req GetDatabaseRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4613,7 +4617,7 @@ func (c *internalClient) GetDatabase(ctx context.Context, req GetDatabaseRequest
 			return err
 		}
 		var wireResp databaseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = databaseFromWire(&wireResp)
@@ -4667,7 +4671,7 @@ func (c *internalClient) GetEndpoint(ctx context.Context, req GetEndpointRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4676,7 +4680,7 @@ func (c *internalClient) GetEndpoint(ctx context.Context, req GetEndpointRequest
 			return err
 		}
 		var wireResp endpointWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = endpointFromWire(&wireResp)
@@ -4729,7 +4733,7 @@ func (c *internalClient) GetMigration(ctx context.Context, req GetMigrationReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4738,7 +4742,7 @@ func (c *internalClient) GetMigration(ctx context.Context, req GetMigrationReque
 			return err
 		}
 		var wireResp migrationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = migrationFromWire(&wireResp)
@@ -4797,7 +4801,7 @@ func (c *internalClient) getOperation(ctx context.Context, req GetOperationReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4806,7 +4810,7 @@ func (c *internalClient) getOperation(ctx context.Context, req GetOperationReque
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -4860,7 +4864,7 @@ func (c *internalClient) GetProject(ctx context.Context, req GetProjectRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4869,7 +4873,7 @@ func (c *internalClient) GetProject(ctx context.Context, req GetProjectRequest, 
 			return err
 		}
 		var wireResp projectWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = projectFromWire(&wireResp)
@@ -4923,7 +4927,7 @@ func (c *internalClient) GetRole(ctx context.Context, req GetRoleRequest, opts .
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4932,7 +4936,7 @@ func (c *internalClient) GetRole(ctx context.Context, req GetRoleRequest, opts .
 			return err
 		}
 		var wireResp roleWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = roleFromWire(&wireResp)
@@ -4985,7 +4989,7 @@ func (c *internalClient) GetSnapshot(ctx context.Context, req GetSnapshotRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -4994,7 +4998,7 @@ func (c *internalClient) GetSnapshot(ctx context.Context, req GetSnapshotRequest
 			return err
 		}
 		var wireResp snapshotWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = snapshotFromWire(&wireResp)
@@ -5050,7 +5054,7 @@ func (c *internalClient) GetSnapshotSchedule(ctx context.Context, req GetSnapsho
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -5059,7 +5063,7 @@ func (c *internalClient) GetSnapshotSchedule(ctx context.Context, req GetSnapsho
 			return err
 		}
 		var wireResp snapshotScheduleWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = snapshotScheduleFromWire(&wireResp)
@@ -5112,7 +5116,7 @@ func (c *internalClient) GetSyncedTable(ctx context.Context, req GetSyncedTableR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -5121,7 +5125,7 @@ func (c *internalClient) GetSyncedTable(ctx context.Context, req GetSyncedTableR
 			return err
 		}
 		var wireResp syncedTableWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = syncedTableFromWire(&wireResp)
@@ -5185,7 +5189,7 @@ func (c *internalClient) ListAssessments(ctx context.Context, req ListAssessment
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -5194,7 +5198,7 @@ func (c *internalClient) ListAssessments(ctx context.Context, req ListAssessment
 			return err
 		}
 		var wireResp listAssessmentsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAssessmentsResponseFromWire(&wireResp)
@@ -5302,7 +5306,7 @@ func (c *internalClient) ListBranches(ctx context.Context, req ListBranchesReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -5311,7 +5315,7 @@ func (c *internalClient) ListBranches(ctx context.Context, req ListBranchesReque
 			return err
 		}
 		var wireResp listBranchesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listBranchesResponseFromWire(&wireResp)
@@ -5418,7 +5422,7 @@ func (c *internalClient) ListCdfConfigs(ctx context.Context, req ListCdfConfigsR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -5427,7 +5431,7 @@ func (c *internalClient) ListCdfConfigs(ctx context.Context, req ListCdfConfigsR
 			return err
 		}
 		var wireResp listCdfConfigsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listCdfConfigsResponseFromWire(&wireResp)
@@ -5534,7 +5538,7 @@ func (c *internalClient) ListCdfStatuses(ctx context.Context, req ListCdfStatuse
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -5543,7 +5547,7 @@ func (c *internalClient) ListCdfStatuses(ctx context.Context, req ListCdfStatuse
 			return err
 		}
 		var wireResp listCdfStatusesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listCdfStatusesResponseFromWire(&wireResp)
@@ -5648,7 +5652,7 @@ func (c *internalClient) ListDatabases(ctx context.Context, req ListDatabasesReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -5657,7 +5661,7 @@ func (c *internalClient) ListDatabases(ctx context.Context, req ListDatabasesReq
 			return err
 		}
 		var wireResp listDatabasesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listDatabasesResponseFromWire(&wireResp)
@@ -5763,7 +5767,7 @@ func (c *internalClient) ListEndpoints(ctx context.Context, req ListEndpointsReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -5772,7 +5776,7 @@ func (c *internalClient) ListEndpoints(ctx context.Context, req ListEndpointsReq
 			return err
 		}
 		var wireResp listEndpointsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listEndpointsResponseFromWire(&wireResp)
@@ -5873,7 +5877,7 @@ func (c *internalClient) ListMigrations(ctx context.Context, req ListMigrationsR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -5882,7 +5886,7 @@ func (c *internalClient) ListMigrations(ctx context.Context, req ListMigrationsR
 			return err
 		}
 		var wireResp listMigrationsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listMigrationsResponseFromWire(&wireResp)
@@ -5984,7 +5988,7 @@ func (c *internalClient) ListProjects(ctx context.Context, req ListProjectsReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -5993,7 +5997,7 @@ func (c *internalClient) ListProjects(ctx context.Context, req ListProjectsReque
 			return err
 		}
 		var wireResp listProjectsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listProjectsResponseFromWire(&wireResp)
@@ -6098,7 +6102,7 @@ func (c *internalClient) ListRoles(ctx context.Context, req ListRolesRequest, op
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -6107,7 +6111,7 @@ func (c *internalClient) ListRoles(ctx context.Context, req ListRolesRequest, op
 			return err
 		}
 		var wireResp listRolesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listRolesResponseFromWire(&wireResp)
@@ -6212,7 +6216,7 @@ func (c *internalClient) ListSnapshots(ctx context.Context, req ListSnapshotsReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -6221,7 +6225,7 @@ func (c *internalClient) ListSnapshots(ctx context.Context, req ListSnapshotsReq
 			return err
 		}
 		var wireResp listSnapshotsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSnapshotsResponseFromWire(&wireResp)
@@ -6284,6 +6288,8 @@ func (c *internalClient) RevealRolePassword(ctx context.Context, req RevealRoleP
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -6326,7 +6332,7 @@ func (c *internalClient) RevealRolePassword(ctx context.Context, req RevealRoleP
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -6335,7 +6341,7 @@ func (c *internalClient) RevealRolePassword(ctx context.Context, req RevealRoleP
 			return err
 		}
 		var wireResp revealRolePasswordResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = revealRolePasswordResponseFromWire(&wireResp)
@@ -6360,6 +6366,8 @@ func (c *internalClient) startMigrationBase(ctx context.Context, req StartMigrat
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -6402,7 +6410,7 @@ func (c *internalClient) startMigrationBase(ctx context.Context, req StartMigrat
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -6411,7 +6419,7 @@ func (c *internalClient) startMigrationBase(ctx context.Context, req StartMigrat
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -6535,6 +6543,8 @@ func (c *internalClient) undeleteBranchBase(ctx context.Context, req UndeleteBra
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -6577,7 +6587,7 @@ func (c *internalClient) undeleteBranchBase(ctx context.Context, req UndeleteBra
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -6586,7 +6596,7 @@ func (c *internalClient) undeleteBranchBase(ctx context.Context, req UndeleteBra
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -6698,6 +6708,8 @@ func (c *internalClient) undeleteMigrationBase(ctx context.Context, req Undelete
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -6740,7 +6752,7 @@ func (c *internalClient) undeleteMigrationBase(ctx context.Context, req Undelete
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -6749,7 +6761,7 @@ func (c *internalClient) undeleteMigrationBase(ctx context.Context, req Undelete
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -6873,6 +6885,8 @@ func (c *internalClient) undeleteProjectBase(ctx context.Context, req UndeletePr
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -6915,7 +6929,7 @@ func (c *internalClient) undeleteProjectBase(ctx context.Context, req UndeletePr
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -6924,7 +6938,7 @@ func (c *internalClient) undeleteProjectBase(ctx context.Context, req UndeletePr
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -7085,7 +7099,7 @@ func (c *internalClient) updateBranchBase(ctx context.Context, req UpdateBranchR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -7094,7 +7108,7 @@ func (c *internalClient) updateBranchBase(ctx context.Context, req UpdateBranchR
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -7261,7 +7275,7 @@ func (c *internalClient) updateDataApiBase(ctx context.Context, req UpdateDataAp
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -7270,7 +7284,7 @@ func (c *internalClient) updateDataApiBase(ctx context.Context, req UpdateDataAp
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -7437,7 +7451,7 @@ func (c *internalClient) updateDatabaseBase(ctx context.Context, req UpdateDatab
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -7446,7 +7460,7 @@ func (c *internalClient) updateDatabaseBase(ctx context.Context, req UpdateDatab
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -7616,7 +7630,7 @@ func (c *internalClient) updateEndpointBase(ctx context.Context, req UpdateEndpo
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -7625,7 +7639,7 @@ func (c *internalClient) updateEndpointBase(ctx context.Context, req UpdateEndpo
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -7794,7 +7808,7 @@ func (c *internalClient) updateMigrationBase(ctx context.Context, req UpdateMigr
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -7803,7 +7817,7 @@ func (c *internalClient) updateMigrationBase(ctx context.Context, req UpdateMigr
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -7970,7 +7984,7 @@ func (c *internalClient) updateProjectBase(ctx context.Context, req UpdateProjec
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -7979,7 +7993,7 @@ func (c *internalClient) updateProjectBase(ctx context.Context, req UpdateProjec
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -8152,7 +8166,7 @@ func (c *internalClient) updateRoleBase(ctx context.Context, req UpdateRoleReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -8161,7 +8175,7 @@ func (c *internalClient) updateRoleBase(ctx context.Context, req UpdateRoleReque
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -8335,7 +8349,7 @@ func (c *internalClient) updateSnapshotScheduleBase(ctx context.Context, req Upd
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -8344,7 +8358,7 @@ func (c *internalClient) updateSnapshotScheduleBase(ctx context.Context, req Upd
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)
@@ -8512,7 +8526,7 @@ func (c *internalClient) updateSyncedTableBase(ctx context.Context, req UpdateSy
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -8521,7 +8535,7 @@ func (c *internalClient) updateSyncedTableBase(ctx context.Context, req UpdateSy
 			return err
 		}
 		var wireResp operationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = operationFromWire(&wireResp)

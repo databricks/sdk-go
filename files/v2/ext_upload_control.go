@@ -640,6 +640,10 @@ func endpointURL(base, path string, query url.Values) (string, error) {
 // The storage proxy answers an existing file with a 412 rather than the
 // workspace's 409 ALREADY_EXISTS, which an upload that doesn't overwrite maps
 // to ErrAlreadyExists too.
+//
+// The 412 is mapped on initiate and complete as well as on the single shot,
+// so a caller checks one error whichever request found the file. The upload
+// still fails there, without moving on to another endpoint.
 func (e *engine) asAlreadyExistsOn(uc *uploadContext, err error) error {
 	if aerr, ok := errors.AsType[*apierr.APIError](err); ok && aerr.HTTPStatusCode() == http.StatusPreconditionFailed &&
 		!e.onWorkspace(uc.ep) && uc.overwrite != nil && !*uc.overwrite {

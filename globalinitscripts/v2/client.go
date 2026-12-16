@@ -119,7 +119,7 @@ func (c *internalClient) CreateGlobalInitScript(ctx context.Context, req CreateG
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -128,7 +128,7 @@ func (c *internalClient) CreateGlobalInitScript(ctx context.Context, req CreateG
 			return err
 		}
 		var wireResp createGlobalInitScriptResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createGlobalInitScriptResponseFromWire(&wireResp)
@@ -237,7 +237,7 @@ func (c *internalClient) GetGlobalInitScript(ctx context.Context, req GetGlobalI
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -246,7 +246,7 @@ func (c *internalClient) GetGlobalInitScript(ctx context.Context, req GetGlobalI
 			return err
 		}
 		var wireResp globalInitScriptDetailsWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = globalInitScriptDetailsFromWire(&wireResp)
@@ -296,7 +296,7 @@ func (c *internalClient) ListGlobalInitScripts(ctx context.Context, req ListGlob
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -305,7 +305,7 @@ func (c *internalClient) ListGlobalInitScripts(ctx context.Context, req ListGlob
 			return err
 		}
 		var wireResp listGlobalInitScriptsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listGlobalInitScriptsResponseFromWire(&wireResp)
@@ -328,6 +328,8 @@ func (c *internalClient) UpdateGlobalInitScript(ctx context.Context, req UpdateG
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.ScriptId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err

@@ -121,7 +121,7 @@ func (c *internalClient) ListObjects(ctx context.Context, req ListObjectsRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -130,7 +130,7 @@ func (c *internalClient) ListObjects(ctx context.Context, req ListObjectsRequest
 			return err
 		}
 		var wireResp listObjectsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listObjectsResponseFromWire(&wireResp)

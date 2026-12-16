@@ -109,6 +109,9 @@ func (c *cachedEndpoints) pastStaleLimit(now time.Time) bool {
 // the others keep the expired list; a client with no list yet waits for the
 // first answer. Anything short of a usable list falls back to the built-in
 // order, so discovery never fails a transfer.
+//
+// A caller waiting for the first list gives up when its context ends, and
+// walks the built-in order.
 func (e *engine) transferEndpoints(ctx context.Context) []endpoint {
 	if !e.tun.endpointsAPI {
 		return e.builtinEndpoints()
@@ -191,6 +194,11 @@ func (e *engine) endpointsCache() *endpointsCache {
 // timeout even starts. The copy keeps no idle connections: it sends one request
 // every half hour, and nothing closes it. A transport other than
 // *http.Transport can't be copied, so it is shared.
+//
+// A transport that is shared, or a copy of one whose HTTP/2 pool came from
+// x/net's http2.ConfigureTransport, which keeps sharing that pool, can have
+// all its connections held: then discovery times out and the transfer walks
+// the built-in order.
 func (e *engine) discoveryClient() *http.Client {
 	hc := e.c.httpClient
 	if hc == nil {

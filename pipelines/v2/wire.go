@@ -7844,6 +7844,88 @@ func (v *RedditAdsOptions_RedditAdsCustomReportOptions) UnmarshalJSON(data []byt
 	return nil
 }
 
+type repairRequestWire struct {
+	TablesToRepair         []string                    `json:"tables_to_repair,omitempty"`
+	Action                 RepairAction                `json:"action,omitempty"`
+	RepositionCursorParams *repositionCursorParamsWire `json:"reposition_cursor_params,omitempty"`
+}
+
+func repairRequestToWire(v *RepairRequest) (*repairRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var actionSpecificParamsRepositionCursorParamsWire *repositionCursorParamsWire
+	switch value := v.ActionSpecificParams.(type) {
+	case nil:
+	case *RepairRequest_ActionSpecificParams_RepositionCursorParams:
+		if value != nil {
+			actionSpecificParamsRepositionCursorParamsConverted, err := repositionCursorParamsToWire(&value.RepositionCursorParams)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "RepairRequest.ActionSpecificParams.RepositionCursorParams", err)
+			}
+			actionSpecificParamsRepositionCursorParamsWire = actionSpecificParamsRepositionCursorParamsConverted
+		}
+	default:
+		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "RepairRequest.ActionSpecificParams", value)
+	}
+	return &repairRequestWire{
+		TablesToRepair:         v.TablesToRepair,
+		Action:                 v.Action,
+		RepositionCursorParams: actionSpecificParamsRepositionCursorParamsWire,
+	}, nil
+}
+
+func repairRequestFromWire(w *repairRequestWire) (*RepairRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	actionSpecificParamsMembers := 0
+	if w.RepositionCursorParams != nil {
+		actionSpecificParamsMembers++
+	}
+	if actionSpecificParamsMembers > 1 {
+		return nil, fmt.Errorf("%s: multiple oneof members set", "RepairRequest.ActionSpecificParams")
+	}
+	var actionSpecificParamsSelection isRepairRequest_ActionSpecificParams
+	switch {
+	case w.RepositionCursorParams != nil:
+		actionSpecificParamsRepositionCursorParamsConverted, err := repositionCursorParamsFromWire(w.RepositionCursorParams)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "RepairRequest.ActionSpecificParams.RepositionCursorParams", err)
+		}
+		actionSpecificParamsSelection = &RepairRequest_ActionSpecificParams_RepositionCursorParams{RepositionCursorParams: *actionSpecificParamsRepositionCursorParamsConverted}
+	}
+	return &RepairRequest{
+		TablesToRepair:       w.TablesToRepair,
+		Action:               w.Action,
+		ActionSpecificParams: actionSpecificParamsSelection,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v RepairRequest) MarshalJSON() ([]byte, error) {
+	w, err := repairRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *RepairRequest) UnmarshalJSON(data []byte) error {
+	var w repairRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := repairRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type replaceWhereOverrideWire struct {
 	FlowName          *string `json:"flow_name,omitempty"`
 	PredicateOverride *string `json:"predicate_override,omitempty"`
@@ -7886,6 +7968,52 @@ func (v *ReplaceWhereOverride) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := replaceWhereOverrideFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type repositionCursorParamsWire struct {
+	Strategy RepositionCursorParams_RepositionCursorStrategy `json:"strategy,omitempty"`
+}
+
+func repositionCursorParamsToWire(v *RepositionCursorParams) (*repositionCursorParamsWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &repositionCursorParamsWire{
+		Strategy: v.Strategy,
+	}, nil
+}
+
+func repositionCursorParamsFromWire(w *repositionCursorParamsWire) (*RepositionCursorParams, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &RepositionCursorParams{
+		Strategy: w.Strategy,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v RepositionCursorParams) MarshalJSON() ([]byte, error) {
+	w, err := repositionCursorParamsToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *RepositionCursorParams) UnmarshalJSON(data []byte) error {
+	var w repositionCursorParamsWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := repositionCursorParamsFromWire(&w)
 	if err != nil {
 		return err
 	}
@@ -8695,6 +8823,7 @@ type startUpdateRequestWire struct {
 	RewindSpec                 *rewindSpecWire            `json:"rewind_spec,omitempty"`
 	Parameters                 map[string]string          `json:"parameters,omitempty"`
 	ReplaceWhereOverrides      []replaceWhereOverrideWire `json:"replace_where_overrides,omitempty"`
+	RepairRequests             []repairRequestWire        `json:"repair_requests,omitempty"`
 }
 
 func startUpdateRequestToWire(v *StartUpdateRequest) (*startUpdateRequestWire, error) {
@@ -8713,6 +8842,10 @@ func startUpdateRequestToWire(v *StartUpdateRequest) (*startUpdateRequestWire, e
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "StartUpdateRequest.ReplaceWhereOverrides", err)
 	}
+	repairRequestsWireValue, err := convertSlice(v.RepairRequests, repairRequestToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "StartUpdateRequest.RepairRequests", err)
+	}
 	return &startUpdateRequestWire{
 		PipelineId:                 v.PipelineId,
 		FullRefresh:                v.FullRefresh,
@@ -8729,6 +8862,7 @@ func startUpdateRequestToWire(v *StartUpdateRequest) (*startUpdateRequestWire, e
 		RewindSpec:                 rewindSpecWireValue,
 		Parameters:                 v.Parameters,
 		ReplaceWhereOverrides:      replaceWhereOverridesWireValue,
+		RepairRequests:             repairRequestsWireValue,
 	}, nil
 }
 
@@ -8748,6 +8882,10 @@ func startUpdateRequestFromWire(w *startUpdateRequestWire) (*StartUpdateRequest,
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "StartUpdateRequest.ReplaceWhereOverrides", err)
 	}
+	repairRequestsPublicValue, err := convertSlice(w.RepairRequests, repairRequestFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "StartUpdateRequest.RepairRequests", err)
+	}
 	return &StartUpdateRequest{
 		PipelineId:                 w.PipelineId,
 		FullRefresh:                w.FullRefresh,
@@ -8764,6 +8902,7 @@ func startUpdateRequestFromWire(w *startUpdateRequestWire) (*StartUpdateRequest,
 		RewindSpec:                 rewindSpecPublicValue,
 		Parameters:                 w.Parameters,
 		ReplaceWhereOverrides:      replaceWhereOverridesPublicValue,
+		RepairRequests:             repairRequestsPublicValue,
 	}, nil
 }
 

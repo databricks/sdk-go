@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.25.0 (2026-12-16)
+
+### API Changes
+* Add `AccessControlRequest_JobPermission_CanEdit` enum value for [v2.AccessControlRequest_JobPermission](https://pkg.go.dev/github.com/databricks/sdk-go/jobs/v2#AccessControlRequest_JobPermission).
+
 ## Release v0.24.0 (2026-12-14)
 
 ### API Changes

@@ -31,8 +31,7 @@ var errHostsNetwork = errors.New("hosts fake: simulated network failure")
 
 // hostsConnectionError is what a request with a connection fault fails with: a
 // refused connection, as a real dial would report it, that also matches
-// errHostsNetwork. Python's requests.ConnectionError, which the contract was
-// recorded with, is raised for the same failure.
+// errHostsNetwork.
 type hostsConnectionError struct{ op *net.OpError }
 
 func newHostsConnectionError() error {
@@ -561,15 +560,15 @@ func (s *hostsFake) Aborted(endpoint string) bool {
 }
 
 // Violations returns the protocol checks that failed: malformed requests to
-// the contract's operations.
+// the operations the fake serves.
 func (s *hostsFake) Violations() []string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return slices.Clone(s.violations)
 }
 
-// UnknownRequests returns the requests that are none of the contract's
-// operations. The Python SDK sends none, but a server may serve them.
+// UnknownRequests returns the requests that are none of the fake's
+// operations. A transfer should send none, though a server may serve them.
 func (s *hostsFake) UnknownRequests() []string {
 	s.mu.Lock()
 	defer s.mu.Unlock()

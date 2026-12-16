@@ -120,6 +120,8 @@ func (c *internalClient) createWorkspacePublicBase(ctx context.Context, req Crea
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -160,7 +162,7 @@ func (c *internalClient) createWorkspacePublicBase(ctx context.Context, req Crea
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -169,7 +171,7 @@ func (c *internalClient) createWorkspacePublicBase(ctx context.Context, req Crea
 			return err
 		}
 		var wireResp workspaceWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = workspaceFromWire(&wireResp)
@@ -355,7 +357,7 @@ func (c *internalClient) DeleteWorkspacePublic(ctx context.Context, req DeleteWo
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -364,7 +366,7 @@ func (c *internalClient) DeleteWorkspacePublic(ctx context.Context, req DeleteWo
 			return err
 		}
 		var wireResp workspaceWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = workspaceFromWire(&wireResp)
@@ -429,7 +431,7 @@ func (c *internalClient) GetWorkspacePublic(ctx context.Context, req GetWorkspac
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -438,7 +440,7 @@ func (c *internalClient) GetWorkspacePublic(ctx context.Context, req GetWorkspac
 			return err
 		}
 		var wireResp workspaceWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = workspaceFromWire(&wireResp)
@@ -491,7 +493,7 @@ func (c *internalClient) ListWorkspacesPublic(ctx context.Context, req ListWorks
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -500,7 +502,7 @@ func (c *internalClient) ListWorkspacesPublic(ctx context.Context, req ListWorks
 			return err
 		}
 		var wireResp []workspaceWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		convertedResponseBody, err := convertSlice(wireResp, workspaceFromWire)
@@ -574,7 +576,7 @@ func (c *internalClient) updateWorkspacePublicBase(ctx context.Context, req Upda
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -583,7 +585,7 @@ func (c *internalClient) updateWorkspacePublicBase(ctx context.Context, req Upda
 			return err
 		}
 		var wireResp workspaceWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = workspaceFromWire(&wireResp)

@@ -54,7 +54,7 @@ func int64FromWire(v *wireInt64) (*int64, error) {
 
 type createGlobalInitScriptRequestWire struct {
 	Name     *string `json:"name,omitempty"`
-	Script   []byte  `json:"script,omitempty"`
+	Script   []byte  `json:"script,omitzero"`
 	Position *int    `json:"position,omitempty"`
 	Enabled  *bool   `json:"enabled,omitempty"`
 }
@@ -467,7 +467,7 @@ func (v *ListGlobalInitScriptsResponse) UnmarshalJSON(data []byte) error {
 type updateGlobalInitScriptRequestWire struct {
 	ScriptId *string `json:"script_id,omitempty"`
 	Name     *string `json:"name,omitempty"`
-	Script   []byte  `json:"script,omitempty"`
+	Script   []byte  `json:"script,omitzero"`
 	Position *int    `json:"position,omitempty"`
 	Enabled  *bool   `json:"enabled,omitempty"`
 }

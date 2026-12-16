@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.18.0 (2026-12-16)
+
+### Bug Fixes
+* Send `AppThumbnail.Thumbnail` set to an empty value, `[]byte{}`, as `""` in the request. Before, the SDK left it out of the request, as it still does for a `nil` `Thumbnail`.
+
 ## Release v0.17.0 (2026-12-14)
 
 ## Release v0.16.0 (2026-12-10)

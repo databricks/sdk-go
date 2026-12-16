@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.12.0 (2026-12-16)
+
+### API Changes
+* Add `RefreshAssetReplicationConfig` method for [v1.Client](https://pkg.go.dev/github.com/databricks/sdk-go/disasterrecovery/v1#Client).
+
 ## Release v0.11.0 (2026-12-10)
 
 ## Release v0.10.0 (2026-12-07)

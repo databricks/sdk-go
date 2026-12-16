@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.28.0 (2026-12-16)
+
+### Bug Fixes
+* Send an `Etag` that is set to an empty value, such as `McpService.Etag` set to `[]byte{}`, as `""` in the request. Before, the SDK left it out of the request, as it still does for a `nil` `Etag`.
+
 ## Release v0.27.0 (2026-12-10)
 
 ## Release v0.26.0 (2026-12-07)

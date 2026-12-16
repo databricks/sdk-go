@@ -135,7 +135,7 @@ func (c *internalClient) CreateFailoverGroup(ctx context.Context, req CreateFail
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -144,7 +144,7 @@ func (c *internalClient) CreateFailoverGroup(ctx context.Context, req CreateFail
 			return err
 		}
 		var wireResp failoverGroupWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = failoverGroupFromWire(&wireResp)
@@ -219,7 +219,7 @@ func (c *internalClient) CreateStableUrl(ctx context.Context, req CreateStableUr
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -228,7 +228,7 @@ func (c *internalClient) CreateStableUrl(ctx context.Context, req CreateStableUr
 			return err
 		}
 		var wireResp stableUrlWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = stableUrlFromWire(&wireResp)
@@ -373,6 +373,8 @@ func (c *internalClient) FailoverFailoverGroup(ctx context.Context, req Failover
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -415,7 +417,7 @@ func (c *internalClient) FailoverFailoverGroup(ctx context.Context, req Failover
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -424,7 +426,7 @@ func (c *internalClient) FailoverFailoverGroup(ctx context.Context, req Failover
 			return err
 		}
 		var wireResp failoverGroupWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = failoverGroupFromWire(&wireResp)
@@ -477,7 +479,7 @@ func (c *internalClient) GetFailoverGroup(ctx context.Context, req GetFailoverGr
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -486,7 +488,7 @@ func (c *internalClient) GetFailoverGroup(ctx context.Context, req GetFailoverGr
 			return err
 		}
 		var wireResp failoverGroupWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = failoverGroupFromWire(&wireResp)
@@ -539,7 +541,7 @@ func (c *internalClient) GetStableUrl(ctx context.Context, req GetStableUrlReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -548,7 +550,7 @@ func (c *internalClient) GetStableUrl(ctx context.Context, req GetStableUrlReque
 			return err
 		}
 		var wireResp stableUrlWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = stableUrlFromWire(&wireResp)
@@ -616,7 +618,7 @@ func (c *internalClient) ListFailoverGroups(ctx context.Context, req ListFailove
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -625,7 +627,7 @@ func (c *internalClient) ListFailoverGroups(ctx context.Context, req ListFailove
 			return err
 		}
 		var wireResp listFailoverGroupsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listFailoverGroupsResponseFromWire(&wireResp)
@@ -730,7 +732,7 @@ func (c *internalClient) ListStableUrls(ctx context.Context, req ListStableUrlsR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -739,7 +741,7 @@ func (c *internalClient) ListStableUrls(ctx context.Context, req ListStableUrlsR
 			return err
 		}
 		var wireResp listStableUrlsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listStableUrlsResponseFromWire(&wireResp)
@@ -794,6 +796,84 @@ func (c *internalClient) ListStableUrlsIter(ctx context.Context, req ListStableU
 			pageReq.PageToken = resp.NextPageToken
 		}
 	}
+}
+
+// Adds the asset types that new failover groups get by default and this one
+// doesn't have yet. Types it already has are kept, and opt-in types such as
+// pipelines are not added. New types are copied to the secondary before the
+// group can fail over again. The group must be ACTIVE.
+func (c *internalClient) RefreshAssetReplicationConfig(ctx context.Context, req RefreshAssetReplicationConfigRequest, opts ...call.Option) (*RefreshAssetReplicationConfigResponse, error) {
+	wireReq, err := refreshAssetReplicationConfigRequestToWire(&req)
+	if err != nil {
+		return nil, err
+	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
+	body, err := json.Marshal(wireReq)
+	if err != nil {
+		return nil, err
+	}
+
+	headers := http.Header{}
+	headers.Set("Content-Type", "application/json")
+	if c.workspaceID != "" {
+		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
+	}
+
+	baseURL, err := url.Parse(c.host)
+	if err != nil {
+		return nil, err
+	}
+	pb := pathBuilder{}
+	pb.literal("/api/disaster-recovery/v1/")
+	if req.Name == nil {
+		return nil, fmt.Errorf("path parameter %q is required", "name")
+	}
+	pb.singleSegment(*req.Name)
+	pb.literal("/refreshAssetReplicationConfig")
+	baseURL.Path, baseURL.RawPath = pb.build()
+	queryParams := url.Values{}
+	baseURL.RawQuery = queryParams.Encode()
+	urlStr := baseURL.String()
+
+	var resp *RefreshAssetReplicationConfigResponse
+
+	call := func(ctx context.Context) error {
+		httpReq, err := newHTTPRequest(ctx, httpRequestOptions{
+			Method:      "POST",
+			URL:         urlStr,
+			Credentials: c.credentials,
+			UserAgent:   c.userAgent,
+			Headers:     headers,
+			Body:        bytes.NewBuffer(body),
+		})
+		if err != nil {
+			return err
+		}
+
+		respBody, _, err := executeHTTPCall(httpCallOptions{
+			req:    httpReq,
+			client: c.httpClient,
+			logger: c.logger,
+		})
+		if err != nil {
+			return err
+		}
+		var wireResp refreshAssetReplicationConfigResponseWire
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
+			return err
+		}
+		resp, err = refreshAssetReplicationConfigResponseFromWire(&wireResp)
+		if err != nil {
+			return err
+		}
+		return nil
+	}
+
+	if err := c.executeCall(ctx, call, opts); err != nil {
+		return nil, err
+	}
+	return resp, nil
 }
 
 // Update a failover group. Only the fields named in update_mask change. You can
@@ -855,7 +935,7 @@ func (c *internalClient) UpdateFailoverGroup(ctx context.Context, req UpdateFail
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -864,7 +944,7 @@ func (c *internalClient) UpdateFailoverGroup(ctx context.Context, req UpdateFail
 			return err
 		}
 		var wireResp failoverGroupWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = failoverGroupFromWire(&wireResp)

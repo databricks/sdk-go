@@ -353,7 +353,7 @@ func (v *CreateSkillRequest) UnmarshalJSON(data []byte) error {
 
 type deleteMcpServiceRequestWire struct {
 	Name *string `json:"name,omitempty"`
-	Etag []byte  `json:"etag,omitempty"`
+	Etag []byte  `json:"etag,omitzero"`
 }
 
 func deleteMcpServiceRequestToWire(v *DeleteMcpServiceRequest) (*deleteMcpServiceRequestWire, error) {
@@ -489,7 +489,7 @@ func (v *DeleteMcpServiceUserMappedCredentialResponse) UnmarshalJSON(data []byte
 
 type deleteModelProviderServiceRequestWire struct {
 	Name *string `json:"name,omitempty"`
-	Etag []byte  `json:"etag,omitempty"`
+	Etag []byte  `json:"etag,omitzero"`
 }
 
 func deleteModelProviderServiceRequestToWire(v *DeleteModelProviderServiceRequest) (*deleteModelProviderServiceRequestWire, error) {
@@ -538,7 +538,7 @@ func (v *DeleteModelProviderServiceRequest) UnmarshalJSON(data []byte) error {
 
 type deleteModelServiceRequestWire struct {
 	Name *string `json:"name,omitempty"`
-	Etag []byte  `json:"etag,omitempty"`
+	Etag []byte  `json:"etag,omitzero"`
 }
 
 func deleteModelServiceRequestToWire(v *DeleteModelServiceRequest) (*deleteModelServiceRequestWire, error) {
@@ -587,7 +587,7 @@ func (v *DeleteModelServiceRequest) UnmarshalJSON(data []byte) error {
 
 type deleteSkillRequestWire struct {
 	Name *string `json:"name,omitempty"`
-	Etag []byte  `json:"etag,omitempty"`
+	Etag []byte  `json:"etag,omitzero"`
 }
 
 func deleteSkillRequestToWire(v *DeleteSkillRequest) (*deleteSkillRequestWire, error) {
@@ -1423,7 +1423,7 @@ type mcpServiceWire struct {
 	UpdatedBy      *string               `json:"updated_by,omitempty"`
 	Comment        *string               `json:"comment,omitempty"`
 	Config         *mcpServiceConfigWire `json:"config,omitempty"`
-	Etag           []byte                `json:"etag,omitempty"`
+	Etag           []byte                `json:"etag,omitzero"`
 }
 
 func mcpServiceToWire(v *McpService) (*mcpServiceWire, error) {
@@ -1748,7 +1748,7 @@ type modelProviderServiceWire struct {
 	UpdateTime     *types.Time                     `json:"update_time,omitempty"`
 	UpdatedBy      *string                         `json:"updated_by,omitempty"`
 	Comment        *string                         `json:"comment,omitempty"`
-	Etag           []byte                          `json:"etag,omitempty"`
+	Etag           []byte                          `json:"etag,omitzero"`
 	Config         *modelProviderServiceConfigWire `json:"config,omitempty"`
 }
 
@@ -3868,7 +3868,7 @@ type modelServiceWire struct {
 	UpdatedBy         *string                 `json:"updated_by,omitempty"`
 	Comment           *string                 `json:"comment,omitempty"`
 	Config            *modelServiceConfigWire `json:"config,omitempty"`
-	Etag              []byte                  `json:"etag,omitempty"`
+	Etag              []byte                  `json:"etag,omitzero"`
 	SupportedApiTypes []string                `json:"supported_api_types,omitempty"`
 }
 
@@ -4541,7 +4541,7 @@ type skillWire struct {
 	Name           *string     `json:"name,omitempty"`
 	BundleName     *string     `json:"bundle_name,omitempty"`
 	Description    *string     `json:"description,omitempty"`
-	Etag           []byte      `json:"etag,omitempty"`
+	Etag           []byte      `json:"etag,omitzero"`
 	CreateTime     *types.Time `json:"create_time,omitempty"`
 	UpdateTime     *types.Time `json:"update_time,omitempty"`
 	FinalizeTime   *types.Time `json:"finalize_time,omitempty"`
@@ -4619,7 +4619,7 @@ func (v *Skill) UnmarshalJSON(data []byte) error {
 type updateMcpServiceRequestWire struct {
 	McpService *mcpServiceWire              `json:"mcp_service,omitempty"`
 	UpdateMask *types.FieldMask[McpService] `json:"update_mask,omitempty"`
-	Etag       []byte                       `json:"etag,omitempty"`
+	Etag       []byte                       `json:"etag,omitzero"`
 }
 
 func updateMcpServiceRequestToWire(v *UpdateMcpServiceRequest) (*updateMcpServiceRequestWire, error) {
@@ -4679,7 +4679,7 @@ func (v *UpdateMcpServiceRequest) UnmarshalJSON(data []byte) error {
 type updateModelProviderServiceRequestWire struct {
 	ModelProviderService *modelProviderServiceWire              `json:"model_provider_service,omitempty"`
 	UpdateMask           *types.FieldMask[ModelProviderService] `json:"update_mask,omitempty"`
-	Etag                 []byte                                 `json:"etag,omitempty"`
+	Etag                 []byte                                 `json:"etag,omitzero"`
 }
 
 func updateModelProviderServiceRequestToWire(v *UpdateModelProviderServiceRequest) (*updateModelProviderServiceRequestWire, error) {
@@ -4739,7 +4739,7 @@ func (v *UpdateModelProviderServiceRequest) UnmarshalJSON(data []byte) error {
 type updateModelServiceRequestWire struct {
 	ModelService *modelServiceWire              `json:"model_service,omitempty"`
 	UpdateMask   *types.FieldMask[ModelService] `json:"update_mask,omitempty"`
-	Etag         []byte                         `json:"etag,omitempty"`
+	Etag         []byte                         `json:"etag,omitzero"`
 }
 
 func updateModelServiceRequestToWire(v *UpdateModelServiceRequest) (*updateModelServiceRequestWire, error) {
@@ -4799,7 +4799,7 @@ func (v *UpdateModelServiceRequest) UnmarshalJSON(data []byte) error {
 type updateSkillRequestWire struct {
 	Skill      *skillWire              `json:"skill,omitempty"`
 	UpdateMask *types.FieldMask[Skill] `json:"update_mask,omitempty"`
-	Etag       []byte                  `json:"etag,omitempty"`
+	Etag       []byte                  `json:"etag,omitzero"`
 }
 
 func updateSkillRequestToWire(v *UpdateSkillRequest) (*updateSkillRequestWire, error) {

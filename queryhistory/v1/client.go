@@ -126,7 +126,7 @@ func (c *internalClient) ListQueries(ctx context.Context, req ListQueriesRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -135,7 +135,7 @@ func (c *internalClient) ListQueries(ctx context.Context, req ListQueriesRequest
 			return err
 		}
 		var wireResp listQueriesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listQueriesResponseFromWire(&wireResp)

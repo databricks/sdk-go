@@ -1,5 +1,11 @@
 # Version changelog
 
+## Release v0.19.0 (2026-12-16)
+
+### API Changes
+* Add `Identity` field for [v1.SandboxSpec](https://pkg.go.dev/github.com/databricks/sdk-go/sandbox/v1#SandboxSpec).
+* [Breaking] Remove `InternetAccess` field for [v1.NetworkSpec](https://pkg.go.dev/github.com/databricks/sdk-go/sandbox/v1#NetworkSpec).
+
 ## Release v0.18.0 (2026-12-14)
 
 ## Release v0.17.0 (2026-12-10)

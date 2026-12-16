@@ -147,6 +147,9 @@ func (c *internalClient) EnableSystemSchema(ctx context.Context, req EnableSyste
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.MetastoreId = nil
+	wireReq.Schema = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -269,7 +272,7 @@ func (c *internalClient) ListSystemSchemas(ctx context.Context, req ListSystemSc
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -278,7 +281,7 @@ func (c *internalClient) ListSystemSchemas(ctx context.Context, req ListSystemSc
 			return err
 		}
 		var wireResp listSystemSchemasResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSystemSchemasResponseFromWire(&wireResp)

@@ -382,10 +382,8 @@ func TestEndpointsAPIEnabled_invalidValueWarns(t *testing.T) {
 	}
 }
 
-// The endpoint-list TTL tests port the Python SDK's from
-// tests/test_files_walk.py. Each scenario there is one transfer, so the
-// contract can't show expiry; these drive transferEndpoints with a clock the
-// test moves.
+// The endpoint-list TTL tests drive transferEndpoints with a clock the test
+// moves, since no single transfer shows expiry.
 
 const (
 	ttlProxyList = `{"endpoints":[{"api":"FILES_API","api_version":"2.0","scheme":"http","hostname":"proxy.example.com","multipart_upload_supported":true}]}`
