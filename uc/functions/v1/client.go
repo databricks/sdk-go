@@ -125,7 +125,7 @@ func (c *internalClient) CreateFunction(ctx context.Context, req CreateFunctionR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -134,7 +134,7 @@ func (c *internalClient) CreateFunction(ctx context.Context, req CreateFunctionR
 			return err
 		}
 		var wireResp functionInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = functionInfoFromWire(&wireResp)
@@ -269,7 +269,7 @@ func (c *internalClient) GetFunction(ctx context.Context, req GetFunctionRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -278,7 +278,7 @@ func (c *internalClient) GetFunction(ctx context.Context, req GetFunctionRequest
 			return err
 		}
 		var wireResp functionInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = functionInfoFromWire(&wireResp)
@@ -358,7 +358,7 @@ func (c *internalClient) ListFunctions(ctx context.Context, req ListFunctionsReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -367,7 +367,7 @@ func (c *internalClient) ListFunctions(ctx context.Context, req ListFunctionsReq
 			return err
 		}
 		var wireResp listFunctionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listFunctionsResponseFromWire(&wireResp)
@@ -437,6 +437,8 @@ func (c *internalClient) UpdateFunction(ctx context.Context, req UpdateFunctionR
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.FullNameArg = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -478,7 +480,7 @@ func (c *internalClient) UpdateFunction(ctx context.Context, req UpdateFunctionR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -487,7 +489,7 @@ func (c *internalClient) UpdateFunction(ctx context.Context, req UpdateFunctionR
 			return err
 		}
 		var wireResp functionInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = functionInfoFromWire(&wireResp)

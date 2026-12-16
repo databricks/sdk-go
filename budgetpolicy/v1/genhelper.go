@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
-	"mime"
 	"net/http"
 	"net/url"
 	"strings"
@@ -138,16 +137,17 @@ func executeHTTPCall(opts httpCallOptions) ([]byte, http.Header, error) {
 var errHTMLResponse = errors.New("received HTML response instead of JSON")
 
 // decodeJSONResponse decodes a successful response body into v. An empty body,
-// such as that of a 204, leaves v at its zero value. A decode error has the
-// prefix that the classic Databricks SDK for Go gives it.
-func decodeJSONResponse(body []byte, header http.Header, v any) error {
+// such as that of a 204, leaves v at its zero value. As in the classic Databricks
+// SDK for Go, a body that isn't JSON and starts with "<" is HTML, whatever its
+// Content-Type, and any other decode error gets the classic SDK's prefix.
+func decodeJSONResponse(body []byte, v any) error {
 	if len(body) == 0 {
 		return nil
 	}
-	if mediaType, _, _ := mime.ParseMediaType(header.Get("Content-Type")); mediaType == "text/html" {
-		return errHTMLResponse
-	}
 	if err := json.Unmarshal(body, v); err != nil {
+		if _, ok := errors.AsType[*json.SyntaxError](err); ok && body[0] == '<' {
+			return errHTMLResponse
+		}
 		return fmt.Errorf("failed to unmarshal response body: %w", err)
 	}
 	return nil

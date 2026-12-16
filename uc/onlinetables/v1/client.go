@@ -119,7 +119,7 @@ func (c *internalClient) createOnlineTableBase(ctx context.Context, req CreateOn
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -128,7 +128,7 @@ func (c *internalClient) createOnlineTableBase(ctx context.Context, req CreateOn
 			return err
 		}
 		var wireResp onlineTableWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = onlineTableFromWire(&wireResp)
@@ -321,7 +321,7 @@ func (c *internalClient) GetOnlineTable(ctx context.Context, req GetOnlineTableR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -330,7 +330,7 @@ func (c *internalClient) GetOnlineTable(ctx context.Context, req GetOnlineTableR
 			return err
 		}
 		var wireResp onlineTableWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = onlineTableFromWire(&wireResp)

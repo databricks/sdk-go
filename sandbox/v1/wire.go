@@ -862,6 +862,52 @@ func (v *GetSandboxRequest) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type identitySpecWire struct {
+	ApiScopes []string `json:"api_scopes,omitempty"`
+}
+
+func identitySpecToWire(v *IdentitySpec) (*identitySpecWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &identitySpecWire{
+		ApiScopes: v.ApiScopes,
+	}, nil
+}
+
+func identitySpecFromWire(w *identitySpecWire) (*IdentitySpec, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &IdentitySpec{
+		ApiScopes: w.ApiScopes,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v IdentitySpec) MarshalJSON() ([]byte, error) {
+	w, err := identitySpecToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *IdentitySpec) UnmarshalJSON(data []byte) error {
+	var w identitySpecWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := identitySpecFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type listCommandsRequestWire struct {
 	PageSize  *int    `json:"page_size,omitempty"`
 	PageToken *string `json:"page_token,omitempty"`
@@ -1190,25 +1236,20 @@ func (v *ListSandboxesResponse) UnmarshalJSON(data []byte) error {
 }
 
 type networkSpecWire struct {
-	InternetAccess *bool `json:"internet_access,omitempty"`
 }
 
 func networkSpecToWire(v *NetworkSpec) (*networkSpecWire, error) {
 	if v == nil {
 		return nil, nil
 	}
-	return &networkSpecWire{
-		InternetAccess: v.InternetAccess,
-	}, nil
+	return &networkSpecWire{}, nil
 }
 
 func networkSpecFromWire(w *networkSpecWire) (*NetworkSpec, error) {
 	if w == nil {
 		return nil, nil
 	}
-	return &NetworkSpec{
-		InternetAccess: w.InternetAccess,
-	}, nil
+	return &NetworkSpec{}, nil
 }
 
 // MarshalJSON returns the JSON form that the API uses for this message, with
@@ -1548,6 +1589,7 @@ type sandboxSpecWire struct {
 	Environment *environmentSpecWire `json:"environment,omitempty"`
 	Network     *networkSpecWire     `json:"network,omitempty"`
 	Storage     *storageSpecWire     `json:"storage,omitempty"`
+	Identity    *identitySpecWire    `json:"identity,omitempty"`
 }
 
 func sandboxSpecToWire(v *SandboxSpec) (*sandboxSpecWire, error) {
@@ -1570,11 +1612,16 @@ func sandboxSpecToWire(v *SandboxSpec) (*sandboxSpecWire, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "SandboxSpec.Storage", err)
 	}
+	identityWireValue, err := identitySpecToWire(v.Identity)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "SandboxSpec.Identity", err)
+	}
 	return &sandboxSpecWire{
 		Compute:     computeWireValue,
 		Environment: environmentWireValue,
 		Network:     networkWireValue,
 		Storage:     storageWireValue,
+		Identity:    identityWireValue,
 	}, nil
 }
 
@@ -1598,11 +1645,16 @@ func sandboxSpecFromWire(w *sandboxSpecWire) (*SandboxSpec, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "SandboxSpec.Storage", err)
 	}
+	identityPublicValue, err := identitySpecFromWire(w.Identity)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "SandboxSpec.Identity", err)
+	}
 	return &SandboxSpec{
 		Compute:     computePublicValue,
 		Environment: environmentPublicValue,
 		Network:     networkPublicValue,
 		Storage:     storagePublicValue,
+		Identity:    identityPublicValue,
 	}, nil
 }
 

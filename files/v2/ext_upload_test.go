@@ -730,7 +730,7 @@ func TestSingleShotStallIsCutAndRetried(t *testing.T) {
 
 // TestSingleShotRetriesStopAtTheBudget: no new attempt starts once the budget
 // has passed. The upload then returns the deadline error, as ops.Execute does
-// for any call, which the contract reads as RETRY_TIMEOUT.
+// for any call.
 func TestSingleShotRetriesStopAtTheBudget(t *testing.T) {
 	f := newFakeServer(t, "multipart")
 	f.singleShotHook = func(int) int { return http.StatusServiceUnavailable }

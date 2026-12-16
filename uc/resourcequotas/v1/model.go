@@ -37,13 +37,14 @@ const (
 )
 
 type GetQuotaRequest struct {
-	// Securable type of the quota parent.
+	// Securable type of the quota parent, in lowercase, such as schema or
+	// metastore.
 	ParentSecurableType *string
 	// Full name of the parent resource. Provide the metastore ID if the parent is a
 	// metastore.
 	ParentFullName *string
-	// Name of the quota. Follows the pattern of the quota type, with "-quota" added
-	// as a suffix.
+	// Name of the quota: the lowercase securable type followed by "-quota", such as
+	// table-quota or schema-quota.
 	QuotaName *string
 }
 
@@ -53,7 +54,8 @@ type GetQuotaResponse struct {
 }
 
 type ListQuotasRequest struct {
-	// The number of quotas to return.
+	// The maximum number of quotas to return in one page. Defaults to 100 when not
+	// set, and the server caps the page size at 500.
 	MaxResults *int
 	// Opaque token for the next page of results.
 	PageToken *string
@@ -67,18 +69,21 @@ type ListQuotasResponse struct {
 	NextPageToken *string
 }
 
+// A usage count and limit for one resource quota, identified by its parent and
+// its quota name..
 type QuotaInfo struct {
 	// The quota parent securable type.
 	ParentSecurableType SecurableType
 	// Name of the parent resource. Returns metastore ID if the parent is a
 	// metastore.
 	ParentFullName *string
-	// The name of the quota.
+	// The name of the quota: the lowercase securable type followed by "-quota".
 	QuotaName *string
-	// The current usage of the resource quota.
+	// The number of resources counted against the quota. The count is refreshed
+	// asynchronously, so it can lag behind recent changes.
 	QuotaCount *int
-	// The current limit of the resource quota.
+	// The maximum number of resources allowed under the quota.
 	QuotaLimit *int
-	// The timestamp that indicates when the quota count was last updated.
+	// The time, in epoch milliseconds, when the quota count was last updated.
 	LastRefreshedAt *int64
 }

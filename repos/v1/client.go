@@ -121,7 +121,7 @@ func (c *internalClient) CreateRepo(ctx context.Context, req CreateRepoRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -130,7 +130,7 @@ func (c *internalClient) CreateRepo(ctx context.Context, req CreateRepoRequest, 
 			return err
 		}
 		var wireResp createRepoResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createRepoResponseFromWire(&wireResp)
@@ -240,7 +240,7 @@ func (c *internalClient) GetRepo(ctx context.Context, req GetRepoRequest, opts .
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -249,7 +249,7 @@ func (c *internalClient) GetRepo(ctx context.Context, req GetRepoRequest, opts .
 			return err
 		}
 		var wireResp getRepoResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getRepoResponseFromWire(&wireResp)
@@ -314,7 +314,7 @@ func (c *internalClient) ListRepos(ctx context.Context, req ListReposRequest, op
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -323,7 +323,7 @@ func (c *internalClient) ListRepos(ctx context.Context, req ListReposRequest, op
 			return err
 		}
 		var wireResp listReposResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listReposResponseFromWire(&wireResp)
@@ -388,6 +388,8 @@ func (c *internalClient) UpdateRepo(ctx context.Context, req UpdateRepoRequest, 
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err

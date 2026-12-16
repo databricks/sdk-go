@@ -76,8 +76,10 @@ func NewClient(ctx context.Context, opts ...client.Option) (*Client, error) {
 	}, nil
 }
 
-// Get the artifact allowlist of a certain artifact type. The caller must be a
-// metastore admin or have the **MANAGE ALLOWLIST** privilege on the metastore.
+// Get the artifact allowlist of a certain artifact type. If no allowlist is set
+// for the artifact type, the response contains no artifact matchers. The caller
+// must be a metastore admin or have the **MANAGE ALLOWLIST** privilege on the
+// metastore.
 func (c *internalClient) GetArtifactAllowlist(ctx context.Context, req GetArtifactAllowlistRequest, opts ...call.Option) (*ArtifactAllowlistInfo, error) {
 
 	headers := http.Header{}
@@ -111,7 +113,7 @@ func (c *internalClient) GetArtifactAllowlist(ctx context.Context, req GetArtifa
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -120,7 +122,7 @@ func (c *internalClient) GetArtifactAllowlist(ctx context.Context, req GetArtifa
 			return err
 		}
 		var wireResp artifactAllowlistInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = artifactAllowlistInfoFromWire(&wireResp)
@@ -144,6 +146,8 @@ func (c *internalClient) SetArtifactAllowlist(ctx context.Context, req SetArtifa
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.ArtifactType = ""
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -182,7 +186,7 @@ func (c *internalClient) SetArtifactAllowlist(ctx context.Context, req SetArtifa
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -191,7 +195,7 @@ func (c *internalClient) SetArtifactAllowlist(ctx context.Context, req SetArtifa
 			return err
 		}
 		var wireResp artifactAllowlistInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = artifactAllowlistInfoFromWire(&wireResp)

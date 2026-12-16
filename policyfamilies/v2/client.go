@@ -121,7 +121,7 @@ func (c *internalClient) GetPolicyFamily(ctx context.Context, req GetPolicyFamil
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -130,7 +130,7 @@ func (c *internalClient) GetPolicyFamily(ctx context.Context, req GetPolicyFamil
 			return err
 		}
 		var wireResp policyFamilyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = policyFamilyFromWire(&wireResp)
@@ -188,7 +188,7 @@ func (c *internalClient) ListPolicyFamilies(ctx context.Context, req ListPolicyF
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -197,7 +197,7 @@ func (c *internalClient) ListPolicyFamilies(ctx context.Context, req ListPolicyF
 			return err
 		}
 		var wireResp listPolicyFamiliesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listPolicyFamiliesResponseFromWire(&wireResp)

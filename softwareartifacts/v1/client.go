@@ -230,7 +230,7 @@ func (c *internalClient) GetSoftwareArtifact(ctx context.Context, req GetSoftwar
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -239,7 +239,7 @@ func (c *internalClient) GetSoftwareArtifact(ctx context.Context, req GetSoftwar
 			return err
 		}
 		var wireResp softwareArtifactWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = softwareArtifactFromWire(&wireResp)
@@ -293,7 +293,7 @@ func (c *internalClient) GetSoftwareArtifactVersion(ctx context.Context, req Get
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -302,7 +302,7 @@ func (c *internalClient) GetSoftwareArtifactVersion(ctx context.Context, req Get
 			return err
 		}
 		var wireResp softwareArtifactVersionWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = softwareArtifactVersionFromWire(&wireResp)
@@ -366,7 +366,7 @@ func (c *internalClient) ListSoftwareArtifactVersions(ctx context.Context, req L
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -375,7 +375,7 @@ func (c *internalClient) ListSoftwareArtifactVersions(ctx context.Context, req L
 			return err
 		}
 		var wireResp listSoftwareArtifactVersionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSoftwareArtifactVersionsResponseFromWire(&wireResp)
@@ -476,7 +476,7 @@ func (c *internalClient) ListSoftwareArtifacts(ctx context.Context, req ListSoft
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -485,7 +485,7 @@ func (c *internalClient) ListSoftwareArtifacts(ctx context.Context, req ListSoft
 			return err
 		}
 		var wireResp listSoftwareArtifactsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSoftwareArtifactsResponseFromWire(&wireResp)
@@ -549,6 +549,8 @@ func (c *internalClient) ResolveSoftwareArtifactVersion(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Parent = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -591,7 +593,7 @@ func (c *internalClient) ResolveSoftwareArtifactVersion(ctx context.Context, req
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -600,7 +602,7 @@ func (c *internalClient) ResolveSoftwareArtifactVersion(ctx context.Context, req
 			return err
 		}
 		var wireResp resolveSoftwareArtifactVersionResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = resolveSoftwareArtifactVersionResponseFromWire(&wireResp)
@@ -670,7 +672,7 @@ func (c *internalClient) UpdateSoftwareArtifact(ctx context.Context, req UpdateS
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -679,7 +681,7 @@ func (c *internalClient) UpdateSoftwareArtifact(ctx context.Context, req UpdateS
 			return err
 		}
 		var wireResp softwareArtifactWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = softwareArtifactFromWire(&wireResp)

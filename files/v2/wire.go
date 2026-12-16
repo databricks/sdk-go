@@ -54,7 +54,7 @@ func int64FromWire(v *wireInt64) (*int64, error) {
 
 type addBlockRequestWire struct {
 	Handle *wireInt64 `json:"handle,omitempty"`
-	Data   []byte     `json:"data,omitempty"`
+	Data   []byte     `json:"data,omitzero"`
 }
 
 func addBlockRequestToWire(v *AddBlockRequest) (*addBlockRequestWire, error) {
@@ -1506,7 +1506,7 @@ func (v *MoveResponse) UnmarshalJSON(data []byte) error {
 
 type putRequestWire struct {
 	Path      *string `json:"path,omitempty"`
-	Contents  []byte  `json:"contents,omitempty"`
+	Contents  []byte  `json:"contents,omitzero"`
 	Overwrite *bool   `json:"overwrite,omitempty"`
 }
 
@@ -1667,7 +1667,7 @@ func (v *ReadRequest) UnmarshalJSON(data []byte) error {
 
 type readResponseWire struct {
 	BytesRead *wireInt64 `json:"bytes_read,omitempty"`
-	Data      []byte     `json:"data,omitempty"`
+	Data      []byte     `json:"data,omitzero"`
 }
 
 func readResponseToWire(v *ReadResponse) (*readResponseWire, error) {

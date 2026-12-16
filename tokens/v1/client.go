@@ -121,7 +121,7 @@ func (c *internalClient) CreateToken(ctx context.Context, req CreateTokenRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -130,7 +130,7 @@ func (c *internalClient) CreateToken(ctx context.Context, req CreateTokenRequest
 			return err
 		}
 		var wireResp createTokenResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createTokenResponseFromWire(&wireResp)
@@ -177,7 +177,7 @@ func (c *internalClient) ListTokens(ctx context.Context, req ListTokensRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -186,7 +186,7 @@ func (c *internalClient) ListTokens(ctx context.Context, req ListTokensRequest, 
 			return err
 		}
 		var wireResp listTokensResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listTokensResponseFromWire(&wireResp)
@@ -274,6 +274,8 @@ func (c *internalClient) UpdateToken(ctx context.Context, req UpdateTokenRequest
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.TokenId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err

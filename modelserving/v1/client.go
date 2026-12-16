@@ -120,7 +120,7 @@ func (c *internalClient) createInferenceEndpointBase(ctx context.Context, req Cr
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -129,7 +129,7 @@ func (c *internalClient) createInferenceEndpointBase(ctx context.Context, req Cr
 			return err
 		}
 		var wireResp inferenceEndpointDetailedWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = inferenceEndpointDetailedFromWire(&wireResp)
@@ -276,7 +276,7 @@ func (c *internalClient) createProvisionedThroughputInferenceEndpointBase(ctx co
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -285,7 +285,7 @@ func (c *internalClient) createProvisionedThroughputInferenceEndpointBase(ctx co
 			return err
 		}
 		var wireResp inferenceEndpointDetailedWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = inferenceEndpointDetailedFromWire(&wireResp)
@@ -546,7 +546,7 @@ func (c *internalClient) GetInferenceEndpoint(ctx context.Context, req GetInfere
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -555,7 +555,7 @@ func (c *internalClient) GetInferenceEndpoint(ctx context.Context, req GetInfere
 			return err
 		}
 		var wireResp inferenceEndpointDetailedWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = inferenceEndpointDetailedFromWire(&wireResp)
@@ -678,7 +678,7 @@ func (c *internalClient) GetServedModelBuildLogs(ctx context.Context, req GetSer
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -687,7 +687,7 @@ func (c *internalClient) GetServedModelBuildLogs(ctx context.Context, req GetSer
 			return err
 		}
 		var wireResp getServedModelBuildLogsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getServedModelBuildLogsResponseFromWire(&wireResp)
@@ -747,7 +747,7 @@ func (c *internalClient) GetServedModelLogs(ctx context.Context, req GetServedMo
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -756,7 +756,7 @@ func (c *internalClient) GetServedModelLogs(ctx context.Context, req GetServedMo
 			return err
 		}
 		var wireResp getServedModelLogsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getServedModelLogsResponseFromWire(&wireResp)
@@ -803,7 +803,7 @@ func (c *internalClient) ListInferenceEndpoints(ctx context.Context, req ListInf
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -812,7 +812,7 @@ func (c *internalClient) ListInferenceEndpoints(ctx context.Context, req ListInf
 			return err
 		}
 		var wireResp listInferenceEndpointsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listInferenceEndpointsResponseFromWire(&wireResp)
@@ -835,6 +835,8 @@ func (c *internalClient) PatchInferenceEndpointTags(ctx context.Context, req Pat
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -877,7 +879,7 @@ func (c *internalClient) PatchInferenceEndpointTags(ctx context.Context, req Pat
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -886,7 +888,7 @@ func (c *internalClient) PatchInferenceEndpointTags(ctx context.Context, req Pat
 			return err
 		}
 		var wireResp patchInferenceEndpointTagsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = patchInferenceEndpointTagsResponseFromWire(&wireResp)
@@ -908,6 +910,8 @@ func (c *internalClient) PatchInferenceEndpointTelemetryConfig(ctx context.Conte
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -950,7 +954,7 @@ func (c *internalClient) PatchInferenceEndpointTelemetryConfig(ctx context.Conte
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -959,7 +963,7 @@ func (c *internalClient) PatchInferenceEndpointTelemetryConfig(ctx context.Conte
 			return err
 		}
 		var wireResp inferenceEndpointDetailedWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = inferenceEndpointDetailedFromWire(&wireResp)
@@ -983,6 +987,8 @@ func (c *internalClient) PutInferenceEndpointAiGateway(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1025,7 +1031,7 @@ func (c *internalClient) PutInferenceEndpointAiGateway(ctx context.Context, req 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1034,7 +1040,7 @@ func (c *internalClient) PutInferenceEndpointAiGateway(ctx context.Context, req 
 			return err
 		}
 		var wireResp putInferenceEndpointAiGatewayResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = putInferenceEndpointAiGatewayResponseFromWire(&wireResp)
@@ -1059,6 +1065,8 @@ func (c *internalClient) putInferenceEndpointConfigBase(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1101,7 +1109,7 @@ func (c *internalClient) putInferenceEndpointConfigBase(ctx context.Context, req
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1110,7 +1118,7 @@ func (c *internalClient) putInferenceEndpointConfigBase(ctx context.Context, req
 			return err
 		}
 		var wireResp inferenceEndpointDetailedWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = inferenceEndpointDetailedFromWire(&wireResp)
@@ -1225,6 +1233,8 @@ func (c *internalClient) PutInferenceEndpointRateLimits(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1267,7 +1277,7 @@ func (c *internalClient) PutInferenceEndpointRateLimits(ctx context.Context, req
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1276,7 +1286,7 @@ func (c *internalClient) PutInferenceEndpointRateLimits(ctx context.Context, req
 			return err
 		}
 		var wireResp putInferenceEndpointRateLimitsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = putInferenceEndpointRateLimitsResponseFromWire(&wireResp)
@@ -1300,6 +1310,8 @@ func (c *internalClient) putProvisionedThroughputInferenceEndpointConfigBase(ctx
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1342,7 +1354,7 @@ func (c *internalClient) putProvisionedThroughputInferenceEndpointConfigBase(ctx
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1351,7 +1363,7 @@ func (c *internalClient) putProvisionedThroughputInferenceEndpointConfigBase(ctx
 			return err
 		}
 		var wireResp inferenceEndpointDetailedWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = inferenceEndpointDetailedFromWire(&wireResp)
@@ -1465,6 +1477,8 @@ func (c *internalClient) UpdateInferenceEndpointNotifications(ctx context.Contex
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1507,7 +1521,7 @@ func (c *internalClient) UpdateInferenceEndpointNotifications(ctx context.Contex
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1516,7 +1530,7 @@ func (c *internalClient) UpdateInferenceEndpointNotifications(ctx context.Contex
 			return err
 		}
 		var wireResp updateInferenceEndpointNotificationsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = updateInferenceEndpointNotificationsResponseFromWire(&wireResp)

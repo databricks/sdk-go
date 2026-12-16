@@ -1,5 +1,11 @@
 # Version changelog
 
+## Release v0.17.0 (2026-12-16)
+
+### API Changes
+* Add `MetricsEndpoint` method for [v1.Client](https://pkg.go.dev/github.com/databricks/sdk-go/aisearch/v1#Client).
+* Add `Guidance` field for [v1.Endpoint](https://pkg.go.dev/github.com/databricks/sdk-go/aisearch/v1#Endpoint).
+
 ## Release v0.16.0 (2026-12-14)
 
 ## Release v0.15.0 (2026-12-10)

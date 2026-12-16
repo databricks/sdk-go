@@ -109,6 +109,10 @@ func (c *internalClient) CreateLogDeliveryConfiguration(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	if wireReq.LogDeliveryConfiguration != nil {
+		wireReq.LogDeliveryConfiguration.AccountId = nil
+	}
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -149,7 +153,7 @@ func (c *internalClient) CreateLogDeliveryConfiguration(ctx context.Context, req
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -158,7 +162,7 @@ func (c *internalClient) CreateLogDeliveryConfiguration(ctx context.Context, req
 			return err
 		}
 		var wireResp createLogDeliveryConfigurationResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createLogDeliveryConfigurationResponseFromWire(&wireResp)
@@ -216,7 +220,7 @@ func (c *internalClient) GetLogDeliveryConfiguration(ctx context.Context, req Ge
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -225,7 +229,7 @@ func (c *internalClient) GetLogDeliveryConfiguration(ctx context.Context, req Ge
 			return err
 		}
 		var wireResp getLogDeliveryConfigurationResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getLogDeliveryConfigurationResponseFromWire(&wireResp)
@@ -297,7 +301,7 @@ func (c *internalClient) ListLogDeliveryConfiguration(ctx context.Context, req L
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -306,7 +310,7 @@ func (c *internalClient) ListLogDeliveryConfiguration(ctx context.Context, req L
 			return err
 		}
 		var wireResp listLogDeliveryConfigurationResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listLogDeliveryConfigurationResponseFromWire(&wireResp)
@@ -374,6 +378,9 @@ func (c *internalClient) UpdateLogDeliveryConfiguration(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
+	wireReq.ConfigId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err

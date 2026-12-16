@@ -125,7 +125,7 @@ func (c *internalClient) CreateDefaultWarehouseOverride(ctx context.Context, req
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -134,7 +134,7 @@ func (c *internalClient) CreateDefaultWarehouseOverride(ctx context.Context, req
 			return err
 		}
 		var wireResp defaultWarehouseOverrideWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = defaultWarehouseOverrideFromWire(&wireResp)
@@ -191,7 +191,7 @@ func (c *internalClient) createWarehouseBase(ctx context.Context, req CreateWare
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -200,7 +200,7 @@ func (c *internalClient) createWarehouseBase(ctx context.Context, req CreateWare
 			return err
 		}
 		var wireResp createWarehouseResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createWarehouseResponseFromWire(&wireResp)
@@ -419,6 +419,8 @@ func (c *internalClient) editWarehouseBase(ctx context.Context, req EditWarehous
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -607,7 +609,7 @@ func (c *internalClient) GetDefaultWarehouseOverride(ctx context.Context, req Ge
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -616,7 +618,7 @@ func (c *internalClient) GetDefaultWarehouseOverride(ctx context.Context, req Ge
 			return err
 		}
 		var wireResp defaultWarehouseOverrideWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = defaultWarehouseOverrideFromWire(&wireResp)
@@ -669,7 +671,7 @@ func (c *internalClient) GetWarehouse(ctx context.Context, req GetWarehouseReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -678,7 +680,7 @@ func (c *internalClient) GetWarehouse(ctx context.Context, req GetWarehouseReque
 			return err
 		}
 		var wireResp getWarehouseResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getWarehouseResponseFromWire(&wireResp)
@@ -726,7 +728,7 @@ func (c *internalClient) GetWorkspaceWarehouseConfig(ctx context.Context, req Ge
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -735,7 +737,7 @@ func (c *internalClient) GetWorkspaceWarehouseConfig(ctx context.Context, req Ge
 			return err
 		}
 		var wireResp getWorkspaceWarehouseConfigResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getWorkspaceWarehouseConfigResponseFromWire(&wireResp)
@@ -793,7 +795,7 @@ func (c *internalClient) ListDefaultWarehouseOverrides(ctx context.Context, req 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -802,7 +804,7 @@ func (c *internalClient) ListDefaultWarehouseOverrides(ctx context.Context, req 
 			return err
 		}
 		var wireResp listDefaultWarehouseOverridesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listDefaultWarehouseOverridesResponseFromWire(&wireResp)
@@ -903,7 +905,7 @@ func (c *internalClient) ListWarehouses(ctx context.Context, req ListWarehousesR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -912,7 +914,7 @@ func (c *internalClient) ListWarehouses(ctx context.Context, req ListWarehousesR
 			return err
 		}
 		var wireResp listWarehousesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listWarehousesResponseFromWire(&wireResp)
@@ -1036,6 +1038,8 @@ func (c *internalClient) startWarehouseBase(ctx context.Context, req StartReques
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1190,6 +1194,8 @@ func (c *internalClient) stopWarehouseBase(ctx context.Context, req StopRequest,
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1389,7 +1395,7 @@ func (c *internalClient) UpdateDefaultWarehouseOverride(ctx context.Context, req
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1398,7 +1404,7 @@ func (c *internalClient) UpdateDefaultWarehouseOverride(ctx context.Context, req
 			return err
 		}
 		var wireResp defaultWarehouseOverrideWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = defaultWarehouseOverrideFromWire(&wireResp)

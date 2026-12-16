@@ -131,7 +131,7 @@ func (c *internalClient) CreateAccountFederationPolicy(ctx context.Context, req 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -140,7 +140,7 @@ func (c *internalClient) CreateAccountFederationPolicy(ctx context.Context, req 
 			return err
 		}
 		var wireResp federationPolicyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = federationPolicyFromWire(&wireResp)
@@ -211,7 +211,7 @@ func (c *internalClient) CreateServicePrincipalFederationPolicy(ctx context.Cont
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -220,7 +220,7 @@ func (c *internalClient) CreateServicePrincipalFederationPolicy(ctx context.Cont
 			return err
 		}
 		var wireResp federationPolicyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = federationPolicyFromWire(&wireResp)
@@ -410,7 +410,7 @@ func (c *internalClient) GetAccountFederationPolicy(ctx context.Context, req Get
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -419,7 +419,7 @@ func (c *internalClient) GetAccountFederationPolicy(ctx context.Context, req Get
 			return err
 		}
 		var wireResp federationPolicyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = federationPolicyFromWire(&wireResp)
@@ -481,7 +481,7 @@ func (c *internalClient) GetServicePrincipalFederationPolicy(ctx context.Context
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -490,7 +490,7 @@ func (c *internalClient) GetServicePrincipalFederationPolicy(ctx context.Context
 			return err
 		}
 		var wireResp federationPolicyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = federationPolicyFromWire(&wireResp)
@@ -556,7 +556,7 @@ func (c *internalClient) ListAccountFederationPolicies(ctx context.Context, req 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -565,7 +565,7 @@ func (c *internalClient) ListAccountFederationPolicies(ctx context.Context, req 
 			return err
 		}
 		var wireResp listFederationPoliciesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listFederationPoliciesResponseFromWire(&wireResp)
@@ -674,7 +674,7 @@ func (c *internalClient) ListServicePrincipalFederationPolicies(ctx context.Cont
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -683,7 +683,7 @@ func (c *internalClient) ListServicePrincipalFederationPolicies(ctx context.Cont
 			return err
 		}
 		var wireResp listFederationPoliciesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listFederationPoliciesResponseFromWire(&wireResp)
@@ -797,7 +797,7 @@ func (c *internalClient) UpdateAccountFederationPolicy(ctx context.Context, req 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -806,7 +806,7 @@ func (c *internalClient) UpdateAccountFederationPolicy(ctx context.Context, req 
 			return err
 		}
 		var wireResp federationPolicyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = federationPolicyFromWire(&wireResp)
@@ -881,7 +881,7 @@ func (c *internalClient) UpdateServicePrincipalFederationPolicy(ctx context.Cont
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -890,7 +890,7 @@ func (c *internalClient) UpdateServicePrincipalFederationPolicy(ctx context.Cont
 			return err
 		}
 		var wireResp federationPolicyWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = federationPolicyFromWire(&wireResp)
@@ -913,6 +913,9 @@ func (c *internalClient) CreateServicePrincipalSecret(ctx context.Context, req C
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.AccountId = nil
+	wireReq.ServicePrincipal = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -959,7 +962,7 @@ func (c *internalClient) CreateServicePrincipalSecret(ctx context.Context, req C
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -968,7 +971,7 @@ func (c *internalClient) CreateServicePrincipalSecret(ctx context.Context, req C
 			return err
 		}
 		var wireResp createServicePrincipalSecretResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createServicePrincipalSecretResponseFromWire(&wireResp)
@@ -990,6 +993,8 @@ func (c *internalClient) CreateServicePrincipalSecretProxy(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.ServicePrincipal = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1033,7 +1038,7 @@ func (c *internalClient) CreateServicePrincipalSecretProxy(ctx context.Context, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1042,7 +1047,7 @@ func (c *internalClient) CreateServicePrincipalSecretProxy(ctx context.Context, 
 			return err
 		}
 		var wireResp createServicePrincipalSecretResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createServicePrincipalSecretResponseFromWire(&wireResp)
@@ -1253,7 +1258,7 @@ func (c *internalClient) ListServicePrincipalSecrets(ctx context.Context, req Li
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1262,7 +1267,7 @@ func (c *internalClient) ListServicePrincipalSecrets(ctx context.Context, req Li
 			return err
 		}
 		var wireResp listServicePrincipalSecretsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listServicePrincipalSecretsResponseFromWire(&wireResp)
@@ -1376,7 +1381,7 @@ func (c *internalClient) ListServicePrincipalSecretsProxy(ctx context.Context, r
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1385,7 +1390,7 @@ func (c *internalClient) ListServicePrincipalSecretsProxy(ctx context.Context, r
 			return err
 		}
 		var wireResp listServicePrincipalSecretsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listServicePrincipalSecretsResponseFromWire(&wireResp)

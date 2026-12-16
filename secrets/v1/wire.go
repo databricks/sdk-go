@@ -621,7 +621,7 @@ func (v *GetSecretRequest) UnmarshalJSON(data []byte) error {
 
 type getSecretResponseWire struct {
 	Key   *string `json:"key,omitempty"`
-	Value []byte  `json:"value,omitempty"`
+	Value []byte  `json:"value,omitzero"`
 }
 
 func getSecretResponseToWire(v *GetSecretResponse) (*getSecretResponseWire, error) {
@@ -1060,7 +1060,7 @@ type putSecretRequestWire struct {
 	Scope       *string `json:"scope,omitempty"`
 	Key         *string `json:"key,omitempty"`
 	StringValue *string `json:"string_value,omitempty"`
-	BytesValue  []byte  `json:"bytes_value,omitempty"`
+	BytesValue  []byte  `json:"bytes_value,omitzero"`
 }
 
 func putSecretRequestToWire(v *PutSecretRequest) (*putSecretRequestWire, error) {

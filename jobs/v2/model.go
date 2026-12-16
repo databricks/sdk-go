@@ -467,6 +467,9 @@ const (
 	AccessControlRequest_JobPermission_CanManageRun AccessControlRequest_JobPermission = "CAN_MANAGE_RUN"
 	AccessControlRequest_JobPermission_IsOwner      AccessControlRequest_JobPermission = "IS_OWNER"
 	AccessControlRequest_JobPermission_CanManage    AccessControlRequest_JobPermission = "CAN_MANAGE"
+	// Edit the asset configuration; does not grant delete, move, or
+	// manage-permissions.
+	AccessControlRequest_JobPermission_CanEdit AccessControlRequest_JobPermission = "CAN_EDIT"
 )
 
 // The extraction mode.
@@ -1476,6 +1479,8 @@ type BaseRun struct {
 	ClusterSpec *ClusterSpec
 	// The cluster used for this run. If the run is specified to use a new cluster,
 	// this field is set once the Jobs service has requested a cluster for the run.
+	// For serverless runs, cluster and Spark context identifiers are not returned;
+	// `cluster_instance` may be absent or empty.
 	ClusterInstance *ClusterInstance
 	// Job-level parameters used in the run. Each entry carries the parameter's
 	// name, its default, and the value used in this run.
@@ -1542,10 +1547,10 @@ type BaseRun struct {
 	// This can differ from the client-set performance target on the request
 	// depending on whether the performance mode is supported by the job type.
 	//
-	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
-	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
-	// the lowest cost. Startup and execution times are longer and can vary.
+	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast compute startup and execution
+	// times. * `STANDARD`: Starts in a few minutes with standard execution times. *
+	// `COST_OPTIMIZED`: Prioritizes the lowest cost. Startup and execution times
+	// are longer and can vary.
 	EffectivePerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
 	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,
@@ -1675,7 +1680,7 @@ type ClusterInstance struct {
 	// be available after the run completes.
 	//
 	// The response won’t include this field if the identifier is not available
-	// yet.
+	// yet. For serverless runs, the cluster identifier is not returned.
 	ClusterId *string
 	// The canonical identifier for the Spark context used by a run. This field is
 	// filled in once the run begins execution. This value can be used to view the
@@ -1683,7 +1688,7 @@ type ClusterInstance struct {
 	// The Spark UI continues to be available after the run has completed.
 	//
 	// The response won’t include this field if the identifier is not available
-	// yet.
+	// yet. For serverless runs, the Spark context identifier is not returned.
 	SparkContextId *string
 }
 
@@ -2215,10 +2220,10 @@ type CreateJobRequest struct {
 	// compute performance or cost-efficiency for the run. The performance target
 	// does not apply to tasks that run on Serverless GPU compute.
 	//
-	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
-	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
-	// the lowest cost. Startup and execution times are longer and can vary.
+	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast compute startup and execution
+	// times. * `STANDARD`: Starts in a few minutes with standard execution times. *
+	// `COST_OPTIMIZED`: Prioritizes the lowest cost. Startup and execution times
+	// are longer and can vary.
 	PerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
 	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,
@@ -3015,6 +3020,8 @@ type GetRunResponse struct {
 	ClusterSpec *ClusterSpec
 	// The cluster used for this run. If the run is specified to use a new cluster,
 	// this field is set once the Jobs service has requested a cluster for the run.
+	// For serverless runs, cluster and Spark context identifiers are not returned;
+	// `cluster_instance` may be absent or empty.
 	ClusterInstance *ClusterInstance
 	// Job-level parameters used in the run. Each entry carries the parameter's
 	// name, its default, and the value used in this run.
@@ -3081,10 +3088,10 @@ type GetRunResponse struct {
 	// This can differ from the client-set performance target on the request
 	// depending on whether the performance mode is supported by the job type.
 	//
-	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
-	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
-	// the lowest cost. Startup and execution times are longer and can vary.
+	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast compute startup and execution
+	// times. * `STANDARD`: Starts in a few minutes with standard execution times. *
+	// `COST_OPTIMIZED`: Prioritizes the lowest cost. Startup and execution times
+	// are longer and can vary.
 	EffectivePerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
 	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,
@@ -3656,10 +3663,10 @@ type JobSettings struct {
 	// compute performance or cost-efficiency for the run. The performance target
 	// does not apply to tasks that run on Serverless GPU compute.
 	//
-	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
-	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
-	// the lowest cost. Startup and execution times are longer and can vary.
+	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast compute startup and execution
+	// times. * `STANDARD`: Starts in a few minutes with standard execution times. *
+	// `COST_OPTIMIZED`: Prioritizes the lowest cost. Startup and execution times
+	// are longer and can vary.
 	PerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
 	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,
@@ -4399,10 +4406,10 @@ type Repair struct {
 	// This can differ from the client-set performance target on the request
 	// depending on whether the performance mode is supported by the job type.
 	//
-	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
-	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
-	// the lowest cost. Startup and execution times are longer and can vary.
+	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast compute startup and execution
+	// times. * `STANDARD`: Starts in a few minutes with standard execution times. *
+	// `COST_OPTIMIZED`: Prioritizes the lowest cost. Startup and execution times
+	// are longer and can vary.
 	EffectivePerformanceTarget PerformanceTarget_PerformanceTarget
 }
 
@@ -4429,10 +4436,10 @@ type RepairRunRequest struct {
 	// the level of compute performance or cost-efficiency for the run. This field
 	// overrides the performance target defined on the job level.
 	//
-	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
-	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
-	// the lowest cost. Startup and execution times are longer and can vary.
+	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast compute startup and execution
+	// times. * `STANDARD`: Starts in a few minutes with standard execution times. *
+	// `COST_OPTIMIZED`: Prioritizes the lowest cost. Startup and execution times
+	// are longer and can vary.
 	PerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
 	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,
@@ -4762,6 +4769,8 @@ type Run struct {
 	ClusterSpec *ClusterSpec
 	// The cluster used for this run. If the run is specified to use a new cluster,
 	// this field is set once the Jobs service has requested a cluster for the run.
+	// For serverless runs, cluster and Spark context identifiers are not returned;
+	// `cluster_instance` may be absent or empty.
 	ClusterInstance *ClusterInstance
 	// Job-level parameters used in the run. Each entry carries the parameter's
 	// name, its default, and the value used in this run.
@@ -4828,10 +4837,10 @@ type Run struct {
 	// This can differ from the client-set performance target on the request
 	// depending on whether the performance mode is supported by the job type.
 	//
-	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
-	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
-	// the lowest cost. Startup and execution times are longer and can vary.
+	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast compute startup and execution
+	// times. * `STANDARD`: Starts in a few minutes with standard execution times. *
+	// `COST_OPTIMIZED`: Prioritizes the lowest cost. Startup and execution times
+	// are longer and can vary.
 	EffectivePerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
 	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,
@@ -5031,10 +5040,10 @@ type RunNowRequest struct {
 	// the level of compute performance or cost-efficiency for the run. This field
 	// overrides the performance target defined on the job level.
 	//
-	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
-	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
-	// the lowest cost. Startup and execution times are longer and can vary.
+	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast compute startup and execution
+	// times. * `STANDARD`: Starts in a few minutes with standard execution times. *
+	// `COST_OPTIMIZED`: Prioritizes the lowest cost. Startup and execution times
+	// are longer and can vary.
 	PerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
 	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,
@@ -5263,6 +5272,8 @@ type RunTask struct {
 	RunPageUrl *string
 	// The cluster used for this run. If the run is specified to use a new cluster,
 	// this field is set once the Jobs service has requested a cluster for the run.
+	// For serverless runs, cluster and Spark context identifiers are not returned;
+	// `cluster_instance` may be absent or empty.
 	ClusterInstance *ClusterInstance
 	// The sequence number of this run attempt for a triggered job run. The initial
 	// attempt of a run has an attempt_number of 0. If the initial run attempt
@@ -5289,10 +5300,10 @@ type RunTask struct {
 	// This can differ from the client-set performance target on the request
 	// depending on whether the performance mode is supported by the job type.
 	//
-	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
-	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
-	// the lowest cost. Startup and execution times are longer and can vary.
+	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast compute startup and execution
+	// times. * `STANDARD`: Starts in a few minutes with standard execution times. *
+	// `COST_OPTIMIZED`: Prioritizes the lowest cost. Startup and execution times
+	// are longer and can vary.
 	EffectivePerformanceTarget PerformanceTarget_PerformanceTarget
 	// A unique name for the task. This field is used to refer to this task from
 	// other tasks. This field is required and must be unique within its parent job.
@@ -6434,10 +6445,10 @@ type SubmitRunRequest struct {
 	// level of compute performance or cost-efficiency for the run. The performance
 	// target does not apply to tasks that run on Serverless GPU compute.
 	//
-	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast startup and execution times
-	// through rapid scaling and optimized cluster performance. * `STANDARD`: Starts
-	// in a few minutes with predictable completion. * `COST_OPTIMIZED`: Prioritizes
-	// the lowest cost. Startup and execution times are longer and can vary.
+	// * `PERFORMANCE_OPTIMIZED`: Prioritizes fast compute startup and execution
+	// times. * `STANDARD`: Starts in a few minutes with standard execution times. *
+	// `COST_OPTIMIZED`: Prioritizes the lowest cost. Startup and execution times
+	// are longer and can vary.
 	PerformanceTarget PerformanceTarget_PerformanceTarget
 	// The window the run aims to finish within, in hours, for a Cost-optimized
 	// serverless run. Must be one of the supported values: `NO_FLEXIBILITY`, `4h`,

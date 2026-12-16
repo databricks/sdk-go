@@ -6,6 +6,19 @@ import (
 	"github.com/databricks/sdk-go/core/types"
 )
 
+// Where a shared asset stands in Global Distribution for a region.
+type AssetGlobalDistributionState string
+
+const (
+	AssetGlobalDistributionState_Unspecified AssetGlobalDistributionState = ""
+	// The asset has been copied to the region. `last_replicated_time` holds the
+	// completion time of the latest copy.
+	AssetGlobalDistributionState_Replicated AssetGlobalDistributionState = "REPLICATED"
+	// The asset is a view that reads no tables, so there is nothing to copy to the
+	// region for it. It never has a `last_replicated_time`.
+	AssetGlobalDistributionState_NothingToReplicate AssetGlobalDistributionState = "NOTHING_TO_REPLICATE"
+)
+
 // UC supported column types Copied from
 // https://src.dev.databricks.com/databricks/universe@23a85902bb58695ab9293adc9f327b0714b55e72/-/blob/managed-catalog/api/messages/table.proto?L68
 type ColumnTypeName string
@@ -50,6 +63,9 @@ const (
 	// OAuth Client Credentials Grant based authentication. This option is for
 	// provider imports only.
 	DeltaSharingAuthenticationType_OauthClientCredentials DeltaSharingAuthenticationType = "OAUTH_CLIENT_CREDENTIALS"
+	// Email-based sharing. The recipient is invited by email and chooses an
+	// authentication method (TOKEN or DATABRICKS) when accepting the invite.
+	DeltaSharingAuthenticationType_Email DeltaSharingAuthenticationType = "EMAIL"
 )
 
 type FunctionParameterMode string
@@ -79,11 +95,33 @@ const (
 	SharedSecurableKind_FunctionFeatureSpec     SharedSecurableKind = "FUNCTION_FEATURE_SPEC"
 )
 
+// Possible effective enablement states for SecureConnect on a provider.
+type EffectiveSecureConnectEnablement_Enum string
+
+const (
+	EffectiveSecureConnectEnablement_Enum_Unspecified EffectiveSecureConnectEnablement_Enum = ""
+	// SecureConnect is disabled at the provider level for the recipient.
+	EffectiveSecureConnectEnablement_Enum_Disabled EffectiveSecureConnectEnablement_Enum = "DISABLED"
+	// SecureConnect is enabled at the provider level for the recipient.
+	EffectiveSecureConnectEnablement_Enum_Enabled EffectiveSecureConnectEnablement_Enum = "ENABLED"
+)
+
 type PartitionSpecification_Partition_PartitionValue_PartitionValueOp string
 
 const (
 	PartitionSpecification_Partition_PartitionValue_PartitionValueOp_Unspecified PartitionSpecification_Partition_PartitionValue_PartitionValueOp = ""
 	PartitionSpecification_Partition_PartitionValue_PartitionValueOp_Like        PartitionSpecification_Partition_PartitionValue_PartitionValueOp = "LIKE"
+)
+
+// Possible enablement states for SecureConnect on a recipient.
+type SecureConnectEnablement_Enum string
+
+const (
+	SecureConnectEnablement_Enum_Unspecified SecureConnectEnablement_Enum = ""
+	// SecureConnect is disabled for the recipient.
+	SecureConnectEnablement_Enum_Disabled SecureConnectEnablement_Enum = "DISABLED"
+	// SecureConnect is enabled for the recipient.
+	SecureConnectEnablement_Enum_Enabled SecureConnectEnablement_Enum = "ENABLED"
 )
 
 type SharedDataObject_HistoryDataSharingStatus_Enum string
@@ -112,6 +150,27 @@ const (
 	UpdateShareRequest_SharedDataObjectUpdate_Action_Remove      UpdateShareRequest_SharedDataObjectUpdate_Action = "REMOVE"
 	UpdateShareRequest_SharedDataObjectUpdate_Action_Update      UpdateShareRequest_SharedDataObjectUpdate_Action = "UPDATE"
 )
+
+// Global distribution freshness of one shared asset in one region..
+type AssetGlobalDistributionStatus struct {
+	// The name the asset is shared as within the share, for example "schema.table".
+	SharedAs *string
+	// Completion time of the last successful copy to the region; unset if the asset
+	// has never been fully copied there. For a view, the oldest
+	// last_replicated_time among its base tables, and unset if any base table has
+	// never been copied or the view reads no tables. The view's base tables are
+	// copied independently, so this is a lower bound rather than a consistent
+	// snapshot.
+	LastReplicatedTime *types.Time
+	// Delta version of the table copy in the region after the last successful copy.
+	// Set only for tables; unset for views and other assets without a Delta
+	// version.
+	ReplicaTableVersion *int64
+	// Type of the shared asset, for example "TABLE" or "VIEW".
+	DataObjectType *string
+	// Where the asset stands in Global Distribution for the region.
+	State AssetGlobalDistributionState
+}
 
 type CreateFederationPolicyRequest struct {
 	// Name of the recipient. This is the name of the recipient for which the policy
@@ -218,6 +277,29 @@ type CreateRecipientRequest struct {
 	MetastoreId *string
 	// Unique identifier of the recipient.
 	Id *string
+	// The recipient-level SecureConnect setting. Share-level settings can override
+	// it. If unset at creation and the metastore's
+	// `delta_sharing_secure_connect_enablement` is `NEW_RECIPIENTS_ENABLED`, it is
+	// set to `ENABLED`; otherwise it stays unset, which means disabled. Clean room
+	// recipients are created without it and follow the metastore's
+	// `clean_room_secure_connect_enablement`; setting `ENABLED` later opts a clean
+	// room recipient in, but `DISABLED` does not opt it out. Has no effect, and is
+	// returned unset, for accounts where this setting is not supported.
+	SecureConnectEnablement SecureConnectEnablement_Enum
+	// The invited email address. Required when the __authentication_type__ is
+	// **EMAIL**, and only present for those recipients.
+	Email *string
+	// Authentication types the invitee may choose from when activating. Each value
+	// must be **TOKEN** or **DATABRICKS**. Empty allows both. This field is only
+	// present when the __authentication_type__ is **EMAIL**.
+	AllowedAcceptanceTypes []DeltaSharingAuthenticationType
+	// Optional allowlist of the data recipient's global metastore IDs permitted to
+	// accept the invite with the DATABRICKS acceptance type. Each ID is of the form
+	// __cloud__:__region__:__metastore-uuid__. Empty means any metastore is
+	// allowed. It has no effect when __allowed_acceptance_types__ doesn't allow
+	// **DATABRICKS**. This field is only present when the __authentication_type__
+	// is **EMAIL**.
+	AllowedDataRecipientGlobalMetastoreIds []string
 }
 
 type CreateShareRequest struct {
@@ -305,6 +387,12 @@ func (*Dependency_Value_Function) isDependency_Value() {}
 type DependencyList struct {
 	// An array of Dependency.
 	Dependencies []Dependency
+}
+
+// Provider-level SecureConnect status computed for a recipient from the
+// provider's settings. Share- and table-level settings are evaluated separately
+// at access time..
+type EffectiveSecureConnectEnablement struct {
 }
 
 type FederationPolicy struct {
@@ -468,6 +556,36 @@ type IpAccessList struct {
 	AllowedIpAddresses []string
 }
 
+// Request to list the global distribution status of each asset in a share for
+// one region..
+type ListAssetGlobalDistributionStatusesRequest struct {
+	// Name of the share.
+	ShareName *string
+	// Cloud of the global distribution region: one of "aws", "azure", or "gcp".
+	// Case-insensitive.
+	Cloud *string
+	// Cloud region the share is distributed to, for example "us-west-2".
+	// Case-insensitive.
+	Region *string
+	// Maximum number of statuses to return, at most 100. If unset or 0, the server
+	// uses 100.
+	PageSize *int
+	// Token from a previous response's next_page_token, used to fetch the next
+	// page.
+	PageToken *string
+}
+
+// One page of asset global distribution statuses..
+type ListAssetGlobalDistributionStatusesResponse struct {
+	// One status per asset in the share, ordered by shared_as then
+	// data_object_type. Assets not yet copied to the region have no
+	// last_replicated_time; a page may be short even with a token.
+	AssetGlobalDistributionStatuses []AssetGlobalDistributionStatus
+	// Token to pass as page_token to fetch the next page. Absent if there are no
+	// more pages.
+	NextPageToken *string
+}
+
 type ListFederationPoliciesRequest struct {
 	// Name of the recipient. This is the name of the recipient for which the
 	// policies are being listed.
@@ -479,6 +597,42 @@ type ListFederationPoliciesRequest struct {
 type ListFederationPoliciesResponse struct {
 	Policies      []FederationPolicy
 	NextPageToken *string
+}
+
+// Request to list the global distribution status of each table and view in a
+// share the caller receives, in the caller's metastore region..
+type ListProviderShareAssetGlobalDistributionStatusesRequest struct {
+	// Name of the provider that shares the share.
+	ProviderName *string
+	// Name of the share.
+	ShareName *string
+	// Maximum number of statuses to return, at most 100. If unset or 0, the server
+	// uses 100.
+	PageSize *int
+	// Token from a previous response's next_page_token, used to fetch the next
+	// page.
+	PageToken *string
+}
+
+// One page of asset global distribution statuses for a received share..
+type ListProviderShareAssetGlobalDistributionStatusesResponse struct {
+	// One status per table or view in the share that has been copied to the
+	// caller's region or has nothing to copy, ordered by shared_as then
+	// data_object_type. Assets not yet copied are omitted, so a page may be short
+	// or empty even with a token. Empty when the share isn't globally distributed
+	// to the region.
+	AssetGlobalDistributionStatuses []ProviderShareAssetGlobalDistributionStatus
+	// Token to pass as page_token to fetch the next page. Absent if there are no
+	// more pages.
+	NextPageToken *string
+	// Whether the share is globally distributed to the caller's region. True means
+	// every status on this page is conclusive, so assets missing from
+	// asset_global_distribution_statuses haven't been copied yet; false means the
+	// share isn't distributed there. Unset when nothing can be concluded: the
+	// provider couldn't say whether the share is distributed, its copy in the
+	// region is still being provisioned, an asset has no id to look up, or some
+	// view statuses couldn't be determined, so a missing asset may still be copied.
+	GlobalDistributionEnabled *bool
 }
 
 // Request to fetch the list of assets of a share that is shared with the
@@ -603,6 +757,11 @@ type ListRecipientsRequest struct {
 	MaxResults *int
 	// Opaque pagination token to go to next page based on previous query.
 	PageToken *string
+	// If set, the response is scoped to the child recipients of the named parent
+	// recipient. Child recipients are otherwise hidden from the default list
+	// response. Only applicable to email recipient parents — non-email recipients
+	// have no children to scope to.
+	ParentRecipientName *string
 }
 
 type ListRecipientsResponse struct {
@@ -611,6 +770,28 @@ type ListRecipientsResponse struct {
 	// Opaque token to retrieve the next page of results. Absent if there are no
 	// more pages. __page_token__ should be set to this value for the next request
 	// (for the next page of results).
+	NextPageToken *string
+}
+
+// Request to list the regions a share is distributed to..
+type ListShareGlobalDistributionRegionsRequest struct {
+	// Name of the share.
+	ShareName *string
+	// Maximum number of regions to return, at most 100. If unset or 0, the server
+	// uses 100.
+	PageSize *int
+	// Token from a previous response's next_page_token, used to fetch the next
+	// page.
+	PageToken *string
+}
+
+// One page of ready regions a share is distributed to..
+type ListShareGlobalDistributionRegionsResponse struct {
+	// Ready regions the share is distributed to, sorted by cloud then region. A
+	// region still being set up is not listed.
+	ShareGlobalDistributionRegions []ShareGlobalDistributionRegion
+	// Token to pass as page_token to fetch the next page. Absent if there are no
+	// more pages.
 	NextPageToken *string
 }
 
@@ -794,11 +975,32 @@ type ProviderInfo struct {
 	// when the __authentication_type__ is **DATABRICKS**. The identifier is of
 	// format __cloud__:__region__:__metastore-uuid__.
 	DataProviderGlobalMetastoreId *string
+	// Provider-level SecureConnect status for this recipient, from the last
+	// asynchronous computation of the provider's settings. Share- and table-level
+	// settings are not reflected. May lag provider-side changes. Set only for
+	// Databricks-to-Databricks providers, and unset until first computed.
+	EffectiveSecureConnectEnablement EffectiveSecureConnectEnablement_Enum
 }
 
 type ProviderShare struct {
 	// The name of the Provider Share.
 	Name *string
+}
+
+// Global distribution freshness of one received asset in the caller's metastore
+// region..
+type ProviderShareAssetGlobalDistributionStatus struct {
+	// The name the asset is shared as within the share, for example "schema.table".
+	SharedAs *string
+	// Completion time of the last successful copy to the region; unset for a view
+	// that reads no tables. For a view, the oldest last_replicated_time among its
+	// base tables, which are copied independently, so this is a lower bound rather
+	// than a consistent snapshot.
+	LastReplicatedTime *types.Time
+	// Type of the shared asset, for example "TABLE" or "VIEW".
+	DataObjectType *string
+	// Where the asset stands in Global Distribution for the caller's region.
+	State AssetGlobalDistributionState
 }
 
 // A recipient is the party that a provider shares data with through Delta
@@ -870,6 +1072,29 @@ type RecipientInfo struct {
 	MetastoreId *string
 	// Unique identifier of the recipient.
 	Id *string
+	// The recipient-level SecureConnect setting. Share-level settings can override
+	// it. If unset at creation and the metastore's
+	// `delta_sharing_secure_connect_enablement` is `NEW_RECIPIENTS_ENABLED`, it is
+	// set to `ENABLED`; otherwise it stays unset, which means disabled. Clean room
+	// recipients are created without it and follow the metastore's
+	// `clean_room_secure_connect_enablement`; setting `ENABLED` later opts a clean
+	// room recipient in, but `DISABLED` does not opt it out. Has no effect, and is
+	// returned unset, for accounts where this setting is not supported.
+	SecureConnectEnablement SecureConnectEnablement_Enum
+	// The invited email address. Required when the __authentication_type__ is
+	// **EMAIL**, and only present for those recipients.
+	Email *string
+	// Authentication types the invitee may choose from when activating. Each value
+	// must be **TOKEN** or **DATABRICKS**. Empty allows both. This field is only
+	// present when the __authentication_type__ is **EMAIL**.
+	AllowedAcceptanceTypes []DeltaSharingAuthenticationType
+	// Optional allowlist of the data recipient's global metastore IDs permitted to
+	// accept the invite with the DATABRICKS acceptance type. Each ID is of the form
+	// __cloud__:__region__:__metastore-uuid__. Empty means any metastore is
+	// allowed. It has no effect when __allowed_acceptance_types__ doesn't allow
+	// **DATABRICKS**. This field is only present when the __authentication_type__
+	// is **EMAIL**.
+	AllowedDataRecipientGlobalMetastoreIds []string
 }
 
 type RecipientProfile struct {
@@ -897,6 +1122,21 @@ type RecipientTokenInfo struct {
 	UpdatedAt *int64
 	// Username of recipient token updater.
 	UpdatedBy *string
+}
+
+// Requests an on-demand Global Distribution refresh for a share the caller can
+// update. Returns after acceptance without waiting for the refresh to finish.
+// Rate limited per share..
+type RefreshShareGlobalDistributionRequest struct {
+	// The resource name of the share, in the format shares/{share_name}.
+	Name *string
+}
+
+// Acknowledges submission of an asynchronous Global Distribution refresh..
+type RefreshShareGlobalDistributionResponse struct {
+	// Whether the refresh was accepted. The refresh runs asynchronously in the
+	// background; this response carries no per-region or per-table result.
+	Accepted *bool
 }
 
 type RegisteredModelAlias struct {
@@ -932,9 +1172,21 @@ type RotateRecipientTokenRequest struct {
 	ExistingTokenExpireInSeconds *int64
 }
 
+// Whether SecureConnect is enabled for a specific recipient..
+type SecureConnectEnablement struct {
+}
+
 type Share struct {
 	Name *string
 	Id   *string
+}
+
+// One cloud region the share is distributed to..
+type ShareGlobalDistributionRegion struct {
+	// Cloud of the region, for example "aws".
+	Cloud *string
+	// Cloud region, for example "us-west-2".
+	Region *string
 }
 
 // A share is a named collection of data and AI assets from a single Unity
@@ -1246,6 +1498,29 @@ type UpdateRecipientRequest struct {
 	MetastoreId *string
 	// Unique identifier of the recipient.
 	Id *string
+	// The recipient-level SecureConnect setting. Share-level settings can override
+	// it. If unset at creation and the metastore's
+	// `delta_sharing_secure_connect_enablement` is `NEW_RECIPIENTS_ENABLED`, it is
+	// set to `ENABLED`; otherwise it stays unset, which means disabled. Clean room
+	// recipients are created without it and follow the metastore's
+	// `clean_room_secure_connect_enablement`; setting `ENABLED` later opts a clean
+	// room recipient in, but `DISABLED` does not opt it out. Has no effect, and is
+	// returned unset, for accounts where this setting is not supported.
+	SecureConnectEnablement SecureConnectEnablement_Enum
+	// The invited email address. Required when the __authentication_type__ is
+	// **EMAIL**, and only present for those recipients.
+	Email *string
+	// Authentication types the invitee may choose from when activating. Each value
+	// must be **TOKEN** or **DATABRICKS**. Empty allows both. This field is only
+	// present when the __authentication_type__ is **EMAIL**.
+	AllowedAcceptanceTypes []DeltaSharingAuthenticationType
+	// Optional allowlist of the data recipient's global metastore IDs permitted to
+	// accept the invite with the DATABRICKS acceptance type. Each ID is of the form
+	// __cloud__:__region__:__metastore-uuid__. Empty means any metastore is
+	// allowed. It has no effect when __allowed_acceptance_types__ doesn't allow
+	// **DATABRICKS**. This field is only present when the __authentication_type__
+	// is **EMAIL**.
+	AllowedDataRecipientGlobalMetastoreIds []string
 }
 
 type UpdateSharePermissionsRequest struct {

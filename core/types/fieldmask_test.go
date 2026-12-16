@@ -52,7 +52,7 @@ func TestNewFieldMask(t *testing.T) {
 		name    string
 		paths   []string
 		want    string
-		wantErr bool
+		wantErr string
 	}{
 		{name: "empty", want: ""},
 		{name: "flat", paths: []string{"title"}, want: "title"},
@@ -71,46 +71,81 @@ func TestNewFieldMask(t *testing.T) {
 			paths: []string{"title", "printed_edition.printer", "printed_edition", "title"},
 			want:  "printed_edition,title",
 		},
-		{name: "empty path", paths: []string{""}, wantErr: true},
-		{name: "missing field", paths: []string{"missing"}, wantErr: true},
-		{name: "Go field name", paths: []string{"RelatedBook"}, wantErr: true},
+		{
+			name:    "empty path",
+			paths:   []string{""},
+			wantErr: `invalid field mask path "": path is empty`,
+		},
+		{
+			name:    "missing field",
+			paths:   []string{"missing"},
+			wantErr: `invalid field mask path "missing": field "missing" does not exist`,
+		},
+		{
+			name:    "Go field name",
+			paths:   []string{"RelatedBook"},
+			wantErr: `invalid field mask path "RelatedBook": field "RelatedBook" does not exist`,
+		},
 		{name: "wildcard", paths: []string{"*"}, want: "*"},
 		{
 			name:  "wildcard subsumes other paths",
 			paths: []string{"title", "*", "printed_edition.printer"},
 			want:  "*",
 		},
-		{name: "bare oneof group", paths: []string{"edition"}, wantErr: true},
-		{name: "oneof group prefix", paths: []string{"edition.printed_edition"}, wantErr: true},
-		{name: "scalar traversal", paths: []string{"title.value"}, wantErr: true},
-		{name: "array traversal", paths: []string{"labels.value"}, wantErr: true},
-		{name: "map traversal", paths: []string{"attributes.value"}, wantErr: true},
+		{
+			name:    "bare oneof group",
+			paths:   []string{"edition"},
+			wantErr: `invalid field mask path "edition": field "edition" does not exist`,
+		},
+		{
+			name:    "oneof group prefix",
+			paths:   []string{"edition.printed_edition"},
+			wantErr: `invalid field mask path "edition.printed_edition": field "edition" does not exist`,
+		},
+		{
+			name:    "scalar traversal",
+			paths:   []string{"title.value"},
+			wantErr: `invalid field mask path "title.value": field "title" may only appear at the end of a path`,
+		},
+		{
+			name:    "array traversal",
+			paths:   []string{"labels.value"},
+			wantErr: `invalid field mask path "labels.value": field "labels" may only appear at the end of a path`,
+		},
+		{
+			name:    "map traversal",
+			paths:   []string{"attributes.value"},
+			wantErr: `invalid field mask path "attributes.value": field "attributes" may only appear at the end of a path`,
+		},
 		{
 			name:    "validate before parent subsumption",
 			paths:   []string{"printed_edition", "printed_edition.missing"},
-			wantErr: true,
+			wantErr: `invalid field mask path "printed_edition.missing": field "missing" does not exist`,
 		},
 		{
 			name:    "validate before wildcard subsumption",
 			paths:   []string{"*", "missing"},
-			wantErr: true,
+			wantErr: `invalid field mask path "missing": field "missing" does not exist`,
 		},
 	}
 
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
 			mask, err := types.NewFieldMask[fieldMaskBook](testCase.paths...)
-			if testCase.wantErr {
+			if testCase.wantErr != "" {
 				if err == nil {
-					t.Fatal("NewFieldMask() returned nil error")
+					t.Fatalf("NewFieldMask(%q) = %q, want error %q", testCase.paths, mask.String(), testCase.wantErr)
+				}
+				if got := err.Error(); got != testCase.wantErr {
+					t.Errorf("NewFieldMask(%q) error = %q, want %q", testCase.paths, got, testCase.wantErr)
 				}
 				return
 			}
 			if err != nil {
-				t.Fatalf("NewFieldMask() returned error: %v", err)
+				t.Fatalf("NewFieldMask(%q) returned error: %v", testCase.paths, err)
 			}
 			if got := mask.String(); got != testCase.want {
-				t.Errorf("String() = %q, want %q", got, testCase.want)
+				t.Errorf("NewFieldMask(%q).String() = %q, want %q", testCase.paths, got, testCase.want)
 			}
 		})
 	}

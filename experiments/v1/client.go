@@ -88,6 +88,8 @@ func (c *internalClient) CancelIssueDetectionRun(ctx context.Context, req Cancel
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -130,7 +132,7 @@ func (c *internalClient) CancelIssueDetectionRun(ctx context.Context, req Cancel
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -139,7 +141,7 @@ func (c *internalClient) CancelIssueDetectionRun(ctx context.Context, req Cancel
 			return err
 		}
 		var wireResp cancelIssueDetectionRunResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = cancelIssueDetectionRunResponseFromWire(&wireResp)
@@ -206,7 +208,7 @@ func (c *internalClient) CreateIssue(ctx context.Context, req CreateIssueRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -215,7 +217,7 @@ func (c *internalClient) CreateIssue(ctx context.Context, req CreateIssueRequest
 			return err
 		}
 		var wireResp issueWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = issueFromWire(&wireResp)
@@ -313,6 +315,8 @@ func (c *internalClient) DetectIssues(ctx context.Context, req DetectIssuesReque
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Parent = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -355,7 +359,7 @@ func (c *internalClient) DetectIssues(ctx context.Context, req DetectIssuesReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -364,7 +368,7 @@ func (c *internalClient) DetectIssues(ctx context.Context, req DetectIssuesReque
 			return err
 		}
 		var wireResp detectIssuesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = detectIssuesResponseFromWire(&wireResp)
@@ -417,7 +421,7 @@ func (c *internalClient) GetIssue(ctx context.Context, req GetIssueRequest, opts
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -426,7 +430,7 @@ func (c *internalClient) GetIssue(ctx context.Context, req GetIssueRequest, opts
 			return err
 		}
 		var wireResp issueWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = issueFromWire(&wireResp)
@@ -480,7 +484,7 @@ func (c *internalClient) GetIssueDetectionRun(ctx context.Context, req GetIssueD
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -489,7 +493,7 @@ func (c *internalClient) GetIssueDetectionRun(ctx context.Context, req GetIssueD
 			return err
 		}
 		var wireResp issueDetectionRunWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = issueDetectionRunFromWire(&wireResp)
@@ -511,6 +515,8 @@ func (c *internalClient) SearchIssues(ctx context.Context, req SearchIssuesReque
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Parent = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -553,7 +559,7 @@ func (c *internalClient) SearchIssues(ctx context.Context, req SearchIssuesReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -562,7 +568,7 @@ func (c *internalClient) SearchIssues(ctx context.Context, req SearchIssuesReque
 			return err
 		}
 		var wireResp searchIssuesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = searchIssuesResponseFromWire(&wireResp)
@@ -670,7 +676,7 @@ func (c *internalClient) UpdateIssue(ctx context.Context, req UpdateIssueRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -679,7 +685,7 @@ func (c *internalClient) UpdateIssue(ctx context.Context, req UpdateIssueRequest
 			return err
 		}
 		var wireResp issueWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = issueFromWire(&wireResp)
@@ -743,7 +749,7 @@ func (c *internalClient) CreateExperiment(ctx context.Context, req CreateExperim
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -752,7 +758,7 @@ func (c *internalClient) CreateExperiment(ctx context.Context, req CreateExperim
 			return err
 		}
 		var wireResp createExperimentResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createExperimentResponseFromWire(&wireResp)
@@ -809,7 +815,7 @@ func (c *internalClient) CreateLoggedModel(ctx context.Context, req CreateLogged
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -818,7 +824,7 @@ func (c *internalClient) CreateLoggedModel(ctx context.Context, req CreateLogged
 			return err
 		}
 		var wireResp createLoggedModelResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createLoggedModelResponseFromWire(&wireResp)
@@ -877,7 +883,7 @@ func (c *internalClient) CreateRun(ctx context.Context, req CreateRunRequest, op
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -886,7 +892,7 @@ func (c *internalClient) CreateRun(ctx context.Context, req CreateRunRequest, op
 			return err
 		}
 		var wireResp createRunResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createRunResponseFromWire(&wireResp)
@@ -1185,7 +1191,7 @@ func (c *internalClient) DeleteRuns(ctx context.Context, req DeleteRunsRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1194,7 +1200,7 @@ func (c *internalClient) DeleteRuns(ctx context.Context, req DeleteRunsRequest, 
 			return err
 		}
 		var wireResp deleteRunsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = deleteRunsResponseFromWire(&wireResp)
@@ -1277,6 +1283,8 @@ func (c *internalClient) FinalizeLoggedModel(ctx context.Context, req FinalizeLo
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.ModelId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1318,7 +1326,7 @@ func (c *internalClient) FinalizeLoggedModel(ctx context.Context, req FinalizeLo
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1327,7 +1335,7 @@ func (c *internalClient) FinalizeLoggedModel(ctx context.Context, req FinalizeLo
 			return err
 		}
 		var wireResp finalizeLoggedModelResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = finalizeLoggedModelResponseFromWire(&wireResp)
@@ -1381,7 +1389,7 @@ func (c *internalClient) GetExperiment(ctx context.Context, req GetExperimentReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1390,7 +1398,7 @@ func (c *internalClient) GetExperiment(ctx context.Context, req GetExperimentReq
 			return err
 		}
 		var wireResp getExperimentResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getExperimentResponseFromWire(&wireResp)
@@ -1452,7 +1460,7 @@ func (c *internalClient) GetExperimentByName(ctx context.Context, req GetExperim
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1461,7 +1469,7 @@ func (c *internalClient) GetExperimentByName(ctx context.Context, req GetExperim
 			return err
 		}
 		var wireResp getExperimentByNameResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getExperimentByNameResponseFromWire(&wireResp)
@@ -1514,7 +1522,7 @@ func (c *internalClient) GetLoggedModel(ctx context.Context, req GetLoggedModelR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1523,7 +1531,7 @@ func (c *internalClient) GetLoggedModel(ctx context.Context, req GetLoggedModelR
 			return err
 		}
 		var wireResp getLoggedModelResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getLoggedModelResponseFromWire(&wireResp)
@@ -1585,7 +1593,7 @@ func (c *internalClient) GetRun(ctx context.Context, req GetRunRequest, opts ...
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1594,7 +1602,7 @@ func (c *internalClient) GetRun(ctx context.Context, req GetRunRequest, opts ...
 			return err
 		}
 		var wireResp getRunResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getRunResponseFromWire(&wireResp)
@@ -1662,7 +1670,7 @@ func (c *internalClient) ListArtifacts(ctx context.Context, req ListArtifactsReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1671,7 +1679,7 @@ func (c *internalClient) ListArtifacts(ctx context.Context, req ListArtifactsReq
 			return err
 		}
 		var wireResp listArtifactsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listArtifactsResponseFromWire(&wireResp)
@@ -1775,7 +1783,7 @@ func (c *internalClient) ListExperiments(ctx context.Context, req ListExperiment
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1784,7 +1792,7 @@ func (c *internalClient) ListExperiments(ctx context.Context, req ListExperiment
 			return err
 		}
 		var wireResp listExperimentsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listExperimentsResponseFromWire(&wireResp)
@@ -1891,7 +1899,7 @@ func (c *internalClient) ListMetricHistory(ctx context.Context, req ListMetricHi
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1900,7 +1908,7 @@ func (c *internalClient) ListMetricHistory(ctx context.Context, req ListMetricHi
 			return err
 		}
 		var wireResp getMetricHistoryResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getMetricHistoryResponseFromWire(&wireResp)
@@ -2128,6 +2136,8 @@ func (c *internalClient) LogLoggedModelParams(ctx context.Context, req LogLogged
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.ModelId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -2612,7 +2622,7 @@ func (c *internalClient) RestoreRuns(ctx context.Context, req RestoreRunsRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2621,7 +2631,7 @@ func (c *internalClient) RestoreRuns(ctx context.Context, req RestoreRunsRequest
 			return err
 		}
 		var wireResp restoreRunsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = restoreRunsResponseFromWire(&wireResp)
@@ -2678,7 +2688,7 @@ func (c *internalClient) SearchExperiments(ctx context.Context, req SearchExperi
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2687,7 +2697,7 @@ func (c *internalClient) SearchExperiments(ctx context.Context, req SearchExperi
 			return err
 		}
 		var wireResp searchExperimentsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = searchExperimentsResponseFromWire(&wireResp)
@@ -2785,7 +2795,7 @@ func (c *internalClient) SearchLoggedModels(ctx context.Context, req SearchLogge
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2794,7 +2804,7 @@ func (c *internalClient) SearchLoggedModels(ctx context.Context, req SearchLogge
 			return err
 		}
 		var wireResp searchLoggedModelsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = searchLoggedModelsResponseFromWire(&wireResp)
@@ -2853,7 +2863,7 @@ func (c *internalClient) SearchRuns(ctx context.Context, req SearchRunsRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2862,7 +2872,7 @@ func (c *internalClient) SearchRuns(ctx context.Context, req SearchRunsRequest, 
 			return err
 		}
 		var wireResp searchRunsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = searchRunsResponseFromWire(&wireResp)
@@ -2986,6 +2996,8 @@ func (c *internalClient) SetLoggedModelTags(ctx context.Context, req SetLoggedMo
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.ModelId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -3210,7 +3222,7 @@ func (c *internalClient) UpdateRun(ctx context.Context, req UpdateRunRequest, op
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -3219,7 +3231,7 @@ func (c *internalClient) UpdateRun(ctx context.Context, req UpdateRunRequest, op
 			return err
 		}
 		var wireResp updateRunResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = updateRunResponseFromWire(&wireResp)

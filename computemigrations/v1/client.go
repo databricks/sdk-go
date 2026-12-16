@@ -92,6 +92,8 @@ func (c *internalClient) ApproveMigrationExecution(ctx context.Context, req Appr
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.MigrationId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -134,7 +136,7 @@ func (c *internalClient) ApproveMigrationExecution(ctx context.Context, req Appr
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -143,7 +145,7 @@ func (c *internalClient) ApproveMigrationExecution(ctx context.Context, req Appr
 			return err
 		}
 		var wireResp migrationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = migrationFromWire(&wireResp)
@@ -175,6 +177,8 @@ func (c *internalClient) ApproveMigrationTranslation(ctx context.Context, req Ap
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.MigrationId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -217,7 +221,7 @@ func (c *internalClient) ApproveMigrationTranslation(ctx context.Context, req Ap
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -226,7 +230,7 @@ func (c *internalClient) ApproveMigrationTranslation(ctx context.Context, req Ap
 			return err
 		}
 		var wireResp migrationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = migrationFromWire(&wireResp)
@@ -256,6 +260,8 @@ func (c *internalClient) CancelMigration(ctx context.Context, req CancelMigratio
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.MigrationId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -298,7 +304,7 @@ func (c *internalClient) CancelMigration(ctx context.Context, req CancelMigratio
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -307,7 +313,7 @@ func (c *internalClient) CancelMigration(ctx context.Context, req CancelMigratio
 			return err
 		}
 		var wireResp migrationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = migrationFromWire(&wireResp)
@@ -381,7 +387,7 @@ func (c *internalClient) CreateMigration(ctx context.Context, req CreateMigratio
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -390,7 +396,7 @@ func (c *internalClient) CreateMigration(ctx context.Context, req CreateMigratio
 			return err
 		}
 		var wireResp migrationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = migrationFromWire(&wireResp)
@@ -461,7 +467,7 @@ func (c *internalClient) DeleteMigration(ctx context.Context, req DeleteMigratio
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -470,7 +476,7 @@ func (c *internalClient) DeleteMigration(ctx context.Context, req DeleteMigratio
 			return err
 		}
 		var wireResp migrationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = migrationFromWire(&wireResp)
@@ -528,7 +534,7 @@ func (c *internalClient) GetMigration(ctx context.Context, req GetMigrationReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -537,7 +543,7 @@ func (c *internalClient) GetMigration(ctx context.Context, req GetMigrationReque
 			return err
 		}
 		var wireResp migrationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = migrationFromWire(&wireResp)
@@ -607,7 +613,7 @@ func (c *internalClient) ListMigrations(ctx context.Context, req ListMigrationsR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -616,7 +622,7 @@ func (c *internalClient) ListMigrations(ctx context.Context, req ListMigrationsR
 			return err
 		}
 		var wireResp listMigrationsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listMigrationsResponseFromWire(&wireResp)
@@ -687,6 +693,8 @@ func (c *internalClient) RejectMigrationExecution(ctx context.Context, req Rejec
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.MigrationId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -729,7 +737,7 @@ func (c *internalClient) RejectMigrationExecution(ctx context.Context, req Rejec
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -738,7 +746,7 @@ func (c *internalClient) RejectMigrationExecution(ctx context.Context, req Rejec
 			return err
 		}
 		var wireResp migrationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = migrationFromWire(&wireResp)
@@ -768,6 +776,8 @@ func (c *internalClient) RejectMigrationTranslation(ctx context.Context, req Rej
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.MigrationId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -810,7 +820,7 @@ func (c *internalClient) RejectMigrationTranslation(ctx context.Context, req Rej
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -819,7 +829,7 @@ func (c *internalClient) RejectMigrationTranslation(ctx context.Context, req Rej
 			return err
 		}
 		var wireResp migrationWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = migrationFromWire(&wireResp)

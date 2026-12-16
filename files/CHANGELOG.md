@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.15.0 (2026-12-16)
+
+### Bug Fixes
+* Send a `[]byte` field that is set to an empty value, such as `PutRequest.Contents` set to `[]byte{}`, as `""` in the request. Before, the SDK left it out of the request, as it still does for a `nil` field.
+
 ## Release v0.14.0 (2026-12-10)
 
 ## Release v0.13.0 (2026-12-09)

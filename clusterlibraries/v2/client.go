@@ -111,7 +111,7 @@ func (c *internalClient) AllClusterStatuses(ctx context.Context, req ListAllClus
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -120,7 +120,7 @@ func (c *internalClient) AllClusterStatuses(ctx context.Context, req ListAllClus
 			return err
 		}
 		var wireResp listAllClusterLibraryStatusesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAllClusterLibraryStatusesResponseFromWire(&wireResp)
@@ -180,7 +180,7 @@ func (c *internalClient) ClusterStatus(ctx context.Context, req ClusterStatusReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -189,7 +189,7 @@ func (c *internalClient) ClusterStatus(ctx context.Context, req ClusterStatusReq
 			return err
 		}
 		var wireResp clusterLibraryStatusesWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = clusterLibraryStatusesFromWire(&wireResp)

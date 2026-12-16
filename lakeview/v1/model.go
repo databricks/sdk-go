@@ -32,6 +32,32 @@ const (
 	SchedulePauseStatus_Paused      SchedulePauseStatus = "PAUSED"
 )
 
+// The output format of an exported tabular data file. Must be set to a value
+// other than `FILE_FORMAT_UNSPECIFIED`.
+type Schedule_Attachment_DataAttachment_FileFormat string
+
+const (
+	Schedule_Attachment_DataAttachment_FileFormat_Unspecified Schedule_Attachment_DataAttachment_FileFormat = ""
+	// Each widget's data is exported as a comma-separated values (CSV) file.
+	Schedule_Attachment_DataAttachment_FileFormat_FileFormatCsv Schedule_Attachment_DataAttachment_FileFormat = "FILE_FORMAT_CSV"
+	// Each widget's data is exported as a tab-separated values (TSV) file.
+	Schedule_Attachment_DataAttachment_FileFormat_FileFormatTsv Schedule_Attachment_DataAttachment_FileFormat = "FILE_FORMAT_TSV"
+	// The data of all widgets is exported as a single Microsoft Excel (.xlsx) file,
+	// with one sheet per widget.
+	Schedule_Attachment_DataAttachment_FileFormat_FileFormatExcel Schedule_Attachment_DataAttachment_FileFormat = "FILE_FORMAT_EXCEL"
+)
+
+// Determines which dashboard pages are attached to the notification.
+type Schedule_Attachment_PageAttachment_PageSelection string
+
+const (
+	Schedule_Attachment_PageAttachment_PageSelection_Unspecified Schedule_Attachment_PageAttachment_PageSelection = ""
+	// Attaches every page of the dashboard.
+	Schedule_Attachment_PageAttachment_PageSelection_PageSelectionAll Schedule_Attachment_PageAttachment_PageSelection = "PAGE_SELECTION_ALL"
+	// Attaches only the pages listed in `page_ids`.
+	Schedule_Attachment_PageAttachment_PageSelection_PageSelectionSubset Schedule_Attachment_PageAttachment_PageSelection = "PAGE_SELECTION_SUBSET"
+)
+
 type AuthorizationDetails struct {
 	// The type of authorization downscoping policy. A `workspace_rule_set` policy
 	// defines access rules for a specific workspace resource.
@@ -39,9 +65,12 @@ type AuthorizationDetails struct {
 	// The resource name to which the authorization rule applies. This field is
 	// specific to the `workspace_rule_set` constraint. Format:
 	// `workspaces/{workspace_id}` for a workspace-level rule,
-	// `workspaces/{workspace_id}/dashboards/{dashboard_id}` for a rule on a
+	// `workspaces/{workspace_id}/dashboards/{dashboard_id}` or
+	// `workspaces/{workspace_id}/dashboards/{tree_node_id}` for a rule on a
 	// dashboard, or `workspaces/{workspace_id}/inference-endpoints/{endpoint_id}`
-	// for a rule on a serving endpoint.
+	// for a rule on a serving endpoint. The dashboard's access check uses the
+	// `{tree_node_id}` form. Pass the entries returned by
+	// `GetPublishedDashboardTokenInfo` rather than building them.
 	ResourceName *string
 	// The legacy ACL path of the workspace object that the rule applies to.
 	ResourceLegacyAclPath *string
@@ -393,6 +422,103 @@ type Schedule struct {
 	// scheduled refreshes. If omitted, the warehouse of the published dashboard is
 	// used.
 	WarehouseId *string
+	// Allows users to specify a custom subject line on the email sent to
+	// subscribers.
+	CustomSubject *string
+	// The configuration for the files attached to the dashboard snapshot
+	// notification. It controls the underlying data of dashboard widgets that are
+	// attached as data files and which pages are included in the attached PDF. If
+	// not specified, only the first dashboard page is included in the attached PDF,
+	// and no tabular data files are attached.
+	Attachment *Schedule_Attachment
+	// Dashboard filter values applied during schedule execution. Each entry targets
+	// a filter widget by `page_id` and `widget_id`. The limit is server-configured.
+	Filters []Schedule_Filter
+}
+
+// The configuration for the files attached to the dashboard snapshot
+// notification sent to subscribers. `data_attachment` describes the underlying
+// data of dashboard widgets attached as data files, and `page_attachment`
+// describes which dashboard pages are included in the attached PDF..
+type Schedule_Attachment struct {
+	// The configuration for the underlying data of dashboard widgets attached as
+	// tabular data files. If not specified, no tabular data is attached.
+	DataAttachment *Schedule_Attachment_DataAttachment
+	// The selection of dashboard pages included in the attached PDF. If not
+	// specified, only the first page is included.
+	PageAttachment *Schedule_Attachment_PageAttachment
+}
+
+// The configuration for the tabular data files attached to the dashboard
+// snapshot. `widgets` lists the widgets whose data is exported and
+// `file_format` is the output format..
+type Schedule_Attachment_DataAttachment struct {
+	// The widgets whose underlying data is exported. At least one widget must be
+	// referenced unless `include_applied_filters` is true. The number of widgets
+	// per schedule is limited to 5 by default, across all pages. This limit is
+	// configurable on the server. Requests that exceed the configured limit are
+	// rejected.
+	Widgets []Schedule_Attachment_DataAttachment_Widget
+	// The file format of the exported tabular data files. Required: one of
+	// `FILE_FORMAT_CSV`, `FILE_FORMAT_TSV`, or `FILE_FORMAT_EXCEL`.
+	FileFormat Schedule_Attachment_DataAttachment_FileFormat
+	// When true, the dashboard filter values applied when the schedule runs are
+	// included alongside the tabular data as an additional attached file.
+	IncludeAppliedFilters *bool
+}
+
+// Identifies the dashboard widget whose data is attached..
+type Schedule_Attachment_DataAttachment_Widget struct {
+	// The URL identifier of the page containing the widget. This is the value of
+	// the `name` field of the corresponding entry under `pages` in the serialized
+	// dashboard definition.
+	PageId *string
+	// The URL identifier of the widget. This is the value of the `name` field of
+	// the corresponding widget under that page's `layout` in the serialized
+	// dashboard definition.
+	WidgetId *string
+}
+
+// The selection of dashboard pages included in the attached PDF.
+// `page_selection` chooses between all pages, the first page only, or an
+// explicit subset listed in `page_ids`..
+type Schedule_Attachment_PageAttachment struct {
+	// How the attached pages are selected. When set to `PAGE_SELECTION_SUBSET`, the
+	// pages to include are listed in `page_ids`. If not set, only the first page is
+	// attached.
+	PageSelection Schedule_Attachment_PageAttachment_PageSelection
+	// The identifiers of the pages to include in the PDF. Required and non-empty
+	// when `page_selection` is `PAGE_SELECTION_SUBSET`, and must be empty
+	// otherwise. Each value is the identifier of a page in the dashboard's
+	// serialized definition returned by the Get dashboard API
+	// (`serialized_dashboard`): the value of the `name` field of an entry under
+	// `pages`. At most 15 IDs, the same limit as the dashboard UI. Create and
+	// Update reject a longer list, including one returned by Get for a schedule
+	// saved outside this API.
+	PageIds []string
+}
+
+// A value applied to one filter widget on the dashboard when the schedule runs..
+type Schedule_Filter struct {
+	// The URL identifier of the page containing the filter widget. This is the
+	// value of the `name` field of the corresponding entry under `pages` in the
+	// serialized dashboard definition.
+	PageId *string
+	// The URL identifier of the filter widget. This is the value of the `name`
+	// field of the corresponding widget under that page's `layout` in the
+	// serialized dashboard definition.
+	WidgetId *string
+	// The filter value. The format depends on the filter type: - For text and
+	// single-select filters, provide a single value (e.g. `"value"`). - For date
+	// and datetime filters, provide the value in ISO 8601 format (e.g.
+	// `"2000-01-01T00:00:00"`). - For multi-select filters, provide a JSON array of
+	// values (e.g. `"[\"value1\",\"value2\"]"`). - For range and date range
+	// filters, provide a JSON object with `start` and `end` (e.g.
+	// `"{\"start\":\"1\",\"end\":\"10\"}"`). To select the empty string, include
+	// `""` in a JSON array (e.g. `"[\"\"]"`).
+	Value *string
+	// When true, the filter excludes the given values instead of including them.
+	IsExclude *bool
 }
 
 // A schedule periodically runs a dashboard on a cron cadence. Each run executes
@@ -422,6 +548,18 @@ type ScheduleCreate struct {
 	// scheduled refreshes. If omitted, the warehouse of the published dashboard is
 	// used.
 	WarehouseId *string
+	// Allows users to specify a custom subject line on the email sent to
+	// subscribers.
+	CustomSubject *string
+	// The configuration for the files attached to the dashboard snapshot
+	// notification. It controls the underlying data of dashboard widgets that are
+	// attached as data files and which pages are included in the attached PDF. If
+	// not specified, only the first dashboard page is included in the attached PDF,
+	// and no tabular data files are attached.
+	Attachment *Schedule_Attachment
+	// Dashboard filter values applied during schedule execution. Each entry targets
+	// a filter widget by `page_id` and `widget_id`. The limit is server-configured.
+	Filters []Schedule_Filter
 }
 
 // A subscription registers a workspace user or a notification destination as a

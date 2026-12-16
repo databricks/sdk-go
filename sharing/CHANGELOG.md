@@ -1,5 +1,16 @@
 # Version changelog
 
+## Release v0.15.0 (2026-12-16)
+
+### API Changes
+* Add `ListAssetGlobalDistributionStatuses`, `ListProviderShareAssetGlobalDistributionStatuses`, `ListShareGlobalDistributionRegions` and `RefreshShareGlobalDistribution` methods for [v1.Client](https://pkg.go.dev/github.com/databricks/sdk-go/sharing/v1#Client).
+* Add `SecureConnectEnablement`, `Email`, `AllowedAcceptanceTypes` and `AllowedDataRecipientGlobalMetastoreIds` fields for [v1.CreateRecipientRequest](https://pkg.go.dev/github.com/databricks/sdk-go/sharing/v1#CreateRecipientRequest).
+* Add `ParentRecipientName` field for [v1.ListRecipientsRequest](https://pkg.go.dev/github.com/databricks/sdk-go/sharing/v1#ListRecipientsRequest).
+* Add `EffectiveSecureConnectEnablement` field for [v1.ProviderInfo](https://pkg.go.dev/github.com/databricks/sdk-go/sharing/v1#ProviderInfo).
+* Add `SecureConnectEnablement`, `Email`, `AllowedAcceptanceTypes` and `AllowedDataRecipientGlobalMetastoreIds` fields for [v1.RecipientInfo](https://pkg.go.dev/github.com/databricks/sdk-go/sharing/v1#RecipientInfo).
+* Add `SecureConnectEnablement`, `Email`, `AllowedAcceptanceTypes` and `AllowedDataRecipientGlobalMetastoreIds` fields for [v1.UpdateRecipientRequest](https://pkg.go.dev/github.com/databricks/sdk-go/sharing/v1#UpdateRecipientRequest).
+* Add `DeltaSharingAuthenticationType_Email` enum value for [v1.DeltaSharingAuthenticationType](https://pkg.go.dev/github.com/databricks/sdk-go/sharing/v1#DeltaSharingAuthenticationType).
+
 ## Release v0.14.0 (2026-12-14)
 
 ## Release v0.13.0 (2026-12-10)

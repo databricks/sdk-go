@@ -241,6 +241,17 @@ type GetSandboxRequest struct {
 	Name *string
 }
 
+// Identity configuration for the sandbox: the credentials/tokens it is
+// provisioned with..
+type IdentitySpec struct {
+	// API scopes for the sandbox's workspace access token, such as `sql` or
+	// `workspace`. Each scope must already be in your token. The sandbox mounts
+	// `/Workspace` only if the list includes `workspace`, and `/Volumes` only if it
+	// includes `unity-catalog`. Supported only for Lakebox sandboxes. This setting
+	// is fixed when the sandbox is created.
+	ApiScopes []string `fieldmask:"api_scopes"`
+}
+
 // Request to list tracked command executions, newest first..
 type ListCommandsRequest struct {
 	// Maximum number of commands to return. The server may return fewer, even when
@@ -307,11 +318,6 @@ type ListSandboxesResponse struct {
 
 // Network configuration for the sandbox..
 type NetworkSpec struct {
-	// Whether the sandbox can access the public internet. Defaults to true. See
-	// [networking].
-	//
-	// [networking]: https://docs.databricks.com/en/compute/serverless/sandbox#networking
-	InternetAccess *bool `fieldmask:"internet_access"`
 }
 
 // Identifies the source and exact destination for a sandbox path rename..
@@ -395,6 +401,11 @@ type SandboxSpec struct {
 	Network *NetworkSpec `fieldmask:"network"`
 	// Persistence configuration requested for the sandbox at creation time.
 	Storage *StorageSpec `fieldmask:"storage"`
+	// The sandbox's <Databricks> credentials. Omit this field to give the sandbox a
+	// workspace access token with your permissions. List `api_scopes` to limit that
+	// token to specific APIs. Set it with no `api_scopes` for a sandbox with no
+	// <Databricks> credentials. This setting is fixed when the sandbox is created.
+	Identity *IdentitySpec `fieldmask:"identity"`
 }
 
 type SandboxStatus struct {

@@ -100,4 +100,5 @@ use (
 	./warehouses
 	./workspacefiles
 	./workspaces
+	./zeroops
 )

@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.13.0 (2026-12-16)
+
+### API Changes
+* Add `GetContentLibraryRule` and `ListContentLibraryRules` methods for [v1.Client](https://pkg.go.dev/github.com/databricks/sdk-go/lakewatch/v1#Client).
+
 ## Release v0.12.0 (2026-12-14)
 
 ### API Changes

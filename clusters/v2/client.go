@@ -122,7 +122,7 @@ func (c *internalClient) ListEvents(ctx context.Context, req ListEventsRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -131,7 +131,7 @@ func (c *internalClient) ListEvents(ctx context.Context, req ListEventsRequest, 
 			return err
 		}
 		var wireResp getEventsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getEventsResponseFromWire(&wireResp)
@@ -305,7 +305,7 @@ func (c *internalClient) createClusterBase(ctx context.Context, req CreateCluste
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -314,7 +314,7 @@ func (c *internalClient) createClusterBase(ctx context.Context, req CreateCluste
 			return err
 		}
 		var wireResp createClusterResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createClusterResponseFromWire(&wireResp)
@@ -753,7 +753,8 @@ func (w *EditClusterWaiter) Wait(ctx context.Context, opts ...lro.Option) (*Clus
 }
 
 // Retrieves the information for a cluster given its identifier. Clusters can be
-// described while they are running, or up to 60 days after they are terminated.
+// described while they are running, or up to 30 days after they are terminated.
+// Pinned clusters can be described indefinitely.
 func (c *internalClient) GetCluster(ctx context.Context, req GetClusterRequest, opts ...call.Option) (*ClusterInfo, error) {
 	wireReq, err := getClusterRequestToWire(&req)
 	if err != nil {
@@ -791,7 +792,7 @@ func (c *internalClient) GetCluster(ctx context.Context, req GetClusterRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -800,7 +801,7 @@ func (c *internalClient) GetCluster(ctx context.Context, req GetClusterRequest, 
 			return err
 		}
 		var wireResp clusterInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = clusterInfoFromWire(&wireResp)
@@ -848,7 +849,7 @@ func (c *internalClient) ListAvailableZones(ctx context.Context, req ListAvailab
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -857,7 +858,7 @@ func (c *internalClient) ListAvailableZones(ctx context.Context, req ListAvailab
 			return err
 		}
 		var wireResp listAvailableZonesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listAvailableZonesResponseFromWire(&wireResp)
@@ -916,7 +917,7 @@ func (c *internalClient) ListClusters(ctx context.Context, req ListClustersReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -925,7 +926,7 @@ func (c *internalClient) ListClusters(ctx context.Context, req ListClustersReque
 			return err
 		}
 		var wireResp listClustersResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listClustersResponseFromWire(&wireResp)
@@ -1014,7 +1015,7 @@ func (c *internalClient) ListNodeTypes(ctx context.Context, req ListNodeTypesReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1023,7 +1024,7 @@ func (c *internalClient) ListNodeTypes(ctx context.Context, req ListNodeTypesReq
 			return err
 		}
 		var wireResp listNodeTypesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listNodeTypesResponseFromWire(&wireResp)
@@ -1071,7 +1072,7 @@ func (c *internalClient) ListSparkVersions(ctx context.Context, req GetSparkVers
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1080,7 +1081,7 @@ func (c *internalClient) ListSparkVersions(ctx context.Context, req GetSparkVers
 			return err
 		}
 		var wireResp getSparkVersionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getSparkVersionsResponseFromWire(&wireResp)
@@ -2022,7 +2023,7 @@ func (c *internalClient) EnforcePolicyComplianceForCluster(ctx context.Context, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2031,7 +2032,7 @@ func (c *internalClient) EnforcePolicyComplianceForCluster(ctx context.Context, 
 			return err
 		}
 		var wireResp enforcePolicyComplianceForClusterResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = enforcePolicyComplianceForClusterResponseFromWire(&wireResp)
@@ -2086,7 +2087,7 @@ func (c *internalClient) GetPolicyComplianceForCluster(ctx context.Context, req 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2095,7 +2096,7 @@ func (c *internalClient) GetPolicyComplianceForCluster(ctx context.Context, req 
 			return err
 		}
 		var wireResp getPolicyComplianceForClusterResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getPolicyComplianceForClusterResponseFromWire(&wireResp)
@@ -2157,7 +2158,7 @@ func (c *internalClient) ListClusterComplianceForPolicy(ctx context.Context, req
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2166,7 +2167,7 @@ func (c *internalClient) ListClusterComplianceForPolicy(ctx context.Context, req
 			return err
 		}
 		var wireResp listClusterComplianceForPolicyResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listClusterComplianceForPolicyResponseFromWire(&wireResp)

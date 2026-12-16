@@ -84,6 +84,8 @@ func (c *internalClient) AppendSessionItems(ctx context.Context, req AppendSessi
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Parent = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -126,7 +128,7 @@ func (c *internalClient) AppendSessionItems(ctx context.Context, req AppendSessi
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -135,7 +137,7 @@ func (c *internalClient) AppendSessionItems(ctx context.Context, req AppendSessi
 			return err
 		}
 		var wireResp appendSessionItemsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = appendSessionItemsResponseFromWire(&wireResp)
@@ -157,6 +159,8 @@ func (c *internalClient) ClearSessionItems(ctx context.Context, req ClearSession
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Parent = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -273,7 +277,7 @@ func (c *internalClient) CreateMemory(ctx context.Context, req CreateManagedMemo
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -282,7 +286,7 @@ func (c *internalClient) CreateMemory(ctx context.Context, req CreateManagedMemo
 			return err
 		}
 		var wireResp managedMemoryEntryWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = managedMemoryEntryFromWire(&wireResp)
@@ -343,7 +347,7 @@ func (c *internalClient) CreateMemoryStore(ctx context.Context, req CreateManage
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -352,7 +356,7 @@ func (c *internalClient) CreateMemoryStore(ctx context.Context, req CreateManage
 			return err
 		}
 		var wireResp managedMemoryStoreWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = managedMemoryStoreFromWire(&wireResp)
@@ -419,7 +423,7 @@ func (c *internalClient) CreateSession(ctx context.Context, req CreateSessionReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -428,7 +432,7 @@ func (c *internalClient) CreateSession(ctx context.Context, req CreateSessionReq
 			return err
 		}
 		var wireResp sessionWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = sessionFromWire(&wireResp)
@@ -488,7 +492,7 @@ func (c *internalClient) CreateSessionStore(ctx context.Context, req CreateSessi
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -497,7 +501,7 @@ func (c *internalClient) CreateSessionStore(ctx context.Context, req CreateSessi
 			return err
 		}
 		var wireResp sessionStoreWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = sessionStoreFromWire(&wireResp)
@@ -741,6 +745,9 @@ func (c *internalClient) ExtractMemories(ctx context.Context, req ExtractMemorie
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.SessionStore = nil
+	wireReq.SessionId = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -788,7 +795,7 @@ func (c *internalClient) ExtractMemories(ctx context.Context, req ExtractMemorie
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -797,7 +804,7 @@ func (c *internalClient) ExtractMemories(ctx context.Context, req ExtractMemorie
 			return err
 		}
 		var wireResp extractMemoriesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = extractMemoriesResponseFromWire(&wireResp)
@@ -820,6 +827,8 @@ func (c *internalClient) ForkSession(ctx context.Context, req ForkSessionRequest
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Parent = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -862,7 +871,7 @@ func (c *internalClient) ForkSession(ctx context.Context, req ForkSessionRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -871,7 +880,7 @@ func (c *internalClient) ForkSession(ctx context.Context, req ForkSessionRequest
 			return err
 		}
 		var wireResp forkSessionResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = forkSessionResponseFromWire(&wireResp)
@@ -934,7 +943,7 @@ func (c *internalClient) GetMemory(ctx context.Context, req GetManagedMemoryEntr
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -943,7 +952,7 @@ func (c *internalClient) GetMemory(ctx context.Context, req GetManagedMemoryEntr
 			return err
 		}
 		var wireResp managedMemoryEntryWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = managedMemoryEntryFromWire(&wireResp)
@@ -997,7 +1006,7 @@ func (c *internalClient) GetMemoryStore(ctx context.Context, req GetManagedMemor
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1006,7 +1015,7 @@ func (c *internalClient) GetMemoryStore(ctx context.Context, req GetManagedMemor
 			return err
 		}
 		var wireResp managedMemoryStoreWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = managedMemoryStoreFromWire(&wireResp)
@@ -1061,7 +1070,7 @@ func (c *internalClient) GetMemoryStorePermission(ctx context.Context, req GetMe
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1070,7 +1079,7 @@ func (c *internalClient) GetMemoryStorePermission(ctx context.Context, req GetMe
 			return err
 		}
 		var wireResp memoryStorePermissionWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = memoryStorePermissionFromWire(&wireResp)
@@ -1123,7 +1132,7 @@ func (c *internalClient) GetSession(ctx context.Context, req GetSessionRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1132,7 +1141,7 @@ func (c *internalClient) GetSession(ctx context.Context, req GetSessionRequest, 
 			return err
 		}
 		var wireResp sessionWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = sessionFromWire(&wireResp)
@@ -1185,7 +1194,7 @@ func (c *internalClient) GetSessionStore(ctx context.Context, req GetSessionStor
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1194,7 +1203,7 @@ func (c *internalClient) GetSessionStore(ctx context.Context, req GetSessionStor
 			return err
 		}
 		var wireResp sessionStoreWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = sessionStoreFromWire(&wireResp)
@@ -1249,7 +1258,7 @@ func (c *internalClient) GetSessionStorePermission(ctx context.Context, req GetS
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1258,7 +1267,7 @@ func (c *internalClient) GetSessionStorePermission(ctx context.Context, req GetS
 			return err
 		}
 		var wireResp sessionStorePermissionWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = sessionStorePermissionFromWire(&wireResp)
@@ -1281,6 +1290,8 @@ func (c *internalClient) GrantMemoryStorePermission(ctx context.Context, req Gra
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1349,6 +1360,8 @@ func (c *internalClient) GrantSessionStorePermission(ctx context.Context, req Gr
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1476,7 +1489,7 @@ func (c *internalClient) ListMemories(ctx context.Context, req ListManagedMemory
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1485,7 +1498,7 @@ func (c *internalClient) ListMemories(ctx context.Context, req ListManagedMemory
 			return err
 		}
 		var wireResp listManagedMemoryEntriesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listManagedMemoryEntriesResponseFromWire(&wireResp)
@@ -1591,7 +1604,7 @@ func (c *internalClient) ListMemoryStorePermissions(ctx context.Context, req Lis
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1600,7 +1613,7 @@ func (c *internalClient) ListMemoryStorePermissions(ctx context.Context, req Lis
 			return err
 		}
 		var wireResp listMemoryStorePermissionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listMemoryStorePermissionsResponseFromWire(&wireResp)
@@ -1698,7 +1711,7 @@ func (c *internalClient) ListMemoryStores(ctx context.Context, req ListManagedMe
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1707,7 +1720,7 @@ func (c *internalClient) ListMemoryStores(ctx context.Context, req ListManagedMe
 			return err
 		}
 		var wireResp listManagedMemoryStoresResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listManagedMemoryStoresResponseFromWire(&wireResp)
@@ -1815,7 +1828,7 @@ func (c *internalClient) ListSessionItems(ctx context.Context, req ListSessionIt
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1824,7 +1837,7 @@ func (c *internalClient) ListSessionItems(ctx context.Context, req ListSessionIt
 			return err
 		}
 		var wireResp listSessionItemsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSessionItemsResponseFromWire(&wireResp)
@@ -1930,7 +1943,7 @@ func (c *internalClient) ListSessionStorePermissions(ctx context.Context, req Li
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1939,7 +1952,7 @@ func (c *internalClient) ListSessionStorePermissions(ctx context.Context, req Li
 			return err
 		}
 		var wireResp listSessionStorePermissionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSessionStorePermissionsResponseFromWire(&wireResp)
@@ -2037,7 +2050,7 @@ func (c *internalClient) ListSessionStores(ctx context.Context, req ListSessionS
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2046,7 +2059,7 @@ func (c *internalClient) ListSessionStores(ctx context.Context, req ListSessionS
 			return err
 		}
 		var wireResp listSessionStoresResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSessionStoresResponseFromWire(&wireResp)
@@ -2157,7 +2170,7 @@ func (c *internalClient) ListSessions(ctx context.Context, req ListSessionsReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2166,7 +2179,7 @@ func (c *internalClient) ListSessions(ctx context.Context, req ListSessionsReque
 			return err
 		}
 		var wireResp listSessionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listSessionsResponseFromWire(&wireResp)
@@ -2229,6 +2242,8 @@ func (c *internalClient) PopSessionItem(ctx context.Context, req PopSessionItemR
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Parent = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -2271,7 +2286,7 @@ func (c *internalClient) PopSessionItem(ctx context.Context, req PopSessionItemR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2280,7 +2295,7 @@ func (c *internalClient) PopSessionItem(ctx context.Context, req PopSessionItemR
 			return err
 		}
 		var wireResp popSessionItemResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = popSessionItemResponseFromWire(&wireResp)
@@ -2304,6 +2319,8 @@ func (c *internalClient) RevokeMemoryStorePermission(ctx context.Context, req Re
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -2373,6 +2390,8 @@ func (c *internalClient) RevokeSessionStorePermission(ctx context.Context, req R
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -2441,6 +2460,8 @@ func (c *internalClient) SearchMemories(ctx context.Context, req SearchManagedMe
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Parent = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -2483,7 +2504,7 @@ func (c *internalClient) SearchMemories(ctx context.Context, req SearchManagedMe
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2492,7 +2513,7 @@ func (c *internalClient) SearchMemories(ctx context.Context, req SearchManagedMe
 			return err
 		}
 		var wireResp searchManagedMemoryEntriesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = searchManagedMemoryEntriesResponseFromWire(&wireResp)
@@ -2601,7 +2622,7 @@ func (c *internalClient) UpdateMemory(ctx context.Context, req UpdateManagedMemo
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2610,7 +2631,7 @@ func (c *internalClient) UpdateMemory(ctx context.Context, req UpdateManagedMemo
 			return err
 		}
 		var wireResp managedMemoryEntryWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = managedMemoryEntryFromWire(&wireResp)
@@ -2677,7 +2698,7 @@ func (c *internalClient) UpdateMemoryStore(ctx context.Context, req UpdateManage
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2686,7 +2707,7 @@ func (c *internalClient) UpdateMemoryStore(ctx context.Context, req UpdateManage
 			return err
 		}
 		var wireResp managedMemoryStoreWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = managedMemoryStoreFromWire(&wireResp)
@@ -2753,7 +2774,7 @@ func (c *internalClient) UpdateSession(ctx context.Context, req UpdateSessionReq
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2762,7 +2783,7 @@ func (c *internalClient) UpdateSession(ctx context.Context, req UpdateSessionReq
 			return err
 		}
 		var wireResp sessionWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = sessionFromWire(&wireResp)
@@ -2829,7 +2850,7 @@ func (c *internalClient) UpdateSessionStore(ctx context.Context, req UpdateSessi
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -2838,7 +2859,7 @@ func (c *internalClient) UpdateSessionStore(ctx context.Context, req UpdateSessi
 			return err
 		}
 		var wireResp sessionStoreWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = sessionStoreFromWire(&wireResp)

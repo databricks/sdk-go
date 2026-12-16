@@ -250,6 +250,23 @@ type LocationMappingEntry struct {
 	Uri *string
 }
 
+// Request to add the default asset types that a failover group doesn't have
+// yet..
+type RefreshAssetReplicationConfigRequest struct {
+	// The fully qualified resource name of the failover group to refresh. Format:
+	// accounts/{account_id}/failover-groups/{failover_group_id}.
+	Name *string
+	// When true, checks the request without applying the change.
+	ValidateOnly *bool
+}
+
+// The result of RefreshAssetReplicationConfig..
+type RefreshAssetReplicationConfigResponse struct {
+	// The failover group after the call. With validate_only, the group as it is
+	// now.
+	FailoverGroup *FailoverGroup
+}
+
 // A stable URL provides a failover-aware endpoint for accessing a workspace.
 // Its lifecycle is independent of any failover group..
 type StableUrl struct {

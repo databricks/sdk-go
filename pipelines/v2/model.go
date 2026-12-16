@@ -114,15 +114,17 @@ const (
 	IngestionSourceType_Jira              IngestionSourceType = "JIRA"
 	IngestionSourceType_Confluence        IngestionSourceType = "CONFLUENCE"
 	IngestionSourceType_MetaMarketing     IngestionSourceType = "META_MARKETING"
-	IngestionSourceType_GoogleAds         IngestionSourceType = "GOOGLE_ADS"
-	IngestionSourceType_TiktokAds         IngestionSourceType = "TIKTOK_ADS"
-	IngestionSourceType_Zendesk           IngestionSourceType = "ZENDESK"
-	IngestionSourceType_Outlook           IngestionSourceType = "OUTLOOK"
-	IngestionSourceType_Smartsheet        IngestionSourceType = "SMARTSHEET"
-	IngestionSourceType_Rabbitmq          IngestionSourceType = "RABBITMQ"
-	IngestionSourceType_Onedrive          IngestionSourceType = "ONEDRIVE"
-	IngestionSourceType_AdobeAnalytics    IngestionSourceType = "ADOBE_ANALYTICS"
-	IngestionSourceType_ForeignCatalog    IngestionSourceType = "FOREIGN_CATALOG"
+	// Google Ads advertising and reporting data, ingested through the Google Ads
+	// API.
+	IngestionSourceType_GoogleAds      IngestionSourceType = "GOOGLE_ADS"
+	IngestionSourceType_TiktokAds      IngestionSourceType = "TIKTOK_ADS"
+	IngestionSourceType_Zendesk        IngestionSourceType = "ZENDESK"
+	IngestionSourceType_Outlook        IngestionSourceType = "OUTLOOK"
+	IngestionSourceType_Smartsheet     IngestionSourceType = "SMARTSHEET"
+	IngestionSourceType_Rabbitmq       IngestionSourceType = "RABBITMQ"
+	IngestionSourceType_Onedrive       IngestionSourceType = "ONEDRIVE"
+	IngestionSourceType_AdobeAnalytics IngestionSourceType = "ADOBE_ANALYTICS"
+	IngestionSourceType_ForeignCatalog IngestionSourceType = "FOREIGN_CATALOG"
 )
 
 // Maturity level for EventDetails.
@@ -239,6 +241,23 @@ const (
 	PublishingMode_Unspecified           PublishingMode = ""
 	PublishingMode_LegacyPublishingMode  PublishingMode = "LEGACY_PUBLISHING_MODE"
 	PublishingMode_DefaultPublishingMode PublishingMode = "DEFAULT_PUBLISHING_MODE"
+)
+
+// Action to be executed for repairing a broken destination table.
+type RepairAction string
+
+const (
+	RepairAction_Unspecified RepairAction = ""
+	// Moves the CDC cursor to a new position chosen by RepositionCursorParams and
+	// resumes from there.
+	RepairAction_RepositionCursor RepairAction = "REPOSITION_CURSOR"
+	// Applies a complete snapshot to the destination without resetting it or moving
+	// the CDC cursor, for example to fix data corruption.
+	RepairAction_ReconcileCompleteSnapshot RepairAction = "RECONCILE_COMPLETE_SNAPSHOT"
+	// Like a full refresh, but without resetting the destination: applies a
+	// complete snapshot and moves the CDC cursor to the position chosen by
+	// RepositionCursorParams, for example after CDC log truncation.
+	RepairAction_ReconcileCompleteSnapshotAndRepositionCursor RepairAction = "RECONCILE_COMPLETE_SNAPSHOT_AND_REPOSITION_CURSOR"
 )
 
 // What triggered this update.
@@ -441,6 +460,15 @@ const (
 	// Pipeline is stopped and is not processing data. Can be resumed by calling
 	// `run`
 	PipelineState_PipelineState_Idle PipelineState_PipelineState = "IDLE"
+)
+
+// Strategy for choosing the new CDC cursor position.
+type RepositionCursorParams_RepositionCursorStrategy string
+
+const (
+	RepositionCursorParams_RepositionCursorStrategy_Unspecified RepositionCursorParams_RepositionCursorStrategy = ""
+	// Repositions CDC to the latest available cursor.
+	RepositionCursorParams_RepositionCursorStrategy_LatestAvailable RepositionCursorParams_RepositionCursorStrategy = "LATEST_AVAILABLE"
 )
 
 // The SCD type to use to ingest the table.
@@ -727,6 +755,8 @@ type isConnectorOptions_ConnectorOptions interface {
 }
 
 // ConnectorOptions_ConnectorOptions_GoogleAdsOptions selects GoogleAdsOptions for ConnectorOptions.ConnectorOptions.
+// Google Ads options for this object, such as the lookback window, sync start
+// date and custom report definition.
 type ConnectorOptions_ConnectorOptions_GoogleAdsOptions struct {
 	GoogleAdsOptions GoogleAdsOptions
 }
@@ -2964,6 +2994,32 @@ type RedditAdsOptions_RedditAdsCustomReportOptions struct {
 	Breakdowns []string
 }
 
+// A repair request where every destination table in tables_to_repair is
+// repaired using the same action defined by action and params..
+type RepairRequest struct {
+	// List of destination tables for repair, must be non-empty. Use the "*"
+	// wildcard to repair all tables. Use the same format as refresh_selection.
+	TablesToRepair []string
+	// Action to be executed for repairing a broken destination table.
+	Action RepairAction
+	// Action-specific parameters for the repair action.
+	ActionSpecificParams isRepairRequest_ActionSpecificParams
+}
+
+type isRepairRequest_ActionSpecificParams interface {
+	isRepairRequest_ActionSpecificParams()
+}
+
+// RepairRequest_ActionSpecificParams_RepositionCursorParams selects RepositionCursorParams for RepairRequest.ActionSpecificParams.
+// Params for the REPOSITION_CURSOR or
+// RECONCILE_COMPLETE_SNAPSHOT_AND_REPOSITION_CURSOR action.
+type RepairRequest_ActionSpecificParams_RepositionCursorParams struct {
+	RepositionCursorParams RepositionCursorParams
+}
+
+func (*RepairRequest_ActionSpecificParams_RepositionCursorParams) isRepairRequest_ActionSpecificParams() {
+}
+
 // Specifies a replace_where predicate override for a replace where flow..
 type ReplaceWhereOverride struct {
 	// Name of the flow to apply this override to.
@@ -2971,6 +3027,13 @@ type ReplaceWhereOverride struct {
 	// SQL predicate string to use as replace_where condition. Example: `date =
 	// '2024-10-10' AND city = 'xyz'`
 	PredicateOverride *string
+}
+
+// Params required for the REPOSITION_CURSOR and
+// RECONCILE_COMPLETE_SNAPSHOT_AND_REPOSITION_CURSOR action..
+type RepositionCursorParams struct {
+	// Strategy for choosing new CDC cursor after reposition.
+	Strategy RepositionCursorParams_RepositionCursorStrategy
 }
 
 type RestartWindow struct {
@@ -3106,6 +3169,9 @@ type isSourceConfig_ConnectorConfig interface {
 }
 
 // SourceConfig_ConnectorConfig_GoogleAdsConfig selects GoogleAdsConfig for SourceConfig.ConnectorConfig.
+// Pipeline-level Google Ads configuration, such as the manager account used to
+// list customer accounts during source selection. Object-level
+// google_ads_options override it.
 type SourceConfig_ConnectorConfig_GoogleAdsConfig struct {
 	GoogleAdsConfig GoogleAdsConfig
 }
@@ -3186,6 +3252,14 @@ type StartUpdateRequest struct {
 	// replace_where flows may be specified. Flows not listed use their original
 	// predicate.
 	ReplaceWhereOverrides []ReplaceWhereOverride
+	// A list of repair requests to fix broken destination tables in a CDC managed
+	// ingestion pipeline. Each request specifies a repair action and the tables it
+	// applies to. When repair requests are specified, `full_refresh` must be false
+	// and `full_refresh_selection` must be empty. `refresh_selection` can name
+	// tables to refresh or use `"*"` to refresh all tables. Other selection fields
+	// must be empty. A table listed in both `refresh_selection` and
+	// `tables_to_repair` receives the requested repair.
+	RepairRequests []RepairRequest
 }
 
 type StartUpdateResponse struct {

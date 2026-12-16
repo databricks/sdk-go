@@ -118,7 +118,7 @@ func (c *internalClient) CreateQuery(ctx context.Context, req CreateQueryRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -127,7 +127,7 @@ func (c *internalClient) CreateQuery(ctx context.Context, req CreateQueryRequest
 			return err
 		}
 		var wireResp queryWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = queryFromWire(&wireResp)
@@ -181,7 +181,7 @@ func (c *internalClient) GetQuery(ctx context.Context, req GetQueryRequest, opts
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -190,7 +190,7 @@ func (c *internalClient) GetQuery(ctx context.Context, req GetQueryRequest, opts
 			return err
 		}
 		var wireResp queryWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = queryFromWire(&wireResp)
@@ -249,7 +249,7 @@ func (c *internalClient) ListQueries(ctx context.Context, req ListQueriesRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -258,7 +258,7 @@ func (c *internalClient) ListQueries(ctx context.Context, req ListQueriesRequest
 			return err
 		}
 		var wireResp listQueriesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listQueriesResponseFromWire(&wireResp)
@@ -364,7 +364,7 @@ func (c *internalClient) ListVisualizationsForQuery(ctx context.Context, req Lis
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -373,7 +373,7 @@ func (c *internalClient) ListVisualizationsForQuery(ctx context.Context, req Lis
 			return err
 		}
 		var wireResp listVisualizationsForQueryResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listVisualizationsForQueryResponseFromWire(&wireResp)
@@ -499,6 +499,8 @@ func (c *internalClient) UpdateQuery(ctx context.Context, req UpdateQueryRequest
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -541,7 +543,7 @@ func (c *internalClient) UpdateQuery(ctx context.Context, req UpdateQueryRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -550,7 +552,7 @@ func (c *internalClient) UpdateQuery(ctx context.Context, req UpdateQueryRequest
 			return err
 		}
 		var wireResp queryWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = queryFromWire(&wireResp)

@@ -106,6 +106,18 @@ const (
 	AutoLoader_Format_AutoloaderFormatXml AutoLoader_Format = "AUTOLOADER_FORMAT_XML"
 )
 
+// Describes how a Content Library rule runs.
+type ContentLibraryRule_RuleType string
+
+const (
+	ContentLibraryRule_RuleType_Unspecified ContentLibraryRule_RuleType = ""
+	// A rule that runs on a schedule, such as batch SQL or a notebook.
+	ContentLibraryRule_RuleType_Scheduled ContentLibraryRule_RuleType = "SCHEDULED"
+	// A rule that runs continuously on a stream of incoming data instead of on a
+	// schedule.
+	ContentLibraryRule_RuleType_Streaming ContentLibraryRule_RuleType = "STREAMING"
+)
+
 // Configured scheduling / existence of the job or pipeline.
 type ResourceStatus_Lifecycle string
 
@@ -333,6 +345,134 @@ type CommonConfig struct {
 	// Whether users may grant permissions on individual resources rather than only
 	// at the Folder level.
 	PerResourcePermissionsEnabled *bool `fieldmask:"per_resource_permissions_enabled"`
+}
+
+// A rule in the Content Library. List omits `template`, `revision` and
+// `release_notes`, while GetContentLibraryRule always returns `template` and
+// `revision`..
+type ContentLibraryRule struct {
+	// Resource name. Format: `content-library/rules/{content_resource_id}`.
+	Name *string
+	// The immutable UUID identifies the authored rule.
+	ContentResourceId *string
+	// The rule's authored name in the Content Library. A rule created from it may
+	// have a different name.
+	Resource *string
+	// How the rule runs: on a schedule or on a stream. List includes this field but
+	// omits `template.streaming`.
+	RuleType ContentLibraryRule_RuleType
+	// Name shown in the library.
+	DisplayName *string
+	// Free-form severity label. Unset when no severity is provided.
+	Severity *string
+	// MITRE ATT&CK tactics. An independent flattened list, not paired with
+	// technique IDs; use `template.mitre` for the authored groupings.
+	MitreTactics []string
+	// MITRE ATT&CK technique IDs, such as `T1078`. They are flattened independently
+	// of `mitre_tactics`.
+	MitreTechniqueIds []string
+	// Parser IDs the rule uses. Flat union of the parser IDs in
+	// `template.table_parameters`.
+	ParserIds []string
+	// Template for creating a rule. List omits it; GetContentLibraryRule always
+	// returns it.
+	Template *ContentLibraryRuleTemplate
+	// Published MITRE ATT&CK technique names. The list is flattened independently
+	// from the authored mappings and is not paired by position with
+	// `mitre_technique_ids`. Names can be present without IDs. Empty when the
+	// publisher indexed no technique names.
+	MitreTechniques []string
+	// The rule's own revision in the Content Library. It goes up only when this
+	// rule's published content changes. Set by GetContentLibraryRule; List omits
+	// it.
+	Revision *int
+	// Release notes for `revision`, when the publisher wrote them. Set by
+	// GetContentLibraryRule; List omits it.
+	ReleaseNotes *string
+}
+
+// Fields for creating a rule from a Content Library rule. The rule name and
+// severity are in `ContentLibraryRule.resource` and
+// `ContentLibraryRule.severity`, respectively. Queries may contain
+// `{{table.<name>}}` placeholders..
+type ContentLibraryRuleTemplate struct {
+	// Default Unity Catalog catalog of the authored rule. When unset, a client can
+	// supply it when creating a rule.
+	CatalogName *string
+	// Default Unity Catalog schema of the authored rule. When unset, a client can
+	// supply it when creating a rule.
+	SchemaName *string
+	// Signal quality for this rule.
+	Fidelity RuleFidelity
+	// When the rule executes. Set for scheduled rules. A streaming rule carries
+	// only `enabled`, and an omitted schedule means enabled.
+	Schedule *RuleSchedule
+	// The input data the rule operates on. Exactly one source is set.
+	Source isContentLibraryRuleTemplate_Source
+	// What to record in each signal.
+	Output *RuleOutput
+	// Batch-SQL table parameters this rule declares, keyed by placeholder name.
+	TableParameters map[string]ContentLibraryTableParameter
+	// Free-form description.
+	Description *string
+	// Free-form rule category.
+	Category *string
+	// Long-form description of what this rule detects.
+	Objective *string
+	// Up to 64 MITRE ATT&CK mappings, as authored. Each mapping groups a tactic
+	// with its technique and sub-technique, which the flattened `mitre_tactics` and
+	// `mitre_technique_ids` lists on `ContentLibraryRule` do not keep.
+	Mitre []RuleMitreMapping
+	// Ordered reference URLs carried from the authored rule metadata: at most
+	// three, of up to 512 characters each.
+	References []string
+	// Long-form operational guidance carried from the authored rule metadata, of up
+	// to 4096 characters. Supports Markdown; analysts and the investigation agent
+	// follow it when triaging this rule's alerts.
+	Runbook *string
+	// Free-form key/value annotations carried from the authored rule.
+	Annotations map[string]string
+	// Signal deduplication mode.
+	Deduplication RuleDeduplication
+	// Time window for deduplication, such as `1h`, `24h`, `7d`, or `automatic`.
+	DeduplicationTimeWindow *string
+	// Time-range configuration for scheduled detections. If unset, the execution
+	// time range is extended by a fixed `15m` lookback.
+	Timerange *RuleTimeRange
+	// If set, the authored rule ships muted: its signals do not open new alerts
+	// until the given time. A far-future time marks a signal-only or experimental
+	// rule. To keep a created rule muted, a client must send this value to
+	// CreateRule.
+	SuppressUntilTime *types.Time
+}
+
+type isContentLibraryRuleTemplate_Source interface {
+	isContentLibraryRuleTemplate_Source()
+}
+
+// ContentLibraryRuleTemplate_Source_Batch selects Batch for ContentLibraryRuleTemplate.Source.
+// Scheduled detection (also known as batch detection) input.
+type ContentLibraryRuleTemplate_Source_Batch struct {
+	Batch RuleInputBatch
+}
+
+func (*ContentLibraryRuleTemplate_Source_Batch) isContentLibraryRuleTemplate_Source() {}
+
+// ContentLibraryRuleTemplate_Source_Streaming selects Streaming for ContentLibraryRuleTemplate.Source.
+// Native streaming rule input: one source table filtered by one stateless row
+// predicate.
+type ContentLibraryRuleTemplate_Source_Streaming struct {
+	Streaming RuleInputStreaming
+}
+
+func (*ContentLibraryRuleTemplate_Source_Streaming) isContentLibraryRuleTemplate_Source() {}
+
+// One table placeholder a library rule declares..
+type ContentLibraryTableParameter struct {
+	// Friendly label for the placeholder.
+	DisplayName *string
+	// Parser IDs whose tables may satisfy this placeholder. Always non-empty.
+	ParserIds []string
 }
 
 // Reference to the ContentPack (and pack version) a resource was originally
@@ -818,6 +958,12 @@ type GetCommonConfigRequest struct {
 	Name *string
 }
 
+// Request for one Content Library rule..
+type GetContentLibraryRuleRequest struct {
+	// Resource name. Format: `content-library/rules/{content_resource_id}`.
+	Name *string
+}
+
 type GetDatasourceConfigRequest struct {
 	Name *string
 }
@@ -923,6 +1069,23 @@ type ListBuiltinParsersResponse struct {
 	// call. It is empty only when there are no more results. Page size is
 	// best-effort, so a short or even empty page does not mean the end; keep paging
 	// until this token is empty, which is the only reliable end-of-results signal.
+	NextPageToken *string
+}
+
+// Request to list Content Library rules..
+type ListContentLibraryRulesRequest struct {
+	// Maximum number of rules to return. 0 uses the server default, and a value
+	// above 1000 is coerced to 1000. The server may return fewer.
+	PageSize *int
+	// Page token from a previous ListContentLibraryRules response.
+	PageToken *string
+}
+
+// A page of Content Library rules..
+type ListContentLibraryRulesResponse struct {
+	// Contains the rules on this page. List omits `template`.
+	ContentLibraryRules []ContentLibraryRule
+	// Cursor for the next page, absent on the final page.
 	NextPageToken *string
 }
 

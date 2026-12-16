@@ -9241,6 +9241,7 @@ type streamingModeWire struct {
 	Mode              StreamingMode_StreamingModeType `json:"mode,omitempty"`
 	FreshnessTarget   *string                         `json:"freshness_target,omitempty"`
 	ShufflePartitions *int                            `json:"shuffle_partitions,omitempty"`
+	MaxRowsPerSecond  *int                            `json:"max_rows_per_second,omitempty"`
 }
 
 func streamingModeToWire(v *StreamingMode) (*streamingModeWire, error) {
@@ -9251,6 +9252,7 @@ func streamingModeToWire(v *StreamingMode) (*streamingModeWire, error) {
 		Mode:              v.Mode,
 		FreshnessTarget:   v.FreshnessTarget,
 		ShufflePartitions: v.ShufflePartitions,
+		MaxRowsPerSecond:  v.MaxRowsPerSecond,
 	}, nil
 }
 
@@ -9262,6 +9264,7 @@ func streamingModeFromWire(w *streamingModeWire) (*StreamingMode, error) {
 		Mode:              w.Mode,
 		FreshnessTarget:   w.FreshnessTarget,
 		ShufflePartitions: w.ShufflePartitions,
+		MaxRowsPerSecond:  w.MaxRowsPerSecond,
 	}, nil
 }
 

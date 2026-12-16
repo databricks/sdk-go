@@ -2,6 +2,17 @@
 
 package metastores
 
+type CleanRoomSecureConnectEnablement_Enum string
+
+const (
+	CleanRoomSecureConnectEnablement_Enum_Unspecified CleanRoomSecureConnectEnablement_Enum = ""
+	// Clean room recipients do not get SecureConnect from the metastore setting.
+	CleanRoomSecureConnectEnablement_Enum_Disabled CleanRoomSecureConnectEnablement_Enum = "DISABLED"
+	// Clean room recipients on the metastore use SecureConnect, subject to
+	// share-level settings. Applies to existing clean rooms.
+	CleanRoomSecureConnectEnablement_Enum_Enabled CleanRoomSecureConnectEnablement_Enum = "ENABLED"
+)
+
 type DeltaSharingScope_Enum string
 
 const (
@@ -13,6 +24,19 @@ const (
 	// Internal and External Delta Sharing enabled on metastore. This allows all
 	// flavors of Delta Sharing.
 	DeltaSharingScope_Enum_InternalAndExternal DeltaSharingScope_Enum = "INTERNAL_AND_EXTERNAL"
+)
+
+type DeltaSharingSecureConnectEnablement_Enum string
+
+const (
+	DeltaSharingSecureConnectEnablement_Enum_Unspecified DeltaSharingSecureConnectEnablement_Enum = ""
+	// SecureConnect is set on each recipient individually. New recipients are not
+	// enabled unless the create request enables them.
+	DeltaSharingSecureConnectEnablement_Enum_PerRecipientEnablement DeltaSharingSecureConnectEnablement_Enum = "PER_RECIPIENT_ENABLEMENT"
+	// New recipients, except clean room recipients, have SecureConnect enabled
+	// unless the create request sets `secure_connect_enablement`. Existing
+	// recipients are unchanged.
+	DeltaSharingSecureConnectEnablement_Enum_NewRecipientsEnabled DeltaSharingSecureConnectEnablement_Enum = "NEW_RECIPIENTS_ENABLED"
 )
 
 // The mapping from workspace to metastore..
@@ -180,6 +204,11 @@ type AccountsUpdateMetastoreResponse struct {
 	MetastoreInfo *MetastoreInfo
 }
 
+// The enablement level of SecureConnect for Clean Room collaborators on a
+// metastore..
+type CleanRoomSecureConnectEnablement struct {
+}
+
 type CreateAccountsMetastore struct {
 	// The user-specified name of the metastore.
 	Name *string
@@ -226,7 +255,7 @@ type CreateAccountsMetastore struct {
 }
 
 type CreateMetastoreAssignmentRequest struct {
-	// A workspace ID.
+	// The ID of the workspace to assign the metastore to.
 	WorkspaceId *int64
 	// The unique ID of the metastore.
 	MetastoreId *string
@@ -285,9 +314,9 @@ type CreateMetastoreRequest struct {
 }
 
 type DeleteMetastoreAssignmentRequest struct {
-	// A workspace ID.
+	// The ID of the workspace to unassign from its metastore.
 	WorkspaceId *int64
-	// Query for the ID of the metastore to delete.
+	// The ID of the metastore to unassign from the workspace.
 	MetastoreId *string
 }
 
@@ -305,6 +334,11 @@ type DeleteMetastoreResponse struct {
 }
 
 type DeltaSharingScope struct {
+}
+
+// The default SecureConnect setting for new Delta Sharing recipients on a
+// metastore..
+type DeltaSharingSecureConnectEnablement struct {
 }
 
 type GetCurrentMetastoreAssignmentRequest struct {
@@ -361,6 +395,17 @@ type GetMetastoreSummaryResponse struct {
 	// Whether to allow non-DBR clients to directly access entities under the
 	// metastore.
 	ExternalAccessEnabled *bool
+	// The default SecureConnect setting applied to new Delta Sharing recipients,
+	// except clean room recipients, created on the metastore. Changing it does not
+	// affect existing recipients. Unset behaves as `PER_RECIPIENT_ENABLEMENT`.
+	// Returned unset for accounts where this setting is not supported.
+	DeltaSharingSecureConnectEnablement DeltaSharingSecureConnectEnablement_Enum
+	// Whether clean room recipients on the metastore use SecureConnect. Applies to
+	// existing and new clean rooms. A clean room recipient set to `ENABLED` uses
+	// SecureConnect regardless of this setting, but setting it to `DISABLED` does
+	// not opt it out. Share-level settings can override it. Unset behaves as
+	// `DISABLED`. Returned unset for accounts where this setting is not supported.
+	CleanRoomSecureConnectEnablement CleanRoomSecureConnectEnablement_Enum
 }
 
 type ListMetastoresRequest struct {
@@ -441,6 +486,21 @@ type MetastoreInfo struct {
 	// Whether to allow non-DBR clients to directly access entities under the
 	// metastore.
 	ExternalAccessEnabled *bool
+	// The default SecureConnect setting applied to new Delta Sharing recipients,
+	// except clean room recipients, created on the metastore. Changing it does not
+	// affect existing recipients. Unset behaves as `PER_RECIPIENT_ENABLEMENT`.
+	// Returned unset for accounts where this setting is not supported. On those
+	// accounts, requests that set `NEW_RECIPIENTS_ENABLED` can be rejected;
+	// otherwise the setting is ignored.
+	DeltaSharingSecureConnectEnablement DeltaSharingSecureConnectEnablement_Enum
+	// Whether clean room recipients on the metastore use SecureConnect. Applies to
+	// existing and new clean rooms. A clean room recipient set to `ENABLED` uses
+	// SecureConnect regardless of this setting, but setting it to `DISABLED` does
+	// not opt it out. Share-level settings can override it. Unset behaves as
+	// `DISABLED`. Returned unset for accounts where this setting is not supported.
+	// On those accounts, requests that set `ENABLED` can be rejected; otherwise the
+	// setting is ignored.
+	CleanRoomSecureConnectEnablement CleanRoomSecureConnectEnablement_Enum
 }
 
 // Request to restore a soft-deleted metastore by ID..
@@ -492,12 +552,27 @@ type UpdateAccountsMetastore struct {
 	// Whether to allow non-DBR clients to directly access entities under the
 	// metastore.
 	ExternalAccessEnabled *bool
+	// The default SecureConnect setting applied to new Delta Sharing recipients,
+	// except clean room recipients, created on the metastore. Changing it does not
+	// affect existing recipients. Unset behaves as `PER_RECIPIENT_ENABLEMENT`.
+	// Returned unset for accounts where this setting is not supported. On those
+	// accounts, requests that set `NEW_RECIPIENTS_ENABLED` can be rejected;
+	// otherwise the setting is ignored.
+	DeltaSharingSecureConnectEnablement DeltaSharingSecureConnectEnablement_Enum
+	// Whether clean room recipients on the metastore use SecureConnect. Applies to
+	// existing and new clean rooms. A clean room recipient set to `ENABLED` uses
+	// SecureConnect regardless of this setting, but setting it to `DISABLED` does
+	// not opt it out. Share-level settings can override it. Unset behaves as
+	// `DISABLED`. Returned unset for accounts where this setting is not supported.
+	// On those accounts, requests that set `ENABLED` can be rejected; otherwise the
+	// setting is ignored.
+	CleanRoomSecureConnectEnablement CleanRoomSecureConnectEnablement_Enum
 }
 
 type UpdateMetastoreAssignmentRequest struct {
-	// A workspace ID.
+	// The ID of the workspace whose metastore assignment is being updated.
 	WorkspaceId *int64
-	// The unique ID of the metastore.
+	// The unique ID of the metastore. Omit it to keep the current metastore.
 	MetastoreId *string
 	// The name of the default catalog in the metastore. This field is deprecated.
 	// Please use "Default Namespace API" to configure the default catalog for a
@@ -555,4 +630,19 @@ type UpdateMetastoreRequest struct {
 	// Whether to allow non-DBR clients to directly access entities under the
 	// metastore.
 	ExternalAccessEnabled *bool
+	// The default SecureConnect setting applied to new Delta Sharing recipients,
+	// except clean room recipients, created on the metastore. Changing it does not
+	// affect existing recipients. Unset behaves as `PER_RECIPIENT_ENABLEMENT`.
+	// Returned unset for accounts where this setting is not supported. On those
+	// accounts, requests that set `NEW_RECIPIENTS_ENABLED` can be rejected;
+	// otherwise the setting is ignored.
+	DeltaSharingSecureConnectEnablement DeltaSharingSecureConnectEnablement_Enum
+	// Whether clean room recipients on the metastore use SecureConnect. Applies to
+	// existing and new clean rooms. A clean room recipient set to `ENABLED` uses
+	// SecureConnect regardless of this setting, but setting it to `DISABLED` does
+	// not opt it out. Share-level settings can override it. Unset behaves as
+	// `DISABLED`. Returned unset for accounts where this setting is not supported.
+	// On those accounts, requests that set `ENABLED` can be rejected; otherwise the
+	// setting is ignored.
+	CleanRoomSecureConnectEnablement CleanRoomSecureConnectEnablement_Enum
 }

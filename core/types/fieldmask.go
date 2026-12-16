@@ -18,10 +18,11 @@ type FieldMask[T any] struct {
 // sorted, deduplicated, and parent-subsumed representation. The path "*"
 // represents full replacement and subsumes all other valid paths.
 func NewFieldMask[T any](paths ...string) (*FieldMask[T], error) {
-	if err := validateFieldMaskPaths(reflect.TypeFor[T](), paths); err != nil {
+	resolved, err := resolveFieldMaskPaths(reflect.TypeFor[T](), paths)
+	if err != nil {
 		return nil, err
 	}
-	return &FieldMask[T]{value: normalizeFieldMaskPaths(paths)}, nil
+	return &FieldMask[T]{value: normalizeFieldMaskPaths(resolved)}, nil
 }
 
 // String returns the normalized wire paths separated by commas.

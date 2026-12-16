@@ -54,6 +54,72 @@ func int64FromWire(v *wireInt64) (*int64, error) {
 	return &converted, nil
 }
 
+type assetGlobalDistributionStatusWire struct {
+	SharedAs            *string                      `json:"shared_as,omitempty"`
+	LastReplicatedTime  *types.Time                  `json:"last_replicated_time,omitempty"`
+	ReplicaTableVersion *wireInt64                   `json:"replica_table_version,omitempty"`
+	DataObjectType      *string                      `json:"data_object_type,omitempty"`
+	State               AssetGlobalDistributionState `json:"state,omitempty"`
+}
+
+func assetGlobalDistributionStatusToWire(v *AssetGlobalDistributionStatus) (*assetGlobalDistributionStatusWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	replicaTableVersionWireValue, err := int64ToWire(v.ReplicaTableVersion)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "AssetGlobalDistributionStatus.ReplicaTableVersion", err)
+	}
+	return &assetGlobalDistributionStatusWire{
+		SharedAs:            v.SharedAs,
+		LastReplicatedTime:  v.LastReplicatedTime,
+		ReplicaTableVersion: replicaTableVersionWireValue,
+		DataObjectType:      v.DataObjectType,
+		State:               v.State,
+	}, nil
+}
+
+func assetGlobalDistributionStatusFromWire(w *assetGlobalDistributionStatusWire) (*AssetGlobalDistributionStatus, error) {
+	if w == nil {
+		return nil, nil
+	}
+	replicaTableVersionPublicValue, err := int64FromWire(w.ReplicaTableVersion)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "AssetGlobalDistributionStatus.ReplicaTableVersion", err)
+	}
+	return &AssetGlobalDistributionStatus{
+		SharedAs:            w.SharedAs,
+		LastReplicatedTime:  w.LastReplicatedTime,
+		ReplicaTableVersion: replicaTableVersionPublicValue,
+		DataObjectType:      w.DataObjectType,
+		State:               w.State,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v AssetGlobalDistributionStatus) MarshalJSON() ([]byte, error) {
+	w, err := assetGlobalDistributionStatusToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *AssetGlobalDistributionStatus) UnmarshalJSON(data []byte) error {
+	var w assetGlobalDistributionStatusWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := assetGlobalDistributionStatusFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type createFederationPolicyRequestWire struct {
 	RecipientName *string               `json:"recipient_name,omitempty"`
 	Policy        *federationPolicyWire `json:"policy,omitempty"`
@@ -221,26 +287,30 @@ func (v *CreateProviderRequest) UnmarshalJSON(data []byte) error {
 }
 
 type createRecipientRequestWire struct {
-	Name                           *string                        `json:"name,omitempty"`
-	AuthenticationType             DeltaSharingAuthenticationType `json:"authentication_type,omitempty"`
-	SharingCode                    *string                        `json:"sharing_code,omitempty"`
-	DataRecipientGlobalMetastoreId *string                        `json:"data_recipient_global_metastore_id,omitempty"`
-	Owner                          *string                        `json:"owner,omitempty"`
-	Comment                        *string                        `json:"comment,omitempty"`
-	IpAccessList                   *ipAccessListWire              `json:"ip_access_list,omitempty"`
-	PropertiesKvpairs              *propertiesKvPairsWire         `json:"properties_kvpairs,omitempty"`
-	ExpirationTime                 *wireInt64                     `json:"expiration_time,omitempty"`
-	ActivationUrl                  *string                        `json:"activation_url,omitempty"`
-	Activated                      *bool                          `json:"activated,omitempty"`
-	CreatedAt                      *wireInt64                     `json:"created_at,omitempty"`
-	CreatedBy                      *string                        `json:"created_by,omitempty"`
-	Tokens                         []recipientTokenInfoWire       `json:"tokens,omitempty"`
-	UpdatedAt                      *wireInt64                     `json:"updated_at,omitempty"`
-	UpdatedBy                      *string                        `json:"updated_by,omitempty"`
-	Cloud                          *string                        `json:"cloud,omitempty"`
-	Region                         *string                        `json:"region,omitempty"`
-	MetastoreId                    *string                        `json:"metastore_id,omitempty"`
-	Id                             *string                        `json:"id,omitempty"`
+	Name                                   *string                          `json:"name,omitempty"`
+	AuthenticationType                     DeltaSharingAuthenticationType   `json:"authentication_type,omitempty"`
+	SharingCode                            *string                          `json:"sharing_code,omitempty"`
+	DataRecipientGlobalMetastoreId         *string                          `json:"data_recipient_global_metastore_id,omitempty"`
+	Owner                                  *string                          `json:"owner,omitempty"`
+	Comment                                *string                          `json:"comment,omitempty"`
+	IpAccessList                           *ipAccessListWire                `json:"ip_access_list,omitempty"`
+	PropertiesKvpairs                      *propertiesKvPairsWire           `json:"properties_kvpairs,omitempty"`
+	ExpirationTime                         *wireInt64                       `json:"expiration_time,omitempty"`
+	ActivationUrl                          *string                          `json:"activation_url,omitempty"`
+	Activated                              *bool                            `json:"activated,omitempty"`
+	CreatedAt                              *wireInt64                       `json:"created_at,omitempty"`
+	CreatedBy                              *string                          `json:"created_by,omitempty"`
+	Tokens                                 []recipientTokenInfoWire         `json:"tokens,omitempty"`
+	UpdatedAt                              *wireInt64                       `json:"updated_at,omitempty"`
+	UpdatedBy                              *string                          `json:"updated_by,omitempty"`
+	Cloud                                  *string                          `json:"cloud,omitempty"`
+	Region                                 *string                          `json:"region,omitempty"`
+	MetastoreId                            *string                          `json:"metastore_id,omitempty"`
+	Id                                     *string                          `json:"id,omitempty"`
+	SecureConnectEnablement                SecureConnectEnablement_Enum     `json:"secure_connect_enablement,omitempty"`
+	Email                                  *string                          `json:"email,omitempty"`
+	AllowedAcceptanceTypes                 []DeltaSharingAuthenticationType `json:"allowed_acceptance_types,omitempty"`
+	AllowedDataRecipientGlobalMetastoreIds []string                         `json:"allowed_data_recipient_global_metastore_ids,omitempty"`
 }
 
 func createRecipientRequestToWire(v *CreateRecipientRequest) (*createRecipientRequestWire, error) {
@@ -272,26 +342,30 @@ func createRecipientRequestToWire(v *CreateRecipientRequest) (*createRecipientRe
 		return nil, fmt.Errorf("%s: %w", "CreateRecipientRequest.UpdatedAt", err)
 	}
 	return &createRecipientRequestWire{
-		Name:                           v.Name,
-		AuthenticationType:             v.AuthenticationType,
-		SharingCode:                    v.SharingCode,
-		DataRecipientGlobalMetastoreId: v.DataRecipientGlobalMetastoreId,
-		Owner:                          v.Owner,
-		Comment:                        v.Comment,
-		IpAccessList:                   ipAccessListWireValue,
-		PropertiesKvpairs:              propertiesKvpairsWireValue,
-		ExpirationTime:                 expirationTimeWireValue,
-		ActivationUrl:                  v.ActivationUrl,
-		Activated:                      v.Activated,
-		CreatedAt:                      createdAtWireValue,
-		CreatedBy:                      v.CreatedBy,
-		Tokens:                         tokensWireValue,
-		UpdatedAt:                      updatedAtWireValue,
-		UpdatedBy:                      v.UpdatedBy,
-		Cloud:                          v.Cloud,
-		Region:                         v.Region,
-		MetastoreId:                    v.MetastoreId,
-		Id:                             v.Id,
+		Name:                                   v.Name,
+		AuthenticationType:                     v.AuthenticationType,
+		SharingCode:                            v.SharingCode,
+		DataRecipientGlobalMetastoreId:         v.DataRecipientGlobalMetastoreId,
+		Owner:                                  v.Owner,
+		Comment:                                v.Comment,
+		IpAccessList:                           ipAccessListWireValue,
+		PropertiesKvpairs:                      propertiesKvpairsWireValue,
+		ExpirationTime:                         expirationTimeWireValue,
+		ActivationUrl:                          v.ActivationUrl,
+		Activated:                              v.Activated,
+		CreatedAt:                              createdAtWireValue,
+		CreatedBy:                              v.CreatedBy,
+		Tokens:                                 tokensWireValue,
+		UpdatedAt:                              updatedAtWireValue,
+		UpdatedBy:                              v.UpdatedBy,
+		Cloud:                                  v.Cloud,
+		Region:                                 v.Region,
+		MetastoreId:                            v.MetastoreId,
+		Id:                                     v.Id,
+		SecureConnectEnablement:                v.SecureConnectEnablement,
+		Email:                                  v.Email,
+		AllowedAcceptanceTypes:                 v.AllowedAcceptanceTypes,
+		AllowedDataRecipientGlobalMetastoreIds: v.AllowedDataRecipientGlobalMetastoreIds,
 	}, nil
 }
 
@@ -324,26 +398,30 @@ func createRecipientRequestFromWire(w *createRecipientRequestWire) (*CreateRecip
 		return nil, fmt.Errorf("%s: %w", "CreateRecipientRequest.UpdatedAt", err)
 	}
 	return &CreateRecipientRequest{
-		Name:                           w.Name,
-		AuthenticationType:             w.AuthenticationType,
-		SharingCode:                    w.SharingCode,
-		DataRecipientGlobalMetastoreId: w.DataRecipientGlobalMetastoreId,
-		Owner:                          w.Owner,
-		Comment:                        w.Comment,
-		IpAccessList:                   ipAccessListPublicValue,
-		PropertiesKvpairs:              propertiesKvpairsPublicValue,
-		ExpirationTime:                 expirationTimePublicValue,
-		ActivationUrl:                  w.ActivationUrl,
-		Activated:                      w.Activated,
-		CreatedAt:                      createdAtPublicValue,
-		CreatedBy:                      w.CreatedBy,
-		Tokens:                         tokensPublicValue,
-		UpdatedAt:                      updatedAtPublicValue,
-		UpdatedBy:                      w.UpdatedBy,
-		Cloud:                          w.Cloud,
-		Region:                         w.Region,
-		MetastoreId:                    w.MetastoreId,
-		Id:                             w.Id,
+		Name:                                   w.Name,
+		AuthenticationType:                     w.AuthenticationType,
+		SharingCode:                            w.SharingCode,
+		DataRecipientGlobalMetastoreId:         w.DataRecipientGlobalMetastoreId,
+		Owner:                                  w.Owner,
+		Comment:                                w.Comment,
+		IpAccessList:                           ipAccessListPublicValue,
+		PropertiesKvpairs:                      propertiesKvpairsPublicValue,
+		ExpirationTime:                         expirationTimePublicValue,
+		ActivationUrl:                          w.ActivationUrl,
+		Activated:                              w.Activated,
+		CreatedAt:                              createdAtPublicValue,
+		CreatedBy:                              w.CreatedBy,
+		Tokens:                                 tokensPublicValue,
+		UpdatedAt:                              updatedAtPublicValue,
+		UpdatedBy:                              w.UpdatedBy,
+		Cloud:                                  w.Cloud,
+		Region:                                 w.Region,
+		MetastoreId:                            w.MetastoreId,
+		Id:                                     w.Id,
+		SecureConnectEnablement:                w.SecureConnectEnablement,
+		Email:                                  w.Email,
+		AllowedAcceptanceTypes:                 w.AllowedAcceptanceTypes,
+		AllowedDataRecipientGlobalMetastoreIds: w.AllowedDataRecipientGlobalMetastoreIds,
 	}, nil
 }
 
@@ -921,6 +999,47 @@ func (v *DependencyList) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := dependencyListFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type effectiveSecureConnectEnablementWire struct {
+}
+
+func effectiveSecureConnectEnablementToWire(v *EffectiveSecureConnectEnablement) (*effectiveSecureConnectEnablementWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &effectiveSecureConnectEnablementWire{}, nil
+}
+
+func effectiveSecureConnectEnablementFromWire(w *effectiveSecureConnectEnablementWire) (*EffectiveSecureConnectEnablement, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &EffectiveSecureConnectEnablement{}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v EffectiveSecureConnectEnablement) MarshalJSON() ([]byte, error) {
+	w, err := effectiveSecureConnectEnablementToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *EffectiveSecureConnectEnablement) UnmarshalJSON(data []byte) error {
+	var w effectiveSecureConnectEnablementWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := effectiveSecureConnectEnablementFromWire(&w)
 	if err != nil {
 		return err
 	}
@@ -1761,6 +1880,121 @@ func (v *IpAccessList) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type listAssetGlobalDistributionStatusesRequestWire struct {
+	ShareName *string `json:"share_name,omitempty"`
+	Cloud     *string `json:"cloud,omitempty"`
+	Region    *string `json:"region,omitempty"`
+	PageSize  *int    `json:"page_size,omitempty"`
+	PageToken *string `json:"page_token,omitempty"`
+}
+
+func listAssetGlobalDistributionStatusesRequestToWire(v *ListAssetGlobalDistributionStatusesRequest) (*listAssetGlobalDistributionStatusesRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &listAssetGlobalDistributionStatusesRequestWire{
+		ShareName: v.ShareName,
+		Cloud:     v.Cloud,
+		Region:    v.Region,
+		PageSize:  v.PageSize,
+		PageToken: v.PageToken,
+	}, nil
+}
+
+func listAssetGlobalDistributionStatusesRequestFromWire(w *listAssetGlobalDistributionStatusesRequestWire) (*ListAssetGlobalDistributionStatusesRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ListAssetGlobalDistributionStatusesRequest{
+		ShareName: w.ShareName,
+		Cloud:     w.Cloud,
+		Region:    w.Region,
+		PageSize:  w.PageSize,
+		PageToken: w.PageToken,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ListAssetGlobalDistributionStatusesRequest) MarshalJSON() ([]byte, error) {
+	w, err := listAssetGlobalDistributionStatusesRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ListAssetGlobalDistributionStatusesRequest) UnmarshalJSON(data []byte) error {
+	var w listAssetGlobalDistributionStatusesRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := listAssetGlobalDistributionStatusesRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type listAssetGlobalDistributionStatusesResponseWire struct {
+	AssetGlobalDistributionStatuses []assetGlobalDistributionStatusWire `json:"asset_global_distribution_statuses,omitempty"`
+	NextPageToken                   *string                             `json:"next_page_token,omitempty"`
+}
+
+func listAssetGlobalDistributionStatusesResponseToWire(v *ListAssetGlobalDistributionStatusesResponse) (*listAssetGlobalDistributionStatusesResponseWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	assetGlobalDistributionStatusesWireValue, err := convertSlice(v.AssetGlobalDistributionStatuses, assetGlobalDistributionStatusToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ListAssetGlobalDistributionStatusesResponse.AssetGlobalDistributionStatuses", err)
+	}
+	return &listAssetGlobalDistributionStatusesResponseWire{
+		AssetGlobalDistributionStatuses: assetGlobalDistributionStatusesWireValue,
+		NextPageToken:                   v.NextPageToken,
+	}, nil
+}
+
+func listAssetGlobalDistributionStatusesResponseFromWire(w *listAssetGlobalDistributionStatusesResponseWire) (*ListAssetGlobalDistributionStatusesResponse, error) {
+	if w == nil {
+		return nil, nil
+	}
+	assetGlobalDistributionStatusesPublicValue, err := convertSlice(w.AssetGlobalDistributionStatuses, assetGlobalDistributionStatusFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ListAssetGlobalDistributionStatusesResponse.AssetGlobalDistributionStatuses", err)
+	}
+	return &ListAssetGlobalDistributionStatusesResponse{
+		AssetGlobalDistributionStatuses: assetGlobalDistributionStatusesPublicValue,
+		NextPageToken:                   w.NextPageToken,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ListAssetGlobalDistributionStatusesResponse) MarshalJSON() ([]byte, error) {
+	w, err := listAssetGlobalDistributionStatusesResponseToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ListAssetGlobalDistributionStatusesResponse) UnmarshalJSON(data []byte) error {
+	var w listAssetGlobalDistributionStatusesResponseWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := listAssetGlobalDistributionStatusesResponseFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type listFederationPoliciesRequestWire struct {
 	RecipientName *string `json:"recipient_name,omitempty"`
 	MaxResults    *int    `json:"max_results,omitempty"`
@@ -1863,6 +2097,121 @@ func (v *ListFederationPoliciesResponse) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := listFederationPoliciesResponseFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type listProviderShareAssetGlobalDistributionStatusesRequestWire struct {
+	ProviderName *string `json:"provider_name,omitempty"`
+	ShareName    *string `json:"share_name,omitempty"`
+	PageSize     *int    `json:"page_size,omitempty"`
+	PageToken    *string `json:"page_token,omitempty"`
+}
+
+func listProviderShareAssetGlobalDistributionStatusesRequestToWire(v *ListProviderShareAssetGlobalDistributionStatusesRequest) (*listProviderShareAssetGlobalDistributionStatusesRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &listProviderShareAssetGlobalDistributionStatusesRequestWire{
+		ProviderName: v.ProviderName,
+		ShareName:    v.ShareName,
+		PageSize:     v.PageSize,
+		PageToken:    v.PageToken,
+	}, nil
+}
+
+func listProviderShareAssetGlobalDistributionStatusesRequestFromWire(w *listProviderShareAssetGlobalDistributionStatusesRequestWire) (*ListProviderShareAssetGlobalDistributionStatusesRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ListProviderShareAssetGlobalDistributionStatusesRequest{
+		ProviderName: w.ProviderName,
+		ShareName:    w.ShareName,
+		PageSize:     w.PageSize,
+		PageToken:    w.PageToken,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ListProviderShareAssetGlobalDistributionStatusesRequest) MarshalJSON() ([]byte, error) {
+	w, err := listProviderShareAssetGlobalDistributionStatusesRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ListProviderShareAssetGlobalDistributionStatusesRequest) UnmarshalJSON(data []byte) error {
+	var w listProviderShareAssetGlobalDistributionStatusesRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := listProviderShareAssetGlobalDistributionStatusesRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type listProviderShareAssetGlobalDistributionStatusesResponseWire struct {
+	AssetGlobalDistributionStatuses []providerShareAssetGlobalDistributionStatusWire `json:"asset_global_distribution_statuses,omitempty"`
+	NextPageToken                   *string                                          `json:"next_page_token,omitempty"`
+	GlobalDistributionEnabled       *bool                                            `json:"global_distribution_enabled,omitempty"`
+}
+
+func listProviderShareAssetGlobalDistributionStatusesResponseToWire(v *ListProviderShareAssetGlobalDistributionStatusesResponse) (*listProviderShareAssetGlobalDistributionStatusesResponseWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	assetGlobalDistributionStatusesWireValue, err := convertSlice(v.AssetGlobalDistributionStatuses, providerShareAssetGlobalDistributionStatusToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ListProviderShareAssetGlobalDistributionStatusesResponse.AssetGlobalDistributionStatuses", err)
+	}
+	return &listProviderShareAssetGlobalDistributionStatusesResponseWire{
+		AssetGlobalDistributionStatuses: assetGlobalDistributionStatusesWireValue,
+		NextPageToken:                   v.NextPageToken,
+		GlobalDistributionEnabled:       v.GlobalDistributionEnabled,
+	}, nil
+}
+
+func listProviderShareAssetGlobalDistributionStatusesResponseFromWire(w *listProviderShareAssetGlobalDistributionStatusesResponseWire) (*ListProviderShareAssetGlobalDistributionStatusesResponse, error) {
+	if w == nil {
+		return nil, nil
+	}
+	assetGlobalDistributionStatusesPublicValue, err := convertSlice(w.AssetGlobalDistributionStatuses, providerShareAssetGlobalDistributionStatusFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ListProviderShareAssetGlobalDistributionStatusesResponse.AssetGlobalDistributionStatuses", err)
+	}
+	return &ListProviderShareAssetGlobalDistributionStatusesResponse{
+		AssetGlobalDistributionStatuses: assetGlobalDistributionStatusesPublicValue,
+		NextPageToken:                   w.NextPageToken,
+		GlobalDistributionEnabled:       w.GlobalDistributionEnabled,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ListProviderShareAssetGlobalDistributionStatusesResponse) MarshalJSON() ([]byte, error) {
+	w, err := listProviderShareAssetGlobalDistributionStatusesResponseToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ListProviderShareAssetGlobalDistributionStatusesResponse) UnmarshalJSON(data []byte) error {
+	var w listProviderShareAssetGlobalDistributionStatusesResponseWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := listProviderShareAssetGlobalDistributionStatusesResponseFromWire(&w)
 	if err != nil {
 		return err
 	}
@@ -2317,6 +2666,7 @@ type listRecipientsRequestWire struct {
 	DataRecipientGlobalMetastoreId *string `json:"data_recipient_global_metastore_id,omitempty"`
 	MaxResults                     *int    `json:"max_results,omitempty"`
 	PageToken                      *string `json:"page_token,omitempty"`
+	ParentRecipientName            *string `json:"parent_recipient_name,omitempty"`
 }
 
 func listRecipientsRequestToWire(v *ListRecipientsRequest) (*listRecipientsRequestWire, error) {
@@ -2327,6 +2677,7 @@ func listRecipientsRequestToWire(v *ListRecipientsRequest) (*listRecipientsReque
 		DataRecipientGlobalMetastoreId: v.DataRecipientGlobalMetastoreId,
 		MaxResults:                     v.MaxResults,
 		PageToken:                      v.PageToken,
+		ParentRecipientName:            v.ParentRecipientName,
 	}, nil
 }
 
@@ -2338,6 +2689,7 @@ func listRecipientsRequestFromWire(w *listRecipientsRequestWire) (*ListRecipient
 		DataRecipientGlobalMetastoreId: w.DataRecipientGlobalMetastoreId,
 		MaxResults:                     w.MaxResults,
 		PageToken:                      w.PageToken,
+		ParentRecipientName:            w.ParentRecipientName,
 	}, nil
 }
 
@@ -2415,6 +2767,115 @@ func (v *ListRecipientsResponse) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := listRecipientsResponseFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type listShareGlobalDistributionRegionsRequestWire struct {
+	ShareName *string `json:"share_name,omitempty"`
+	PageSize  *int    `json:"page_size,omitempty"`
+	PageToken *string `json:"page_token,omitempty"`
+}
+
+func listShareGlobalDistributionRegionsRequestToWire(v *ListShareGlobalDistributionRegionsRequest) (*listShareGlobalDistributionRegionsRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &listShareGlobalDistributionRegionsRequestWire{
+		ShareName: v.ShareName,
+		PageSize:  v.PageSize,
+		PageToken: v.PageToken,
+	}, nil
+}
+
+func listShareGlobalDistributionRegionsRequestFromWire(w *listShareGlobalDistributionRegionsRequestWire) (*ListShareGlobalDistributionRegionsRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ListShareGlobalDistributionRegionsRequest{
+		ShareName: w.ShareName,
+		PageSize:  w.PageSize,
+		PageToken: w.PageToken,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ListShareGlobalDistributionRegionsRequest) MarshalJSON() ([]byte, error) {
+	w, err := listShareGlobalDistributionRegionsRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ListShareGlobalDistributionRegionsRequest) UnmarshalJSON(data []byte) error {
+	var w listShareGlobalDistributionRegionsRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := listShareGlobalDistributionRegionsRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type listShareGlobalDistributionRegionsResponseWire struct {
+	ShareGlobalDistributionRegions []shareGlobalDistributionRegionWire `json:"share_global_distribution_regions,omitempty"`
+	NextPageToken                  *string                             `json:"next_page_token,omitempty"`
+}
+
+func listShareGlobalDistributionRegionsResponseToWire(v *ListShareGlobalDistributionRegionsResponse) (*listShareGlobalDistributionRegionsResponseWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	shareGlobalDistributionRegionsWireValue, err := convertSlice(v.ShareGlobalDistributionRegions, shareGlobalDistributionRegionToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ListShareGlobalDistributionRegionsResponse.ShareGlobalDistributionRegions", err)
+	}
+	return &listShareGlobalDistributionRegionsResponseWire{
+		ShareGlobalDistributionRegions: shareGlobalDistributionRegionsWireValue,
+		NextPageToken:                  v.NextPageToken,
+	}, nil
+}
+
+func listShareGlobalDistributionRegionsResponseFromWire(w *listShareGlobalDistributionRegionsResponseWire) (*ListShareGlobalDistributionRegionsResponse, error) {
+	if w == nil {
+		return nil, nil
+	}
+	shareGlobalDistributionRegionsPublicValue, err := convertSlice(w.ShareGlobalDistributionRegions, shareGlobalDistributionRegionFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "ListShareGlobalDistributionRegionsResponse.ShareGlobalDistributionRegions", err)
+	}
+	return &ListShareGlobalDistributionRegionsResponse{
+		ShareGlobalDistributionRegions: shareGlobalDistributionRegionsPublicValue,
+		NextPageToken:                  w.NextPageToken,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ListShareGlobalDistributionRegionsResponse) MarshalJSON() ([]byte, error) {
+	w, err := listShareGlobalDistributionRegionsResponseToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ListShareGlobalDistributionRegionsResponse) UnmarshalJSON(data []byte) error {
+	var w listShareGlobalDistributionRegionsResponseWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := listShareGlobalDistributionRegionsResponseFromWire(&w)
 	if err != nil {
 		return err
 	}
@@ -3002,20 +3463,21 @@ func (v *PropertiesKvPairs) UnmarshalJSON(data []byte) error {
 }
 
 type providerInfoWire struct {
-	Name                          *string                        `json:"name,omitempty"`
-	AuthenticationType            DeltaSharingAuthenticationType `json:"authentication_type,omitempty"`
-	RecipientProfileStr           *string                        `json:"recipient_profile_str,omitempty"`
-	Comment                       *string                        `json:"comment,omitempty"`
-	Owner                         *string                        `json:"owner,omitempty"`
-	RecipientProfile              *recipientProfileWire          `json:"recipient_profile,omitempty"`
-	CreatedAt                     *wireInt64                     `json:"created_at,omitempty"`
-	CreatedBy                     *string                        `json:"created_by,omitempty"`
-	UpdatedAt                     *wireInt64                     `json:"updated_at,omitempty"`
-	UpdatedBy                     *string                        `json:"updated_by,omitempty"`
-	Cloud                         *string                        `json:"cloud,omitempty"`
-	Region                        *string                        `json:"region,omitempty"`
-	MetastoreId                   *string                        `json:"metastore_id,omitempty"`
-	DataProviderGlobalMetastoreId *string                        `json:"data_provider_global_metastore_id,omitempty"`
+	Name                             *string                               `json:"name,omitempty"`
+	AuthenticationType               DeltaSharingAuthenticationType        `json:"authentication_type,omitempty"`
+	RecipientProfileStr              *string                               `json:"recipient_profile_str,omitempty"`
+	Comment                          *string                               `json:"comment,omitempty"`
+	Owner                            *string                               `json:"owner,omitempty"`
+	RecipientProfile                 *recipientProfileWire                 `json:"recipient_profile,omitempty"`
+	CreatedAt                        *wireInt64                            `json:"created_at,omitempty"`
+	CreatedBy                        *string                               `json:"created_by,omitempty"`
+	UpdatedAt                        *wireInt64                            `json:"updated_at,omitempty"`
+	UpdatedBy                        *string                               `json:"updated_by,omitempty"`
+	Cloud                            *string                               `json:"cloud,omitempty"`
+	Region                           *string                               `json:"region,omitempty"`
+	MetastoreId                      *string                               `json:"metastore_id,omitempty"`
+	DataProviderGlobalMetastoreId    *string                               `json:"data_provider_global_metastore_id,omitempty"`
+	EffectiveSecureConnectEnablement EffectiveSecureConnectEnablement_Enum `json:"effective_secure_connect_enablement,omitempty"`
 }
 
 func providerInfoToWire(v *ProviderInfo) (*providerInfoWire, error) {
@@ -3035,20 +3497,21 @@ func providerInfoToWire(v *ProviderInfo) (*providerInfoWire, error) {
 		return nil, fmt.Errorf("%s: %w", "ProviderInfo.UpdatedAt", err)
 	}
 	return &providerInfoWire{
-		Name:                          v.Name,
-		AuthenticationType:            v.AuthenticationType,
-		RecipientProfileStr:           v.RecipientProfileStr,
-		Comment:                       v.Comment,
-		Owner:                         v.Owner,
-		RecipientProfile:              recipientProfileWireValue,
-		CreatedAt:                     createdAtWireValue,
-		CreatedBy:                     v.CreatedBy,
-		UpdatedAt:                     updatedAtWireValue,
-		UpdatedBy:                     v.UpdatedBy,
-		Cloud:                         v.Cloud,
-		Region:                        v.Region,
-		MetastoreId:                   v.MetastoreId,
-		DataProviderGlobalMetastoreId: v.DataProviderGlobalMetastoreId,
+		Name:                             v.Name,
+		AuthenticationType:               v.AuthenticationType,
+		RecipientProfileStr:              v.RecipientProfileStr,
+		Comment:                          v.Comment,
+		Owner:                            v.Owner,
+		RecipientProfile:                 recipientProfileWireValue,
+		CreatedAt:                        createdAtWireValue,
+		CreatedBy:                        v.CreatedBy,
+		UpdatedAt:                        updatedAtWireValue,
+		UpdatedBy:                        v.UpdatedBy,
+		Cloud:                            v.Cloud,
+		Region:                           v.Region,
+		MetastoreId:                      v.MetastoreId,
+		DataProviderGlobalMetastoreId:    v.DataProviderGlobalMetastoreId,
+		EffectiveSecureConnectEnablement: v.EffectiveSecureConnectEnablement,
 	}, nil
 }
 
@@ -3069,20 +3532,21 @@ func providerInfoFromWire(w *providerInfoWire) (*ProviderInfo, error) {
 		return nil, fmt.Errorf("%s: %w", "ProviderInfo.UpdatedAt", err)
 	}
 	return &ProviderInfo{
-		Name:                          w.Name,
-		AuthenticationType:            w.AuthenticationType,
-		RecipientProfileStr:           w.RecipientProfileStr,
-		Comment:                       w.Comment,
-		Owner:                         w.Owner,
-		RecipientProfile:              recipientProfilePublicValue,
-		CreatedAt:                     createdAtPublicValue,
-		CreatedBy:                     w.CreatedBy,
-		UpdatedAt:                     updatedAtPublicValue,
-		UpdatedBy:                     w.UpdatedBy,
-		Cloud:                         w.Cloud,
-		Region:                        w.Region,
-		MetastoreId:                   w.MetastoreId,
-		DataProviderGlobalMetastoreId: w.DataProviderGlobalMetastoreId,
+		Name:                             w.Name,
+		AuthenticationType:               w.AuthenticationType,
+		RecipientProfileStr:              w.RecipientProfileStr,
+		Comment:                          w.Comment,
+		Owner:                            w.Owner,
+		RecipientProfile:                 recipientProfilePublicValue,
+		CreatedAt:                        createdAtPublicValue,
+		CreatedBy:                        w.CreatedBy,
+		UpdatedAt:                        updatedAtPublicValue,
+		UpdatedBy:                        w.UpdatedBy,
+		Cloud:                            w.Cloud,
+		Region:                           w.Region,
+		MetastoreId:                      w.MetastoreId,
+		DataProviderGlobalMetastoreId:    w.DataProviderGlobalMetastoreId,
+		EffectiveSecureConnectEnablement: w.EffectiveSecureConnectEnablement,
 	}, nil
 }
 
@@ -3156,27 +3620,86 @@ func (v *ProviderShare) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type providerShareAssetGlobalDistributionStatusWire struct {
+	SharedAs           *string                      `json:"shared_as,omitempty"`
+	LastReplicatedTime *types.Time                  `json:"last_replicated_time,omitempty"`
+	DataObjectType     *string                      `json:"data_object_type,omitempty"`
+	State              AssetGlobalDistributionState `json:"state,omitempty"`
+}
+
+func providerShareAssetGlobalDistributionStatusToWire(v *ProviderShareAssetGlobalDistributionStatus) (*providerShareAssetGlobalDistributionStatusWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &providerShareAssetGlobalDistributionStatusWire{
+		SharedAs:           v.SharedAs,
+		LastReplicatedTime: v.LastReplicatedTime,
+		DataObjectType:     v.DataObjectType,
+		State:              v.State,
+	}, nil
+}
+
+func providerShareAssetGlobalDistributionStatusFromWire(w *providerShareAssetGlobalDistributionStatusWire) (*ProviderShareAssetGlobalDistributionStatus, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ProviderShareAssetGlobalDistributionStatus{
+		SharedAs:           w.SharedAs,
+		LastReplicatedTime: w.LastReplicatedTime,
+		DataObjectType:     w.DataObjectType,
+		State:              w.State,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ProviderShareAssetGlobalDistributionStatus) MarshalJSON() ([]byte, error) {
+	w, err := providerShareAssetGlobalDistributionStatusToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ProviderShareAssetGlobalDistributionStatus) UnmarshalJSON(data []byte) error {
+	var w providerShareAssetGlobalDistributionStatusWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := providerShareAssetGlobalDistributionStatusFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type recipientInfoWire struct {
-	Name                           *string                        `json:"name,omitempty"`
-	AuthenticationType             DeltaSharingAuthenticationType `json:"authentication_type,omitempty"`
-	SharingCode                    *string                        `json:"sharing_code,omitempty"`
-	DataRecipientGlobalMetastoreId *string                        `json:"data_recipient_global_metastore_id,omitempty"`
-	Owner                          *string                        `json:"owner,omitempty"`
-	Comment                        *string                        `json:"comment,omitempty"`
-	IpAccessList                   *ipAccessListWire              `json:"ip_access_list,omitempty"`
-	PropertiesKvpairs              *propertiesKvPairsWire         `json:"properties_kvpairs,omitempty"`
-	ExpirationTime                 *wireInt64                     `json:"expiration_time,omitempty"`
-	ActivationUrl                  *string                        `json:"activation_url,omitempty"`
-	Activated                      *bool                          `json:"activated,omitempty"`
-	CreatedAt                      *wireInt64                     `json:"created_at,omitempty"`
-	CreatedBy                      *string                        `json:"created_by,omitempty"`
-	Tokens                         []recipientTokenInfoWire       `json:"tokens,omitempty"`
-	UpdatedAt                      *wireInt64                     `json:"updated_at,omitempty"`
-	UpdatedBy                      *string                        `json:"updated_by,omitempty"`
-	Cloud                          *string                        `json:"cloud,omitempty"`
-	Region                         *string                        `json:"region,omitempty"`
-	MetastoreId                    *string                        `json:"metastore_id,omitempty"`
-	Id                             *string                        `json:"id,omitempty"`
+	Name                                   *string                          `json:"name,omitempty"`
+	AuthenticationType                     DeltaSharingAuthenticationType   `json:"authentication_type,omitempty"`
+	SharingCode                            *string                          `json:"sharing_code,omitempty"`
+	DataRecipientGlobalMetastoreId         *string                          `json:"data_recipient_global_metastore_id,omitempty"`
+	Owner                                  *string                          `json:"owner,omitempty"`
+	Comment                                *string                          `json:"comment,omitempty"`
+	IpAccessList                           *ipAccessListWire                `json:"ip_access_list,omitempty"`
+	PropertiesKvpairs                      *propertiesKvPairsWire           `json:"properties_kvpairs,omitempty"`
+	ExpirationTime                         *wireInt64                       `json:"expiration_time,omitempty"`
+	ActivationUrl                          *string                          `json:"activation_url,omitempty"`
+	Activated                              *bool                            `json:"activated,omitempty"`
+	CreatedAt                              *wireInt64                       `json:"created_at,omitempty"`
+	CreatedBy                              *string                          `json:"created_by,omitempty"`
+	Tokens                                 []recipientTokenInfoWire         `json:"tokens,omitempty"`
+	UpdatedAt                              *wireInt64                       `json:"updated_at,omitempty"`
+	UpdatedBy                              *string                          `json:"updated_by,omitempty"`
+	Cloud                                  *string                          `json:"cloud,omitempty"`
+	Region                                 *string                          `json:"region,omitempty"`
+	MetastoreId                            *string                          `json:"metastore_id,omitempty"`
+	Id                                     *string                          `json:"id,omitempty"`
+	SecureConnectEnablement                SecureConnectEnablement_Enum     `json:"secure_connect_enablement,omitempty"`
+	Email                                  *string                          `json:"email,omitempty"`
+	AllowedAcceptanceTypes                 []DeltaSharingAuthenticationType `json:"allowed_acceptance_types,omitempty"`
+	AllowedDataRecipientGlobalMetastoreIds []string                         `json:"allowed_data_recipient_global_metastore_ids,omitempty"`
 }
 
 func recipientInfoToWire(v *RecipientInfo) (*recipientInfoWire, error) {
@@ -3208,26 +3731,30 @@ func recipientInfoToWire(v *RecipientInfo) (*recipientInfoWire, error) {
 		return nil, fmt.Errorf("%s: %w", "RecipientInfo.UpdatedAt", err)
 	}
 	return &recipientInfoWire{
-		Name:                           v.Name,
-		AuthenticationType:             v.AuthenticationType,
-		SharingCode:                    v.SharingCode,
-		DataRecipientGlobalMetastoreId: v.DataRecipientGlobalMetastoreId,
-		Owner:                          v.Owner,
-		Comment:                        v.Comment,
-		IpAccessList:                   ipAccessListWireValue,
-		PropertiesKvpairs:              propertiesKvpairsWireValue,
-		ExpirationTime:                 expirationTimeWireValue,
-		ActivationUrl:                  v.ActivationUrl,
-		Activated:                      v.Activated,
-		CreatedAt:                      createdAtWireValue,
-		CreatedBy:                      v.CreatedBy,
-		Tokens:                         tokensWireValue,
-		UpdatedAt:                      updatedAtWireValue,
-		UpdatedBy:                      v.UpdatedBy,
-		Cloud:                          v.Cloud,
-		Region:                         v.Region,
-		MetastoreId:                    v.MetastoreId,
-		Id:                             v.Id,
+		Name:                                   v.Name,
+		AuthenticationType:                     v.AuthenticationType,
+		SharingCode:                            v.SharingCode,
+		DataRecipientGlobalMetastoreId:         v.DataRecipientGlobalMetastoreId,
+		Owner:                                  v.Owner,
+		Comment:                                v.Comment,
+		IpAccessList:                           ipAccessListWireValue,
+		PropertiesKvpairs:                      propertiesKvpairsWireValue,
+		ExpirationTime:                         expirationTimeWireValue,
+		ActivationUrl:                          v.ActivationUrl,
+		Activated:                              v.Activated,
+		CreatedAt:                              createdAtWireValue,
+		CreatedBy:                              v.CreatedBy,
+		Tokens:                                 tokensWireValue,
+		UpdatedAt:                              updatedAtWireValue,
+		UpdatedBy:                              v.UpdatedBy,
+		Cloud:                                  v.Cloud,
+		Region:                                 v.Region,
+		MetastoreId:                            v.MetastoreId,
+		Id:                                     v.Id,
+		SecureConnectEnablement:                v.SecureConnectEnablement,
+		Email:                                  v.Email,
+		AllowedAcceptanceTypes:                 v.AllowedAcceptanceTypes,
+		AllowedDataRecipientGlobalMetastoreIds: v.AllowedDataRecipientGlobalMetastoreIds,
 	}, nil
 }
 
@@ -3260,26 +3787,30 @@ func recipientInfoFromWire(w *recipientInfoWire) (*RecipientInfo, error) {
 		return nil, fmt.Errorf("%s: %w", "RecipientInfo.UpdatedAt", err)
 	}
 	return &RecipientInfo{
-		Name:                           w.Name,
-		AuthenticationType:             w.AuthenticationType,
-		SharingCode:                    w.SharingCode,
-		DataRecipientGlobalMetastoreId: w.DataRecipientGlobalMetastoreId,
-		Owner:                          w.Owner,
-		Comment:                        w.Comment,
-		IpAccessList:                   ipAccessListPublicValue,
-		PropertiesKvpairs:              propertiesKvpairsPublicValue,
-		ExpirationTime:                 expirationTimePublicValue,
-		ActivationUrl:                  w.ActivationUrl,
-		Activated:                      w.Activated,
-		CreatedAt:                      createdAtPublicValue,
-		CreatedBy:                      w.CreatedBy,
-		Tokens:                         tokensPublicValue,
-		UpdatedAt:                      updatedAtPublicValue,
-		UpdatedBy:                      w.UpdatedBy,
-		Cloud:                          w.Cloud,
-		Region:                         w.Region,
-		MetastoreId:                    w.MetastoreId,
-		Id:                             w.Id,
+		Name:                                   w.Name,
+		AuthenticationType:                     w.AuthenticationType,
+		SharingCode:                            w.SharingCode,
+		DataRecipientGlobalMetastoreId:         w.DataRecipientGlobalMetastoreId,
+		Owner:                                  w.Owner,
+		Comment:                                w.Comment,
+		IpAccessList:                           ipAccessListPublicValue,
+		PropertiesKvpairs:                      propertiesKvpairsPublicValue,
+		ExpirationTime:                         expirationTimePublicValue,
+		ActivationUrl:                          w.ActivationUrl,
+		Activated:                              w.Activated,
+		CreatedAt:                              createdAtPublicValue,
+		CreatedBy:                              w.CreatedBy,
+		Tokens:                                 tokensPublicValue,
+		UpdatedAt:                              updatedAtPublicValue,
+		UpdatedBy:                              w.UpdatedBy,
+		Cloud:                                  w.Cloud,
+		Region:                                 w.Region,
+		MetastoreId:                            w.MetastoreId,
+		Id:                                     w.Id,
+		SecureConnectEnablement:                w.SecureConnectEnablement,
+		Email:                                  w.Email,
+		AllowedAcceptanceTypes:                 w.AllowedAcceptanceTypes,
+		AllowedDataRecipientGlobalMetastoreIds: w.AllowedDataRecipientGlobalMetastoreIds,
 	}, nil
 }
 
@@ -3440,6 +3971,98 @@ func (v *RecipientTokenInfo) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := recipientTokenInfoFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type refreshShareGlobalDistributionRequestWire struct {
+	Name *string `json:"name,omitempty"`
+}
+
+func refreshShareGlobalDistributionRequestToWire(v *RefreshShareGlobalDistributionRequest) (*refreshShareGlobalDistributionRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &refreshShareGlobalDistributionRequestWire{
+		Name: v.Name,
+	}, nil
+}
+
+func refreshShareGlobalDistributionRequestFromWire(w *refreshShareGlobalDistributionRequestWire) (*RefreshShareGlobalDistributionRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &RefreshShareGlobalDistributionRequest{
+		Name: w.Name,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v RefreshShareGlobalDistributionRequest) MarshalJSON() ([]byte, error) {
+	w, err := refreshShareGlobalDistributionRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *RefreshShareGlobalDistributionRequest) UnmarshalJSON(data []byte) error {
+	var w refreshShareGlobalDistributionRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := refreshShareGlobalDistributionRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type refreshShareGlobalDistributionResponseWire struct {
+	Accepted *bool `json:"accepted,omitempty"`
+}
+
+func refreshShareGlobalDistributionResponseToWire(v *RefreshShareGlobalDistributionResponse) (*refreshShareGlobalDistributionResponseWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &refreshShareGlobalDistributionResponseWire{
+		Accepted: v.Accepted,
+	}, nil
+}
+
+func refreshShareGlobalDistributionResponseFromWire(w *refreshShareGlobalDistributionResponseWire) (*RefreshShareGlobalDistributionResponse, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &RefreshShareGlobalDistributionResponse{
+		Accepted: w.Accepted,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v RefreshShareGlobalDistributionResponse) MarshalJSON() ([]byte, error) {
+	w, err := refreshShareGlobalDistributionResponseToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *RefreshShareGlobalDistributionResponse) UnmarshalJSON(data []byte) error {
+	var w refreshShareGlobalDistributionResponseWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := refreshShareGlobalDistributionResponseFromWire(&w)
 	if err != nil {
 		return err
 	}
@@ -3662,6 +4285,47 @@ func (v *RotateRecipientTokenRequest) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type secureConnectEnablementWire struct {
+}
+
+func secureConnectEnablementToWire(v *SecureConnectEnablement) (*secureConnectEnablementWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &secureConnectEnablementWire{}, nil
+}
+
+func secureConnectEnablementFromWire(w *secureConnectEnablementWire) (*SecureConnectEnablement, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &SecureConnectEnablement{}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v SecureConnectEnablement) MarshalJSON() ([]byte, error) {
+	w, err := secureConnectEnablementToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *SecureConnectEnablement) UnmarshalJSON(data []byte) error {
+	var w secureConnectEnablementWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := secureConnectEnablementFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type shareWire struct {
 	Name *string `json:"name,omitempty"`
 	Id   *string `json:"id,omitempty"`
@@ -3704,6 +4368,55 @@ func (v *Share) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := shareFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type shareGlobalDistributionRegionWire struct {
+	Cloud  *string `json:"cloud,omitempty"`
+	Region *string `json:"region,omitempty"`
+}
+
+func shareGlobalDistributionRegionToWire(v *ShareGlobalDistributionRegion) (*shareGlobalDistributionRegionWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &shareGlobalDistributionRegionWire{
+		Cloud:  v.Cloud,
+		Region: v.Region,
+	}, nil
+}
+
+func shareGlobalDistributionRegionFromWire(w *shareGlobalDistributionRegionWire) (*ShareGlobalDistributionRegion, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &ShareGlobalDistributionRegion{
+		Cloud:  w.Cloud,
+		Region: w.Region,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v ShareGlobalDistributionRegion) MarshalJSON() ([]byte, error) {
+	w, err := shareGlobalDistributionRegionToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *ShareGlobalDistributionRegion) UnmarshalJSON(data []byte) error {
+	var w shareGlobalDistributionRegionWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := shareGlobalDistributionRegionFromWire(&w)
 	if err != nil {
 		return err
 	}
@@ -4412,28 +5125,32 @@ func (v *UpdateProviderRequest) UnmarshalJSON(data []byte) error {
 }
 
 type updateRecipientRequestWire struct {
-	NameArg                        *string                        `json:"name_arg,omitempty"`
-	NewName                        *string                        `json:"new_name,omitempty"`
-	Name                           *string                        `json:"name,omitempty"`
-	AuthenticationType             DeltaSharingAuthenticationType `json:"authentication_type,omitempty"`
-	SharingCode                    *string                        `json:"sharing_code,omitempty"`
-	DataRecipientGlobalMetastoreId *string                        `json:"data_recipient_global_metastore_id,omitempty"`
-	Owner                          *string                        `json:"owner,omitempty"`
-	Comment                        *string                        `json:"comment,omitempty"`
-	IpAccessList                   *ipAccessListWire              `json:"ip_access_list,omitempty"`
-	PropertiesKvpairs              *propertiesKvPairsWire         `json:"properties_kvpairs,omitempty"`
-	ExpirationTime                 *wireInt64                     `json:"expiration_time,omitempty"`
-	ActivationUrl                  *string                        `json:"activation_url,omitempty"`
-	Activated                      *bool                          `json:"activated,omitempty"`
-	CreatedAt                      *wireInt64                     `json:"created_at,omitempty"`
-	CreatedBy                      *string                        `json:"created_by,omitempty"`
-	Tokens                         []recipientTokenInfoWire       `json:"tokens,omitempty"`
-	UpdatedAt                      *wireInt64                     `json:"updated_at,omitempty"`
-	UpdatedBy                      *string                        `json:"updated_by,omitempty"`
-	Cloud                          *string                        `json:"cloud,omitempty"`
-	Region                         *string                        `json:"region,omitempty"`
-	MetastoreId                    *string                        `json:"metastore_id,omitempty"`
-	Id                             *string                        `json:"id,omitempty"`
+	NameArg                                *string                          `json:"name_arg,omitempty"`
+	NewName                                *string                          `json:"new_name,omitempty"`
+	Name                                   *string                          `json:"name,omitempty"`
+	AuthenticationType                     DeltaSharingAuthenticationType   `json:"authentication_type,omitempty"`
+	SharingCode                            *string                          `json:"sharing_code,omitempty"`
+	DataRecipientGlobalMetastoreId         *string                          `json:"data_recipient_global_metastore_id,omitempty"`
+	Owner                                  *string                          `json:"owner,omitempty"`
+	Comment                                *string                          `json:"comment,omitempty"`
+	IpAccessList                           *ipAccessListWire                `json:"ip_access_list,omitempty"`
+	PropertiesKvpairs                      *propertiesKvPairsWire           `json:"properties_kvpairs,omitempty"`
+	ExpirationTime                         *wireInt64                       `json:"expiration_time,omitempty"`
+	ActivationUrl                          *string                          `json:"activation_url,omitempty"`
+	Activated                              *bool                            `json:"activated,omitempty"`
+	CreatedAt                              *wireInt64                       `json:"created_at,omitempty"`
+	CreatedBy                              *string                          `json:"created_by,omitempty"`
+	Tokens                                 []recipientTokenInfoWire         `json:"tokens,omitempty"`
+	UpdatedAt                              *wireInt64                       `json:"updated_at,omitempty"`
+	UpdatedBy                              *string                          `json:"updated_by,omitempty"`
+	Cloud                                  *string                          `json:"cloud,omitempty"`
+	Region                                 *string                          `json:"region,omitempty"`
+	MetastoreId                            *string                          `json:"metastore_id,omitempty"`
+	Id                                     *string                          `json:"id,omitempty"`
+	SecureConnectEnablement                SecureConnectEnablement_Enum     `json:"secure_connect_enablement,omitempty"`
+	Email                                  *string                          `json:"email,omitempty"`
+	AllowedAcceptanceTypes                 []DeltaSharingAuthenticationType `json:"allowed_acceptance_types,omitempty"`
+	AllowedDataRecipientGlobalMetastoreIds []string                         `json:"allowed_data_recipient_global_metastore_ids,omitempty"`
 }
 
 func updateRecipientRequestToWire(v *UpdateRecipientRequest) (*updateRecipientRequestWire, error) {
@@ -4465,28 +5182,32 @@ func updateRecipientRequestToWire(v *UpdateRecipientRequest) (*updateRecipientRe
 		return nil, fmt.Errorf("%s: %w", "UpdateRecipientRequest.UpdatedAt", err)
 	}
 	return &updateRecipientRequestWire{
-		NameArg:                        v.NameArg,
-		NewName:                        v.NewName,
-		Name:                           v.Name,
-		AuthenticationType:             v.AuthenticationType,
-		SharingCode:                    v.SharingCode,
-		DataRecipientGlobalMetastoreId: v.DataRecipientGlobalMetastoreId,
-		Owner:                          v.Owner,
-		Comment:                        v.Comment,
-		IpAccessList:                   ipAccessListWireValue,
-		PropertiesKvpairs:              propertiesKvpairsWireValue,
-		ExpirationTime:                 expirationTimeWireValue,
-		ActivationUrl:                  v.ActivationUrl,
-		Activated:                      v.Activated,
-		CreatedAt:                      createdAtWireValue,
-		CreatedBy:                      v.CreatedBy,
-		Tokens:                         tokensWireValue,
-		UpdatedAt:                      updatedAtWireValue,
-		UpdatedBy:                      v.UpdatedBy,
-		Cloud:                          v.Cloud,
-		Region:                         v.Region,
-		MetastoreId:                    v.MetastoreId,
-		Id:                             v.Id,
+		NameArg:                                v.NameArg,
+		NewName:                                v.NewName,
+		Name:                                   v.Name,
+		AuthenticationType:                     v.AuthenticationType,
+		SharingCode:                            v.SharingCode,
+		DataRecipientGlobalMetastoreId:         v.DataRecipientGlobalMetastoreId,
+		Owner:                                  v.Owner,
+		Comment:                                v.Comment,
+		IpAccessList:                           ipAccessListWireValue,
+		PropertiesKvpairs:                      propertiesKvpairsWireValue,
+		ExpirationTime:                         expirationTimeWireValue,
+		ActivationUrl:                          v.ActivationUrl,
+		Activated:                              v.Activated,
+		CreatedAt:                              createdAtWireValue,
+		CreatedBy:                              v.CreatedBy,
+		Tokens:                                 tokensWireValue,
+		UpdatedAt:                              updatedAtWireValue,
+		UpdatedBy:                              v.UpdatedBy,
+		Cloud:                                  v.Cloud,
+		Region:                                 v.Region,
+		MetastoreId:                            v.MetastoreId,
+		Id:                                     v.Id,
+		SecureConnectEnablement:                v.SecureConnectEnablement,
+		Email:                                  v.Email,
+		AllowedAcceptanceTypes:                 v.AllowedAcceptanceTypes,
+		AllowedDataRecipientGlobalMetastoreIds: v.AllowedDataRecipientGlobalMetastoreIds,
 	}, nil
 }
 
@@ -4519,28 +5240,32 @@ func updateRecipientRequestFromWire(w *updateRecipientRequestWire) (*UpdateRecip
 		return nil, fmt.Errorf("%s: %w", "UpdateRecipientRequest.UpdatedAt", err)
 	}
 	return &UpdateRecipientRequest{
-		NameArg:                        w.NameArg,
-		NewName:                        w.NewName,
-		Name:                           w.Name,
-		AuthenticationType:             w.AuthenticationType,
-		SharingCode:                    w.SharingCode,
-		DataRecipientGlobalMetastoreId: w.DataRecipientGlobalMetastoreId,
-		Owner:                          w.Owner,
-		Comment:                        w.Comment,
-		IpAccessList:                   ipAccessListPublicValue,
-		PropertiesKvpairs:              propertiesKvpairsPublicValue,
-		ExpirationTime:                 expirationTimePublicValue,
-		ActivationUrl:                  w.ActivationUrl,
-		Activated:                      w.Activated,
-		CreatedAt:                      createdAtPublicValue,
-		CreatedBy:                      w.CreatedBy,
-		Tokens:                         tokensPublicValue,
-		UpdatedAt:                      updatedAtPublicValue,
-		UpdatedBy:                      w.UpdatedBy,
-		Cloud:                          w.Cloud,
-		Region:                         w.Region,
-		MetastoreId:                    w.MetastoreId,
-		Id:                             w.Id,
+		NameArg:                                w.NameArg,
+		NewName:                                w.NewName,
+		Name:                                   w.Name,
+		AuthenticationType:                     w.AuthenticationType,
+		SharingCode:                            w.SharingCode,
+		DataRecipientGlobalMetastoreId:         w.DataRecipientGlobalMetastoreId,
+		Owner:                                  w.Owner,
+		Comment:                                w.Comment,
+		IpAccessList:                           ipAccessListPublicValue,
+		PropertiesKvpairs:                      propertiesKvpairsPublicValue,
+		ExpirationTime:                         expirationTimePublicValue,
+		ActivationUrl:                          w.ActivationUrl,
+		Activated:                              w.Activated,
+		CreatedAt:                              createdAtPublicValue,
+		CreatedBy:                              w.CreatedBy,
+		Tokens:                                 tokensPublicValue,
+		UpdatedAt:                              updatedAtPublicValue,
+		UpdatedBy:                              w.UpdatedBy,
+		Cloud:                                  w.Cloud,
+		Region:                                 w.Region,
+		MetastoreId:                            w.MetastoreId,
+		Id:                                     w.Id,
+		SecureConnectEnablement:                w.SecureConnectEnablement,
+		Email:                                  w.Email,
+		AllowedAcceptanceTypes:                 w.AllowedAcceptanceTypes,
+		AllowedDataRecipientGlobalMetastoreIds: w.AllowedDataRecipientGlobalMetastoreIds,
 	}, nil
 }
 

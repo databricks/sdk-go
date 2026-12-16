@@ -1,5 +1,11 @@
 # Version changelog
 
+## Release v0.12.0 (2026-12-16)
+
+### API Changes
+* Add `CustomSubject`, `Attachment` and `Filters` fields for [v1.Schedule](https://pkg.go.dev/github.com/databricks/sdk-go/lakeview/v1#Schedule).
+* Add `CustomSubject`, `Attachment` and `Filters` fields for [v1.ScheduleCreate](https://pkg.go.dev/github.com/databricks/sdk-go/lakeview/v1#ScheduleCreate).
+
 ## Release v0.11.0 (2026-12-14)
 
 ## Release v0.10.0 (2026-12-10)

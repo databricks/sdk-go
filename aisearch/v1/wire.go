@@ -688,6 +688,7 @@ type endpointWire struct {
 	UsagePolicyId           *string                     `json:"usage_policy_id,omitempty"`
 	ReplicaCount            *int                        `json:"replica_count,omitempty"`
 	TargetQps               *int                        `json:"target_qps,omitempty"`
+	Guidance                *endpointGuidanceWire       `json:"guidance,omitempty"`
 }
 
 func endpointToWire(v *Endpoint) (*endpointWire, error) {
@@ -710,6 +711,10 @@ func endpointToWire(v *Endpoint) (*endpointWire, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "Endpoint.ScalingInfo", err)
 	}
+	guidanceWireValue, err := endpointGuidanceToWire(v.Guidance)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Endpoint.Guidance", err)
+	}
 	return &endpointWire{
 		Name:                    v.Name,
 		Creator:                 v.Creator,
@@ -728,6 +733,7 @@ func endpointToWire(v *Endpoint) (*endpointWire, error) {
 		UsagePolicyId:           v.UsagePolicyId,
 		ReplicaCount:            v.ReplicaCount,
 		TargetQps:               v.TargetQps,
+		Guidance:                guidanceWireValue,
 	}, nil
 }
 
@@ -751,6 +757,10 @@ func endpointFromWire(w *endpointWire) (*Endpoint, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "Endpoint.ScalingInfo", err)
 	}
+	guidancePublicValue, err := endpointGuidanceFromWire(w.Guidance)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Endpoint.Guidance", err)
+	}
 	return &Endpoint{
 		Name:                    w.Name,
 		Creator:                 w.Creator,
@@ -769,6 +779,7 @@ func endpointFromWire(w *endpointWire) (*Endpoint, error) {
 		UsagePolicyId:           w.UsagePolicyId,
 		ReplicaCount:            w.ReplicaCount,
 		TargetQps:               w.TargetQps,
+		Guidance:                guidancePublicValue,
 	}, nil
 }
 
@@ -789,6 +800,278 @@ func (v *Endpoint) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := endpointFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type endpointGuidanceWire struct {
+	ApplicableTypes     []GuidanceType `json:"applicable_types,omitempty"`
+	TargetQpsUpdateTime *types.Time    `json:"target_qps_update_time,omitempty"`
+}
+
+func endpointGuidanceToWire(v *EndpointGuidance) (*endpointGuidanceWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &endpointGuidanceWire{
+		ApplicableTypes:     v.ApplicableTypes,
+		TargetQpsUpdateTime: v.TargetQpsUpdateTime,
+	}, nil
+}
+
+func endpointGuidanceFromWire(w *endpointGuidanceWire) (*EndpointGuidance, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &EndpointGuidance{
+		ApplicableTypes:     w.ApplicableTypes,
+		TargetQpsUpdateTime: w.TargetQpsUpdateTime,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v EndpointGuidance) MarshalJSON() ([]byte, error) {
+	w, err := endpointGuidanceToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *EndpointGuidance) UnmarshalJSON(data []byte) error {
+	var w endpointGuidanceWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := endpointGuidanceFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type endpointMetricWire struct {
+	Name       *string                   `json:"name,omitempty"`
+	Labels     []endpointMetricLabelWire `json:"labels,omitempty"`
+	Percentile *float64                  `json:"percentile,omitempty"`
+}
+
+func endpointMetricToWire(v *EndpointMetric) (*endpointMetricWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	labelsWireValue, err := convertSlice(v.Labels, endpointMetricLabelToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "EndpointMetric.Labels", err)
+	}
+	return &endpointMetricWire{
+		Name:       v.Name,
+		Labels:     labelsWireValue,
+		Percentile: v.Percentile,
+	}, nil
+}
+
+func endpointMetricFromWire(w *endpointMetricWire) (*EndpointMetric, error) {
+	if w == nil {
+		return nil, nil
+	}
+	labelsPublicValue, err := convertSlice(w.Labels, endpointMetricLabelFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "EndpointMetric.Labels", err)
+	}
+	return &EndpointMetric{
+		Name:       w.Name,
+		Labels:     labelsPublicValue,
+		Percentile: w.Percentile,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v EndpointMetric) MarshalJSON() ([]byte, error) {
+	w, err := endpointMetricToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *EndpointMetric) UnmarshalJSON(data []byte) error {
+	var w endpointMetricWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := endpointMetricFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type endpointMetricLabelWire struct {
+	Name  *string `json:"name,omitempty"`
+	Value *string `json:"value,omitempty"`
+}
+
+func endpointMetricLabelToWire(v *EndpointMetricLabel) (*endpointMetricLabelWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &endpointMetricLabelWire{
+		Name:  v.Name,
+		Value: v.Value,
+	}, nil
+}
+
+func endpointMetricLabelFromWire(w *endpointMetricLabelWire) (*EndpointMetricLabel, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &EndpointMetricLabel{
+		Name:  w.Name,
+		Value: w.Value,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v EndpointMetricLabel) MarshalJSON() ([]byte, error) {
+	w, err := endpointMetricLabelToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *EndpointMetricLabel) UnmarshalJSON(data []byte) error {
+	var w endpointMetricLabelWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := endpointMetricLabelFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type endpointMetricPointWire struct {
+	SampleTime *types.Time `json:"sample_time,omitempty"`
+	Value      *float64    `json:"value,omitempty"`
+}
+
+func endpointMetricPointToWire(v *EndpointMetricPoint) (*endpointMetricPointWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &endpointMetricPointWire{
+		SampleTime: v.SampleTime,
+		Value:      v.Value,
+	}, nil
+}
+
+func endpointMetricPointFromWire(w *endpointMetricPointWire) (*EndpointMetricPoint, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &EndpointMetricPoint{
+		SampleTime: w.SampleTime,
+		Value:      w.Value,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v EndpointMetricPoint) MarshalJSON() ([]byte, error) {
+	w, err := endpointMetricPointToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *EndpointMetricPoint) UnmarshalJSON(data []byte) error {
+	var w endpointMetricPointWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := endpointMetricPointFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type endpointMetricSeriesWire struct {
+	Metric *endpointMetricWire       `json:"metric,omitempty"`
+	Points []endpointMetricPointWire `json:"points,omitempty"`
+}
+
+func endpointMetricSeriesToWire(v *EndpointMetricSeries) (*endpointMetricSeriesWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	metricWireValue, err := endpointMetricToWire(v.Metric)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "EndpointMetricSeries.Metric", err)
+	}
+	pointsWireValue, err := convertSlice(v.Points, endpointMetricPointToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "EndpointMetricSeries.Points", err)
+	}
+	return &endpointMetricSeriesWire{
+		Metric: metricWireValue,
+		Points: pointsWireValue,
+	}, nil
+}
+
+func endpointMetricSeriesFromWire(w *endpointMetricSeriesWire) (*EndpointMetricSeries, error) {
+	if w == nil {
+		return nil, nil
+	}
+	metricPublicValue, err := endpointMetricFromWire(w.Metric)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "EndpointMetricSeries.Metric", err)
+	}
+	pointsPublicValue, err := convertSlice(w.Points, endpointMetricPointFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "EndpointMetricSeries.Points", err)
+	}
+	return &EndpointMetricSeries{
+		Metric: metricPublicValue,
+		Points: pointsPublicValue,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v EndpointMetricSeries) MarshalJSON() ([]byte, error) {
+	w, err := endpointMetricSeriesToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *EndpointMetricSeries) UnmarshalJSON(data []byte) error {
+	var w endpointMetricSeriesWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := endpointMetricSeriesFromWire(&w)
 	if err != nil {
 		return err
 	}
@@ -1530,6 +1813,135 @@ func (v *ListIndexesResponse) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := listIndexesResponseFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type metricsEndpointRequestWire struct {
+	Name        *string              `json:"name,omitempty"`
+	StartTime   *types.Time          `json:"start_time,omitempty"`
+	EndTime     *types.Time          `json:"end_time,omitempty"`
+	Granularity *types.Duration      `json:"granularity,omitempty"`
+	Metrics     []endpointMetricWire `json:"metrics,omitempty"`
+	PageSize    *int                 `json:"page_size,omitempty"`
+	PageToken   *string              `json:"page_token,omitempty"`
+}
+
+func metricsEndpointRequestToWire(v *MetricsEndpointRequest) (*metricsEndpointRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	metricsWireValue, err := convertSlice(v.Metrics, endpointMetricToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "MetricsEndpointRequest.Metrics", err)
+	}
+	return &metricsEndpointRequestWire{
+		Name:        v.Name,
+		StartTime:   v.StartTime,
+		EndTime:     v.EndTime,
+		Granularity: v.Granularity,
+		Metrics:     metricsWireValue,
+		PageSize:    v.PageSize,
+		PageToken:   v.PageToken,
+	}, nil
+}
+
+func metricsEndpointRequestFromWire(w *metricsEndpointRequestWire) (*MetricsEndpointRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	metricsPublicValue, err := convertSlice(w.Metrics, endpointMetricFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "MetricsEndpointRequest.Metrics", err)
+	}
+	return &MetricsEndpointRequest{
+		Name:        w.Name,
+		StartTime:   w.StartTime,
+		EndTime:     w.EndTime,
+		Granularity: w.Granularity,
+		Metrics:     metricsPublicValue,
+		PageSize:    w.PageSize,
+		PageToken:   w.PageToken,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v MetricsEndpointRequest) MarshalJSON() ([]byte, error) {
+	w, err := metricsEndpointRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *MetricsEndpointRequest) UnmarshalJSON(data []byte) error {
+	var w metricsEndpointRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := metricsEndpointRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type metricsEndpointResponseWire struct {
+	Series        []endpointMetricSeriesWire `json:"series,omitempty"`
+	NextPageToken *string                    `json:"next_page_token,omitempty"`
+}
+
+func metricsEndpointResponseToWire(v *MetricsEndpointResponse) (*metricsEndpointResponseWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	seriesWireValue, err := convertSlice(v.Series, endpointMetricSeriesToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "MetricsEndpointResponse.Series", err)
+	}
+	return &metricsEndpointResponseWire{
+		Series:        seriesWireValue,
+		NextPageToken: v.NextPageToken,
+	}, nil
+}
+
+func metricsEndpointResponseFromWire(w *metricsEndpointResponseWire) (*MetricsEndpointResponse, error) {
+	if w == nil {
+		return nil, nil
+	}
+	seriesPublicValue, err := convertSlice(w.Series, endpointMetricSeriesFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "MetricsEndpointResponse.Series", err)
+	}
+	return &MetricsEndpointResponse{
+		Series:        seriesPublicValue,
+		NextPageToken: w.NextPageToken,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v MetricsEndpointResponse) MarshalJSON() ([]byte, error) {
+	w, err := metricsEndpointResponseToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *MetricsEndpointResponse) UnmarshalJSON(data []byte) error {
+	var w metricsEndpointResponseWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := metricsEndpointResponseFromWire(&w)
 	if err != nil {
 		return err
 	}

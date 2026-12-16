@@ -143,7 +143,7 @@ func (c *internalClient) GetEffectivePermissions(ctx context.Context, req GetEff
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -152,7 +152,7 @@ func (c *internalClient) GetEffectivePermissions(ctx context.Context, req GetEff
 			return err
 		}
 		var wireResp getEffectivePermissionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getEffectivePermissionsResponseFromWire(&wireResp)
@@ -232,7 +232,7 @@ func (c *internalClient) GetPermissions(ctx context.Context, req GetPermissionsR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -241,7 +241,7 @@ func (c *internalClient) GetPermissions(ctx context.Context, req GetPermissionsR
 			return err
 		}
 		var wireResp getPermissionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getPermissionsResponseFromWire(&wireResp)
@@ -313,7 +313,7 @@ func (c *internalClient) ListEffectivePrivilegeAssignments(ctx context.Context, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -322,7 +322,7 @@ func (c *internalClient) ListEffectivePrivilegeAssignments(ctx context.Context, 
 			return err
 		}
 		var wireResp listEffectivePrivilegeAssignmentsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listEffectivePrivilegeAssignmentsResponseFromWire(&wireResp)
@@ -435,7 +435,7 @@ func (c *internalClient) ListPrivilegeAssignments(ctx context.Context, req ListP
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -444,7 +444,7 @@ func (c *internalClient) ListPrivilegeAssignments(ctx context.Context, req ListP
 			return err
 		}
 		var wireResp listPrivilegeAssignmentsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listPrivilegeAssignmentsResponseFromWire(&wireResp)
@@ -507,6 +507,9 @@ func (c *internalClient) UpdatePermissions(ctx context.Context, req UpdatePermis
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.SecurableType = nil
+	wireReq.SecurableFullName = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -554,7 +557,7 @@ func (c *internalClient) UpdatePermissions(ctx context.Context, req UpdatePermis
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -563,7 +566,7 @@ func (c *internalClient) UpdatePermissions(ctx context.Context, req UpdatePermis
 			return err
 		}
 		var wireResp updatePermissionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = updatePermissionsResponseFromWire(&wireResp)

@@ -32,6 +32,32 @@ const (
 	EndpointType_Standard EndpointType = "STANDARD"
 )
 
+// Type of guidance that can apply to an endpoint.
+type GuidanceType string
+
+const (
+	GuidanceType_Unspecified GuidanceType = ""
+	// Introduces the Target QPS setting.
+	GuidanceType_Education GuidanceType = "EDUCATION"
+	// Query traffic close to the per-workspace route rate limit.
+	GuidanceType_WorkspaceRouteLimit GuidanceType = "WORKSPACE_ROUTE_LIMIT"
+	// Query traffic authenticated with a personal access token.
+	GuidanceType_PatAuth GuidanceType = "PAT_AUTH"
+	// Hybrid queries or queries returning more than 10 results.
+	GuidanceType_ExpensiveQueryShape GuidanceType = "EXPENSIVE_QUERY_SHAPE"
+	// Embedding generation limiting query throughput.
+	GuidanceType_EmbeddingBottleneck GuidanceType = "EMBEDDING_BOTTLENECK"
+	// Target QPS is unset, and queries were throttled or there is enough query
+	// traffic history.
+	GuidanceType_TargetQpsNotSet GuidanceType = "TARGET_QPS_NOT_SET"
+	// Throttled queries while Target QPS is set.
+	GuidanceType_RaiseTargetQps GuidanceType = "RAISE_TARGET_QPS"
+	// Target QPS higher than the endpoint's recent peak traffic needs.
+	GuidanceType_ReduceTargetQps GuidanceType = "REDUCE_TARGET_QPS"
+	// Query traffic close to the endpoint's Target QPS.
+	GuidanceType_NearTargetQps GuidanceType = "NEAR_TARGET_QPS"
+)
+
 // The subtype of the AI Search index, determining the indexing and retrieval
 // strategy. - `VECTOR`: Not a supported create value — do not select it. Use
 // `HYBRID` (vector + hybrid search) or `FULL_TEXT` (full-text only). It is the
@@ -416,6 +442,68 @@ type Endpoint struct {
 	// Best-effort; the system does not guarantee this QPS will be achieved.
 	// Responses report the requested value in `scaling_info.requested_target_qps`.
 	TargetQps *int `fieldmask:"target_qps"`
+	// Guidance for this endpoint: the guidance types that can apply to it and when
+	// Target QPS was last changed. Returned by `GetEndpoint` and `UpdateEndpoint`
+	// when endpoint guidance is available in the workspace; unset otherwise.
+	Guidance *EndpointGuidance `fieldmask:"guidance"`
+}
+
+// Guidance that applies to an AI Search endpoint..
+type EndpointGuidance struct {
+	// Guidance types that can apply to this endpoint's type. Empty for Storage
+	// Optimized endpoints. When the endpoint's Target QPS can't be read, the Target
+	// QPS types (`TARGET_QPS_NOT_SET`, `RAISE_TARGET_QPS`, `REDUCE_TARGET_QPS` and
+	// `NEAR_TARGET_QPS`) are left out.
+	ApplicableTypes []GuidanceType `fieldmask:"applicable_types"`
+	// When Target QPS was last changed. Unset when it has never been changed or the
+	// time is not available.
+	TargetQpsUpdateTime *types.Time `fieldmask:"target_qps_update_time"`
+}
+
+// An endpoint metric, optionally narrowed by labels or a percentile..
+type EndpointMetric struct {
+	// Metric name, such as `IndexRequestCount` or `IndexRequestLatency`. An unknown
+	// name fails the request with an error that lists the available names. Not
+	// every metric is available on every endpoint; requesting one that isn't fails
+	// the request.
+	Name *string
+	// Labels that restrict the metric to matching series and split it by their
+	// values. Endpoint-level metrics, such as `EndpointHealthStatus`, and peak
+	// metrics accept no labels.
+	Labels []EndpointMetricLabel
+	// Percentile, required for the latency metrics `IndexRequestLatency` and
+	// `IndexRequestPhaseLatency`. One of 0.5, 0.75, 0.9, 0.95, or 0.99.
+	Percentile *float64
+}
+
+// A label that narrows and splits an endpoint metric..
+type EndpointMetricLabel struct {
+	// Label name, such as `index_name`, `request_path`, `query_type` or
+	// `response_code`. Supported labels depend on the metric.
+	Name *string
+	// In a request, an RE2 regular expression the label value must fully match. The
+	// label also splits the result by its values, so `.+` returns one series per
+	// value. `operation` and `reason` accept only `.+`, `.*`, or their values
+	// joined by `|`, such as `UPDATE|DELETE`. In a response, the label value of the
+	// series.
+	Value *string
+}
+
+// One data point of an endpoint metric series..
+type EndpointMetricPoint struct {
+	// Time of the data point.
+	SampleTime *types.Time
+	// Value of the metric at `sample_time`.
+	Value *float64
+}
+
+// One time series of an endpoint metric..
+type EndpointMetricSeries struct {
+	// The metric this series was computed for, with the label values that identify
+	// the series.
+	Metric *EndpointMetric
+	// Data points of the series, in time order.
+	Points []EndpointMetricPoint
 }
 
 // Scaling information for a Standard endpoint: the current scaling state, the
@@ -623,6 +711,46 @@ type ListIndexesResponse struct {
 	// independently computes the resource plural as `indices` and is satisfied via
 	// a scoped field exception below.
 	Indexes []Index
+	// A token that can be used to get the next page of results. Empty when there
+	// are no more results.
+	NextPageToken *string
+}
+
+// Request to read the metrics of an AI Search endpoint over a time range..
+type MetricsEndpointRequest struct {
+	// Full resource name of the endpoint. Format:
+	// `workspaces/{workspace_id}/endpoints/{endpoint_id}`
+	Name *string
+	// Start of the time range, rounded down to the minute. Must be within the last
+	// 169 hours.
+	StartTime *types.Time
+	// End of the time range, rounded down to the minute. Defaults to the current
+	// time. Must be later than `start_time`.
+	EndTime *types.Time
+	// Requested interval between data points, in whole seconds. Defaults to 60
+	// seconds, which is also the minimum. The server may return a finer or coarser
+	// interval, such as one point per hour for peak metrics; read the interval from
+	// the returned points.
+	Granularity *types.Duration
+	// Metrics to read. Must not be empty. Each entry names a metric and optionally
+	// narrows it with labels or a percentile.
+	Metrics []EndpointMetric
+	// Maximum number of series to return in one page. Must not be negative.
+	// Defaults to 100; values above 1000 are reduced to 1000.
+	PageSize *int
+	// Page token from a previous response. If not provided, returns the first page.
+	// All other request fields except `page_size` must match the request that
+	// returned the token. Later pages keep the end time of the first page, so a
+	// read without `end_time` covers one time range across pages.
+	PageToken *string
+}
+
+// The metric series read for an AI Search endpoint over the requested time
+// range..
+type MetricsEndpointResponse struct {
+	// One series for each requested metric and each combination of label values it
+	// was split by.
+	Series []EndpointMetricSeries
 	// A token that can be used to get the next page of results. Empty when there
 	// are no more results.
 	NextPageToken *string

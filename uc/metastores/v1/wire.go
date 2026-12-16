@@ -1112,6 +1112,47 @@ func (v *AccountsUpdateMetastoreResponse) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type cleanRoomSecureConnectEnablementWire struct {
+}
+
+func cleanRoomSecureConnectEnablementToWire(v *CleanRoomSecureConnectEnablement) (*cleanRoomSecureConnectEnablementWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &cleanRoomSecureConnectEnablementWire{}, nil
+}
+
+func cleanRoomSecureConnectEnablementFromWire(w *cleanRoomSecureConnectEnablementWire) (*CleanRoomSecureConnectEnablement, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &CleanRoomSecureConnectEnablement{}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v CleanRoomSecureConnectEnablement) MarshalJSON() ([]byte, error) {
+	w, err := cleanRoomSecureConnectEnablementToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *CleanRoomSecureConnectEnablement) UnmarshalJSON(data []byte) error {
+	var w cleanRoomSecureConnectEnablementWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := cleanRoomSecureConnectEnablementFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type createAccountsMetastoreWire struct {
 	Name                                        *string                `json:"name,omitempty"`
 	StorageRoot                                 *string                `json:"storage_root,omitempty"`
@@ -1690,6 +1731,47 @@ func (v *DeltaSharingScope) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type deltaSharingSecureConnectEnablementWire struct {
+}
+
+func deltaSharingSecureConnectEnablementToWire(v *DeltaSharingSecureConnectEnablement) (*deltaSharingSecureConnectEnablementWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &deltaSharingSecureConnectEnablementWire{}, nil
+}
+
+func deltaSharingSecureConnectEnablementFromWire(w *deltaSharingSecureConnectEnablementWire) (*DeltaSharingSecureConnectEnablement, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &DeltaSharingSecureConnectEnablement{}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v DeltaSharingSecureConnectEnablement) MarshalJSON() ([]byte, error) {
+	w, err := deltaSharingSecureConnectEnablementToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *DeltaSharingSecureConnectEnablement) UnmarshalJSON(data []byte) error {
+	var w deltaSharingSecureConnectEnablementWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := deltaSharingSecureConnectEnablementFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type getCurrentMetastoreAssignmentRequestWire struct {
 }
 
@@ -1819,25 +1901,27 @@ func (v *GetMetastoreSummaryRequest) UnmarshalJSON(data []byte) error {
 }
 
 type getMetastoreSummaryResponseWire struct {
-	MetastoreId                                 *string                `json:"metastore_id,omitempty"`
-	Name                                        *string                `json:"name,omitempty"`
-	DefaultDataAccessConfigId                   *string                `json:"default_data_access_config_id,omitempty"`
-	StorageRootCredentialId                     *string                `json:"storage_root_credential_id,omitempty"`
-	Cloud                                       *string                `json:"cloud,omitempty"`
-	Region                                      *string                `json:"region,omitempty"`
-	GlobalMetastoreId                           *string                `json:"global_metastore_id,omitempty"`
-	StorageRootCredentialName                   *string                `json:"storage_root_credential_name,omitempty"`
-	PrivilegeModelVersion                       *string                `json:"privilege_model_version,omitempty"`
-	DeltaSharingScope                           DeltaSharingScope_Enum `json:"delta_sharing_scope,omitempty"`
-	DeltaSharingRecipientTokenLifetimeInSeconds *wireInt64             `json:"delta_sharing_recipient_token_lifetime_in_seconds,omitempty"`
-	DeltaSharingOrganizationName                *string                `json:"delta_sharing_organization_name,omitempty"`
-	StorageRoot                                 *string                `json:"storage_root,omitempty"`
-	Owner                                       *string                `json:"owner,omitempty"`
-	CreatedAt                                   *wireInt64             `json:"created_at,omitempty"`
-	CreatedBy                                   *string                `json:"created_by,omitempty"`
-	UpdatedAt                                   *wireInt64             `json:"updated_at,omitempty"`
-	UpdatedBy                                   *string                `json:"updated_by,omitempty"`
-	ExternalAccessEnabled                       *bool                  `json:"external_access_enabled,omitempty"`
+	MetastoreId                                 *string                                  `json:"metastore_id,omitempty"`
+	Name                                        *string                                  `json:"name,omitempty"`
+	DefaultDataAccessConfigId                   *string                                  `json:"default_data_access_config_id,omitempty"`
+	StorageRootCredentialId                     *string                                  `json:"storage_root_credential_id,omitempty"`
+	Cloud                                       *string                                  `json:"cloud,omitempty"`
+	Region                                      *string                                  `json:"region,omitempty"`
+	GlobalMetastoreId                           *string                                  `json:"global_metastore_id,omitempty"`
+	StorageRootCredentialName                   *string                                  `json:"storage_root_credential_name,omitempty"`
+	PrivilegeModelVersion                       *string                                  `json:"privilege_model_version,omitempty"`
+	DeltaSharingScope                           DeltaSharingScope_Enum                   `json:"delta_sharing_scope,omitempty"`
+	DeltaSharingRecipientTokenLifetimeInSeconds *wireInt64                               `json:"delta_sharing_recipient_token_lifetime_in_seconds,omitempty"`
+	DeltaSharingOrganizationName                *string                                  `json:"delta_sharing_organization_name,omitempty"`
+	StorageRoot                                 *string                                  `json:"storage_root,omitempty"`
+	Owner                                       *string                                  `json:"owner,omitempty"`
+	CreatedAt                                   *wireInt64                               `json:"created_at,omitempty"`
+	CreatedBy                                   *string                                  `json:"created_by,omitempty"`
+	UpdatedAt                                   *wireInt64                               `json:"updated_at,omitempty"`
+	UpdatedBy                                   *string                                  `json:"updated_by,omitempty"`
+	ExternalAccessEnabled                       *bool                                    `json:"external_access_enabled,omitempty"`
+	DeltaSharingSecureConnectEnablement         DeltaSharingSecureConnectEnablement_Enum `json:"delta_sharing_secure_connect_enablement,omitempty"`
+	CleanRoomSecureConnectEnablement            CleanRoomSecureConnectEnablement_Enum    `json:"clean_room_secure_connect_enablement,omitempty"`
 }
 
 func getMetastoreSummaryResponseToWire(v *GetMetastoreSummaryResponse) (*getMetastoreSummaryResponseWire, error) {
@@ -1876,6 +1960,8 @@ func getMetastoreSummaryResponseToWire(v *GetMetastoreSummaryResponse) (*getMeta
 		UpdatedAt:                                   updatedAtWireValue,
 		UpdatedBy:                                   v.UpdatedBy,
 		ExternalAccessEnabled:                       v.ExternalAccessEnabled,
+		DeltaSharingSecureConnectEnablement:         v.DeltaSharingSecureConnectEnablement,
+		CleanRoomSecureConnectEnablement:            v.CleanRoomSecureConnectEnablement,
 	}, nil
 }
 
@@ -1915,6 +2001,8 @@ func getMetastoreSummaryResponseFromWire(w *getMetastoreSummaryResponseWire) (*G
 		UpdatedAt:                                   updatedAtPublicValue,
 		UpdatedBy:                                   w.UpdatedBy,
 		ExternalAccessEnabled:                       w.ExternalAccessEnabled,
+		DeltaSharingSecureConnectEnablement:         w.DeltaSharingSecureConnectEnablement,
+		CleanRoomSecureConnectEnablement:            w.CleanRoomSecureConnectEnablement,
 	}, nil
 }
 
@@ -2109,25 +2197,27 @@ func (v *MetastoreAssignment) UnmarshalJSON(data []byte) error {
 }
 
 type metastoreInfoWire struct {
-	Name                                        *string                `json:"name,omitempty"`
-	StorageRoot                                 *string                `json:"storage_root,omitempty"`
-	DefaultDataAccessConfigId                   *string                `json:"default_data_access_config_id,omitempty"`
-	StorageRootCredentialId                     *string                `json:"storage_root_credential_id,omitempty"`
-	DeltaSharingScope                           DeltaSharingScope_Enum `json:"delta_sharing_scope,omitempty"`
-	DeltaSharingRecipientTokenLifetimeInSeconds *wireInt64             `json:"delta_sharing_recipient_token_lifetime_in_seconds,omitempty"`
-	DeltaSharingOrganizationName                *string                `json:"delta_sharing_organization_name,omitempty"`
-	Owner                                       *string                `json:"owner,omitempty"`
-	PrivilegeModelVersion                       *string                `json:"privilege_model_version,omitempty"`
-	Region                                      *string                `json:"region,omitempty"`
-	MetastoreId                                 *string                `json:"metastore_id,omitempty"`
-	CreatedAt                                   *wireInt64             `json:"created_at,omitempty"`
-	CreatedBy                                   *string                `json:"created_by,omitempty"`
-	UpdatedAt                                   *wireInt64             `json:"updated_at,omitempty"`
-	UpdatedBy                                   *string                `json:"updated_by,omitempty"`
-	StorageRootCredentialName                   *string                `json:"storage_root_credential_name,omitempty"`
-	Cloud                                       *string                `json:"cloud,omitempty"`
-	GlobalMetastoreId                           *string                `json:"global_metastore_id,omitempty"`
-	ExternalAccessEnabled                       *bool                  `json:"external_access_enabled,omitempty"`
+	Name                                        *string                                  `json:"name,omitempty"`
+	StorageRoot                                 *string                                  `json:"storage_root,omitempty"`
+	DefaultDataAccessConfigId                   *string                                  `json:"default_data_access_config_id,omitempty"`
+	StorageRootCredentialId                     *string                                  `json:"storage_root_credential_id,omitempty"`
+	DeltaSharingScope                           DeltaSharingScope_Enum                   `json:"delta_sharing_scope,omitempty"`
+	DeltaSharingRecipientTokenLifetimeInSeconds *wireInt64                               `json:"delta_sharing_recipient_token_lifetime_in_seconds,omitempty"`
+	DeltaSharingOrganizationName                *string                                  `json:"delta_sharing_organization_name,omitempty"`
+	Owner                                       *string                                  `json:"owner,omitempty"`
+	PrivilegeModelVersion                       *string                                  `json:"privilege_model_version,omitempty"`
+	Region                                      *string                                  `json:"region,omitempty"`
+	MetastoreId                                 *string                                  `json:"metastore_id,omitempty"`
+	CreatedAt                                   *wireInt64                               `json:"created_at,omitempty"`
+	CreatedBy                                   *string                                  `json:"created_by,omitempty"`
+	UpdatedAt                                   *wireInt64                               `json:"updated_at,omitempty"`
+	UpdatedBy                                   *string                                  `json:"updated_by,omitempty"`
+	StorageRootCredentialName                   *string                                  `json:"storage_root_credential_name,omitempty"`
+	Cloud                                       *string                                  `json:"cloud,omitempty"`
+	GlobalMetastoreId                           *string                                  `json:"global_metastore_id,omitempty"`
+	ExternalAccessEnabled                       *bool                                    `json:"external_access_enabled,omitempty"`
+	DeltaSharingSecureConnectEnablement         DeltaSharingSecureConnectEnablement_Enum `json:"delta_sharing_secure_connect_enablement,omitempty"`
+	CleanRoomSecureConnectEnablement            CleanRoomSecureConnectEnablement_Enum    `json:"clean_room_secure_connect_enablement,omitempty"`
 }
 
 func metastoreInfoToWire(v *MetastoreInfo) (*metastoreInfoWire, error) {
@@ -2166,6 +2256,8 @@ func metastoreInfoToWire(v *MetastoreInfo) (*metastoreInfoWire, error) {
 		Cloud:                                       v.Cloud,
 		GlobalMetastoreId:                           v.GlobalMetastoreId,
 		ExternalAccessEnabled:                       v.ExternalAccessEnabled,
+		DeltaSharingSecureConnectEnablement:         v.DeltaSharingSecureConnectEnablement,
+		CleanRoomSecureConnectEnablement:            v.CleanRoomSecureConnectEnablement,
 	}, nil
 }
 
@@ -2205,6 +2297,8 @@ func metastoreInfoFromWire(w *metastoreInfoWire) (*MetastoreInfo, error) {
 		Cloud:                                       w.Cloud,
 		GlobalMetastoreId:                           w.GlobalMetastoreId,
 		ExternalAccessEnabled:                       w.ExternalAccessEnabled,
+		DeltaSharingSecureConnectEnablement:         w.DeltaSharingSecureConnectEnablement,
+		CleanRoomSecureConnectEnablement:            w.CleanRoomSecureConnectEnablement,
 	}, nil
 }
 
@@ -2279,25 +2373,27 @@ func (v *UndropMetastoreByIdRequest) UnmarshalJSON(data []byte) error {
 }
 
 type updateAccountsMetastoreWire struct {
-	Name                                        *string                `json:"name,omitempty"`
-	StorageRoot                                 *string                `json:"storage_root,omitempty"`
-	DefaultDataAccessConfigId                   *string                `json:"default_data_access_config_id,omitempty"`
-	StorageRootCredentialId                     *string                `json:"storage_root_credential_id,omitempty"`
-	DeltaSharingScope                           DeltaSharingScope_Enum `json:"delta_sharing_scope,omitempty"`
-	DeltaSharingRecipientTokenLifetimeInSeconds *wireInt64             `json:"delta_sharing_recipient_token_lifetime_in_seconds,omitempty"`
-	DeltaSharingOrganizationName                *string                `json:"delta_sharing_organization_name,omitempty"`
-	Owner                                       *string                `json:"owner,omitempty"`
-	PrivilegeModelVersion                       *string                `json:"privilege_model_version,omitempty"`
-	Region                                      *string                `json:"region,omitempty"`
-	MetastoreId                                 *string                `json:"metastore_id,omitempty"`
-	CreatedAt                                   *wireInt64             `json:"created_at,omitempty"`
-	CreatedBy                                   *string                `json:"created_by,omitempty"`
-	UpdatedAt                                   *wireInt64             `json:"updated_at,omitempty"`
-	UpdatedBy                                   *string                `json:"updated_by,omitempty"`
-	StorageRootCredentialName                   *string                `json:"storage_root_credential_name,omitempty"`
-	Cloud                                       *string                `json:"cloud,omitempty"`
-	GlobalMetastoreId                           *string                `json:"global_metastore_id,omitempty"`
-	ExternalAccessEnabled                       *bool                  `json:"external_access_enabled,omitempty"`
+	Name                                        *string                                  `json:"name,omitempty"`
+	StorageRoot                                 *string                                  `json:"storage_root,omitempty"`
+	DefaultDataAccessConfigId                   *string                                  `json:"default_data_access_config_id,omitempty"`
+	StorageRootCredentialId                     *string                                  `json:"storage_root_credential_id,omitempty"`
+	DeltaSharingScope                           DeltaSharingScope_Enum                   `json:"delta_sharing_scope,omitempty"`
+	DeltaSharingRecipientTokenLifetimeInSeconds *wireInt64                               `json:"delta_sharing_recipient_token_lifetime_in_seconds,omitempty"`
+	DeltaSharingOrganizationName                *string                                  `json:"delta_sharing_organization_name,omitempty"`
+	Owner                                       *string                                  `json:"owner,omitempty"`
+	PrivilegeModelVersion                       *string                                  `json:"privilege_model_version,omitempty"`
+	Region                                      *string                                  `json:"region,omitempty"`
+	MetastoreId                                 *string                                  `json:"metastore_id,omitempty"`
+	CreatedAt                                   *wireInt64                               `json:"created_at,omitempty"`
+	CreatedBy                                   *string                                  `json:"created_by,omitempty"`
+	UpdatedAt                                   *wireInt64                               `json:"updated_at,omitempty"`
+	UpdatedBy                                   *string                                  `json:"updated_by,omitempty"`
+	StorageRootCredentialName                   *string                                  `json:"storage_root_credential_name,omitempty"`
+	Cloud                                       *string                                  `json:"cloud,omitempty"`
+	GlobalMetastoreId                           *string                                  `json:"global_metastore_id,omitempty"`
+	ExternalAccessEnabled                       *bool                                    `json:"external_access_enabled,omitempty"`
+	DeltaSharingSecureConnectEnablement         DeltaSharingSecureConnectEnablement_Enum `json:"delta_sharing_secure_connect_enablement,omitempty"`
+	CleanRoomSecureConnectEnablement            CleanRoomSecureConnectEnablement_Enum    `json:"clean_room_secure_connect_enablement,omitempty"`
 }
 
 func updateAccountsMetastoreToWire(v *UpdateAccountsMetastore) (*updateAccountsMetastoreWire, error) {
@@ -2336,6 +2432,8 @@ func updateAccountsMetastoreToWire(v *UpdateAccountsMetastore) (*updateAccountsM
 		Cloud:                                       v.Cloud,
 		GlobalMetastoreId:                           v.GlobalMetastoreId,
 		ExternalAccessEnabled:                       v.ExternalAccessEnabled,
+		DeltaSharingSecureConnectEnablement:         v.DeltaSharingSecureConnectEnablement,
+		CleanRoomSecureConnectEnablement:            v.CleanRoomSecureConnectEnablement,
 	}, nil
 }
 
@@ -2375,6 +2473,8 @@ func updateAccountsMetastoreFromWire(w *updateAccountsMetastoreWire) (*UpdateAcc
 		Cloud:                                       w.Cloud,
 		GlobalMetastoreId:                           w.GlobalMetastoreId,
 		ExternalAccessEnabled:                       w.ExternalAccessEnabled,
+		DeltaSharingSecureConnectEnablement:         w.DeltaSharingSecureConnectEnablement,
+		CleanRoomSecureConnectEnablement:            w.CleanRoomSecureConnectEnablement,
 	}, nil
 }
 
@@ -2504,27 +2604,29 @@ func (v *UpdateMetastoreAssignmentResponse) UnmarshalJSON(data []byte) error {
 }
 
 type updateMetastoreRequestWire struct {
-	Id                                          *string                `json:"id,omitempty"`
-	NewName                                     *string                `json:"new_name,omitempty"`
-	Name                                        *string                `json:"name,omitempty"`
-	StorageRoot                                 *string                `json:"storage_root,omitempty"`
-	DefaultDataAccessConfigId                   *string                `json:"default_data_access_config_id,omitempty"`
-	StorageRootCredentialId                     *string                `json:"storage_root_credential_id,omitempty"`
-	DeltaSharingScope                           DeltaSharingScope_Enum `json:"delta_sharing_scope,omitempty"`
-	DeltaSharingRecipientTokenLifetimeInSeconds *wireInt64             `json:"delta_sharing_recipient_token_lifetime_in_seconds,omitempty"`
-	DeltaSharingOrganizationName                *string                `json:"delta_sharing_organization_name,omitempty"`
-	Owner                                       *string                `json:"owner,omitempty"`
-	PrivilegeModelVersion                       *string                `json:"privilege_model_version,omitempty"`
-	Region                                      *string                `json:"region,omitempty"`
-	MetastoreId                                 *string                `json:"metastore_id,omitempty"`
-	CreatedAt                                   *wireInt64             `json:"created_at,omitempty"`
-	CreatedBy                                   *string                `json:"created_by,omitempty"`
-	UpdatedAt                                   *wireInt64             `json:"updated_at,omitempty"`
-	UpdatedBy                                   *string                `json:"updated_by,omitempty"`
-	StorageRootCredentialName                   *string                `json:"storage_root_credential_name,omitempty"`
-	Cloud                                       *string                `json:"cloud,omitempty"`
-	GlobalMetastoreId                           *string                `json:"global_metastore_id,omitempty"`
-	ExternalAccessEnabled                       *bool                  `json:"external_access_enabled,omitempty"`
+	Id                                          *string                                  `json:"id,omitempty"`
+	NewName                                     *string                                  `json:"new_name,omitempty"`
+	Name                                        *string                                  `json:"name,omitempty"`
+	StorageRoot                                 *string                                  `json:"storage_root,omitempty"`
+	DefaultDataAccessConfigId                   *string                                  `json:"default_data_access_config_id,omitempty"`
+	StorageRootCredentialId                     *string                                  `json:"storage_root_credential_id,omitempty"`
+	DeltaSharingScope                           DeltaSharingScope_Enum                   `json:"delta_sharing_scope,omitempty"`
+	DeltaSharingRecipientTokenLifetimeInSeconds *wireInt64                               `json:"delta_sharing_recipient_token_lifetime_in_seconds,omitempty"`
+	DeltaSharingOrganizationName                *string                                  `json:"delta_sharing_organization_name,omitempty"`
+	Owner                                       *string                                  `json:"owner,omitempty"`
+	PrivilegeModelVersion                       *string                                  `json:"privilege_model_version,omitempty"`
+	Region                                      *string                                  `json:"region,omitempty"`
+	MetastoreId                                 *string                                  `json:"metastore_id,omitempty"`
+	CreatedAt                                   *wireInt64                               `json:"created_at,omitempty"`
+	CreatedBy                                   *string                                  `json:"created_by,omitempty"`
+	UpdatedAt                                   *wireInt64                               `json:"updated_at,omitempty"`
+	UpdatedBy                                   *string                                  `json:"updated_by,omitempty"`
+	StorageRootCredentialName                   *string                                  `json:"storage_root_credential_name,omitempty"`
+	Cloud                                       *string                                  `json:"cloud,omitempty"`
+	GlobalMetastoreId                           *string                                  `json:"global_metastore_id,omitempty"`
+	ExternalAccessEnabled                       *bool                                    `json:"external_access_enabled,omitempty"`
+	DeltaSharingSecureConnectEnablement         DeltaSharingSecureConnectEnablement_Enum `json:"delta_sharing_secure_connect_enablement,omitempty"`
+	CleanRoomSecureConnectEnablement            CleanRoomSecureConnectEnablement_Enum    `json:"clean_room_secure_connect_enablement,omitempty"`
 }
 
 func updateMetastoreRequestToWire(v *UpdateMetastoreRequest) (*updateMetastoreRequestWire, error) {
@@ -2565,6 +2667,8 @@ func updateMetastoreRequestToWire(v *UpdateMetastoreRequest) (*updateMetastoreRe
 		Cloud:                                       v.Cloud,
 		GlobalMetastoreId:                           v.GlobalMetastoreId,
 		ExternalAccessEnabled:                       v.ExternalAccessEnabled,
+		DeltaSharingSecureConnectEnablement:         v.DeltaSharingSecureConnectEnablement,
+		CleanRoomSecureConnectEnablement:            v.CleanRoomSecureConnectEnablement,
 	}, nil
 }
 
@@ -2606,6 +2710,8 @@ func updateMetastoreRequestFromWire(w *updateMetastoreRequestWire) (*UpdateMetas
 		Cloud:                                       w.Cloud,
 		GlobalMetastoreId:                           w.GlobalMetastoreId,
 		ExternalAccessEnabled:                       w.ExternalAccessEnabled,
+		DeltaSharingSecureConnectEnablement:         w.DeltaSharingSecureConnectEnablement,
+		CleanRoomSecureConnectEnablement:            w.CleanRoomSecureConnectEnablement,
 	}, nil
 }
 

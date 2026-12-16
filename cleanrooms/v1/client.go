@@ -130,7 +130,7 @@ func (c *internalClient) createCleanRoomBase(ctx context.Context, req CreateClea
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -139,7 +139,7 @@ func (c *internalClient) createCleanRoomBase(ctx context.Context, req CreateClea
 			return err
 		}
 		var wireResp cleanRoomWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = cleanRoomFromWire(&wireResp)
@@ -298,7 +298,7 @@ func (c *internalClient) CreateCleanRoomAsset(ctx context.Context, req CreateCle
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -307,7 +307,7 @@ func (c *internalClient) CreateCleanRoomAsset(ctx context.Context, req CreateCle
 			return err
 		}
 		var wireResp cleanRoomAssetWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = cleanRoomAssetFromWire(&wireResp)
@@ -332,6 +332,10 @@ func (c *internalClient) CreateCleanRoomAssetReview(ctx context.Context, req Cre
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.CleanRoomName = nil
+	wireReq.AssetType = ""
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -381,7 +385,7 @@ func (c *internalClient) CreateCleanRoomAssetReview(ctx context.Context, req Cre
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -390,7 +394,7 @@ func (c *internalClient) CreateCleanRoomAssetReview(ctx context.Context, req Cre
 			return err
 		}
 		var wireResp createCleanRoomAssetReviewResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createCleanRoomAssetReviewResponseFromWire(&wireResp)
@@ -413,6 +417,10 @@ func (c *internalClient) CreateCleanRoomAutoApprovalRule(ctx context.Context, re
 	wireReq, err := createCleanRoomAutoApprovalRuleRequestToWire(&req)
 	if err != nil {
 		return nil, err
+	}
+	// A body of "*" leaves out the fields that the path holds.
+	if wireReq.AutoApprovalRule != nil {
+		wireReq.AutoApprovalRule.CleanRoomName = nil
 	}
 	body, err := json.Marshal(wireReq)
 	if err != nil {
@@ -457,7 +465,7 @@ func (c *internalClient) CreateCleanRoomAutoApprovalRule(ctx context.Context, re
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -466,7 +474,7 @@ func (c *internalClient) CreateCleanRoomAutoApprovalRule(ctx context.Context, re
 			return err
 		}
 		var wireResp cleanRoomAutoApprovalRuleWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = cleanRoomAutoApprovalRuleFromWire(&wireResp)
@@ -533,7 +541,7 @@ func (c *internalClient) CreateCleanRoomOutputCatalog(ctx context.Context, req C
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -542,7 +550,7 @@ func (c *internalClient) CreateCleanRoomOutputCatalog(ctx context.Context, req C
 			return err
 		}
 		var wireResp createCleanRoomOutputCatalogResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = createCleanRoomOutputCatalogResponseFromWire(&wireResp)
@@ -773,7 +781,7 @@ func (c *internalClient) GetCleanRoom(ctx context.Context, req GetCleanRoomReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -782,7 +790,7 @@ func (c *internalClient) GetCleanRoom(ctx context.Context, req GetCleanRoomReque
 			return err
 		}
 		var wireResp cleanRoomWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = cleanRoomFromWire(&wireResp)
@@ -842,7 +850,7 @@ func (c *internalClient) GetCleanRoomAsset(ctx context.Context, req GetCleanRoom
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -851,7 +859,7 @@ func (c *internalClient) GetCleanRoomAsset(ctx context.Context, req GetCleanRoom
 			return err
 		}
 		var wireResp cleanRoomAssetWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = cleanRoomAssetFromWire(&wireResp)
@@ -918,7 +926,7 @@ func (c *internalClient) GetCleanRoomAssetRevision(ctx context.Context, req GetC
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -927,7 +935,7 @@ func (c *internalClient) GetCleanRoomAssetRevision(ctx context.Context, req GetC
 			return err
 		}
 		var wireResp cleanRoomAssetWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = cleanRoomAssetFromWire(&wireResp)
@@ -985,7 +993,7 @@ func (c *internalClient) GetCleanRoomAutoApprovalRule(ctx context.Context, req G
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -994,7 +1002,7 @@ func (c *internalClient) GetCleanRoomAutoApprovalRule(ctx context.Context, req G
 			return err
 		}
 		var wireResp cleanRoomAutoApprovalRuleWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = cleanRoomAutoApprovalRuleFromWire(&wireResp)
@@ -1067,7 +1075,7 @@ func (c *internalClient) ListCleanRoomAssetRevisions(ctx context.Context, req Li
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1076,7 +1084,7 @@ func (c *internalClient) ListCleanRoomAssetRevisions(ctx context.Context, req Li
 			return err
 		}
 		var wireResp listCleanRoomAssetRevisionsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listCleanRoomAssetRevisionsResponseFromWire(&wireResp)
@@ -1180,7 +1188,7 @@ func (c *internalClient) ListCleanRoomAssets(ctx context.Context, req ListCleanR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1189,7 +1197,7 @@ func (c *internalClient) ListCleanRoomAssets(ctx context.Context, req ListCleanR
 			return err
 		}
 		var wireResp listCleanRoomAssetsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listCleanRoomAssetsResponseFromWire(&wireResp)
@@ -1295,7 +1303,7 @@ func (c *internalClient) ListCleanRoomAutoApprovalRules(ctx context.Context, req
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1304,7 +1312,7 @@ func (c *internalClient) ListCleanRoomAutoApprovalRules(ctx context.Context, req
 			return err
 		}
 		var wireResp listCleanRoomAutoApprovalRulesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listCleanRoomAutoApprovalRulesResponseFromWire(&wireResp)
@@ -1412,7 +1420,7 @@ func (c *internalClient) ListCleanRoomNotebookTaskRuns(ctx context.Context, req 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1421,7 +1429,7 @@ func (c *internalClient) ListCleanRoomNotebookTaskRuns(ctx context.Context, req 
 			return err
 		}
 		var wireResp listCleanRoomNotebookTaskRunsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listCleanRoomNotebookTaskRunsResponseFromWire(&wireResp)
@@ -1534,7 +1542,7 @@ func (c *internalClient) ListCleanRoomTaskRunsHandler(ctx context.Context, req L
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1543,7 +1551,7 @@ func (c *internalClient) ListCleanRoomTaskRunsHandler(ctx context.Context, req L
 			return err
 		}
 		var wireResp listCleanRoomTaskRunsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listCleanRoomTaskRunsResponseFromWire(&wireResp)
@@ -1642,7 +1650,7 @@ func (c *internalClient) ListCleanRooms(ctx context.Context, req ListCleanRoomsR
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1651,7 +1659,7 @@ func (c *internalClient) ListCleanRooms(ctx context.Context, req ListCleanRoomsR
 			return err
 		}
 		var wireResp listCleanRoomsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listCleanRoomsResponseFromWire(&wireResp)
@@ -1718,6 +1726,8 @@ func (c *internalClient) UpdateCleanRoom(ctx context.Context, req UpdateCleanRoo
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -1759,7 +1769,7 @@ func (c *internalClient) UpdateCleanRoom(ctx context.Context, req UpdateCleanRoo
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1768,7 +1778,7 @@ func (c *internalClient) UpdateCleanRoom(ctx context.Context, req UpdateCleanRoo
 			return err
 		}
 		var wireResp cleanRoomWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = cleanRoomFromWire(&wireResp)
@@ -1843,7 +1853,7 @@ func (c *internalClient) UpdateCleanRoomAsset(ctx context.Context, req UpdateCle
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1852,7 +1862,7 @@ func (c *internalClient) UpdateCleanRoomAsset(ctx context.Context, req UpdateCle
 			return err
 		}
 		var wireResp cleanRoomAssetWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = cleanRoomAssetFromWire(&wireResp)
@@ -1923,7 +1933,7 @@ func (c *internalClient) UpdateCleanRoomAutoApprovalRule(ctx context.Context, re
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -1932,7 +1942,7 @@ func (c *internalClient) UpdateCleanRoomAutoApprovalRule(ctx context.Context, re
 			return err
 		}
 		var wireResp cleanRoomAutoApprovalRuleWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = cleanRoomAutoApprovalRuleFromWire(&wireResp)

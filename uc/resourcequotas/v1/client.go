@@ -126,7 +126,7 @@ func (c *internalClient) GetQuota(ctx context.Context, req GetQuotaRequest, opts
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -135,7 +135,7 @@ func (c *internalClient) GetQuota(ctx context.Context, req GetQuotaRequest, opts
 			return err
 		}
 		var wireResp getQuotaResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = getQuotaResponseFromWire(&wireResp)
@@ -199,7 +199,7 @@ func (c *internalClient) ListQuotas(ctx context.Context, req ListQuotasRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -208,7 +208,7 @@ func (c *internalClient) ListQuotas(ctx context.Context, req ListQuotasRequest, 
 			return err
 		}
 		var wireResp listQuotasResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listQuotasResponseFromWire(&wireResp)

@@ -83,6 +83,8 @@ func (c *internalClient) CancelCustomLlmOptimizationRun(ctx context.Context, req
 	if err != nil {
 		return err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return err
@@ -182,7 +184,7 @@ func (c *internalClient) CreateCustomLlm(ctx context.Context, req CreateCustomLl
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -191,7 +193,7 @@ func (c *internalClient) CreateCustomLlm(ctx context.Context, req CreateCustomLl
 			return err
 		}
 		var wireResp customLlmWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = customLlmFromWire(&wireResp)
@@ -297,7 +299,7 @@ func (c *internalClient) GetCustomLlm(ctx context.Context, req GetCustomLlmReque
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -306,7 +308,7 @@ func (c *internalClient) GetCustomLlm(ctx context.Context, req GetCustomLlmReque
 			return err
 		}
 		var wireResp customLlmWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = customLlmFromWire(&wireResp)
@@ -328,6 +330,8 @@ func (c *internalClient) StartCustomLlmOptimizationRun(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -370,7 +374,7 @@ func (c *internalClient) StartCustomLlmOptimizationRun(ctx context.Context, req 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -379,7 +383,7 @@ func (c *internalClient) StartCustomLlmOptimizationRun(ctx context.Context, req 
 			return err
 		}
 		var wireResp customLlmWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = customLlmFromWire(&wireResp)
@@ -401,6 +405,8 @@ func (c *internalClient) UpdateCustomLlm(ctx context.Context, req UpdateCustomLl
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Id = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err
@@ -443,7 +449,7 @@ func (c *internalClient) UpdateCustomLlm(ctx context.Context, req UpdateCustomLl
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -452,7 +458,7 @@ func (c *internalClient) UpdateCustomLlm(ctx context.Context, req UpdateCustomLl
 			return err
 		}
 		var wireResp customLlmWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = customLlmFromWire(&wireResp)

@@ -142,7 +142,7 @@ func (c *internalClient) CreateTable(ctx context.Context, req CreateTableRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -151,7 +151,7 @@ func (c *internalClient) CreateTable(ctx context.Context, req CreateTableRequest
 			return err
 		}
 		var wireResp tableInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = tableInfoFromWire(&wireResp)
@@ -220,7 +220,7 @@ func (c *internalClient) CreateTableConstraint(ctx context.Context, req CreateTa
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -229,7 +229,7 @@ func (c *internalClient) CreateTableConstraint(ctx context.Context, req CreateTa
 			return err
 		}
 		var wireResp tableConstraintWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = tableConstraintFromWire(&wireResp)
@@ -435,7 +435,7 @@ func (c *internalClient) GetTable(ctx context.Context, req GetTableRequest, opts
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -444,7 +444,7 @@ func (c *internalClient) GetTable(ctx context.Context, req GetTableRequest, opts
 			return err
 		}
 		var wireResp tableInfoWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = tableInfoFromWire(&wireResp)
@@ -528,7 +528,7 @@ func (c *internalClient) ListTableSummaries(ctx context.Context, req ListTableSu
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -537,7 +537,7 @@ func (c *internalClient) ListTableSummaries(ctx context.Context, req ListTableSu
 			return err
 		}
 		var wireResp listTableSummariesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listTableSummariesResponseFromWire(&wireResp)
@@ -672,7 +672,7 @@ func (c *internalClient) ListTables(ctx context.Context, req ListTablesRequest, 
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -681,7 +681,7 @@ func (c *internalClient) ListTables(ctx context.Context, req ListTablesRequest, 
 			return err
 		}
 		var wireResp listTablesResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = listTablesResponseFromWire(&wireResp)
@@ -783,7 +783,7 @@ func (c *internalClient) TableExists(ctx context.Context, req TableExistsRequest
 			return err
 		}
 
-		respBody, respHeader, err := executeHTTPCall(httpCallOptions{
+		respBody, _, err := executeHTTPCall(httpCallOptions{
 			req:    httpReq,
 			client: c.httpClient,
 			logger: c.logger,
@@ -792,7 +792,7 @@ func (c *internalClient) TableExists(ctx context.Context, req TableExistsRequest
 			return err
 		}
 		var wireResp tableExistsResponseWire
-		if err := decodeJSONResponse(respBody, respHeader, &wireResp); err != nil {
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
 			return err
 		}
 		resp, err = tableExistsResponseFromWire(&wireResp)
@@ -818,6 +818,8 @@ func (c *internalClient) UpdateTable(ctx context.Context, req UpdateTableRequest
 	if err != nil {
 		return nil, err
 	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.FullNameArg = nil
 	body, err := json.Marshal(wireReq)
 	if err != nil {
 		return nil, err

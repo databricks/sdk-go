@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.22.0 (2026-12-16)
+
+### API Changes
+* Add `RepairRequests` field for [v2.StartUpdateRequest](https://pkg.go.dev/github.com/databricks/sdk-go/pipelines/v2#StartUpdateRequest).
+
 ## Release v0.21.0 (2026-12-14)
 
 ### API Changes
