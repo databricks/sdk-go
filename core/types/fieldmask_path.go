@@ -6,9 +6,6 @@ import (
 )
 
 func normalizeFieldMaskPaths(paths []string) string {
-	if slices.Contains(paths, "*") {
-		return "*"
-	}
 	paths = slices.Clone(paths)
 	slices.Sort(paths)
 	paths = slices.Compact(paths)

@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.32.0 (2026-12-17)
+
+### API Changes
+* Add `RefreshCutoffOffset` field for [v1.SawtoothWindow](https://pkg.go.dev/github.com/databricks/sdk-go/features/v1#SawtoothWindow).
+
 ## Release v0.31.0 (2026-12-16)
 
 ### API Changes

@@ -134,6 +134,20 @@ const (
 	ThroughputChangeRequestState_ChangeAdjusted ThroughputChangeRequestState = "CHANGE_ADJUSTED"
 )
 
+// Status code categorizing an advisory warning surfaced on an AI Search
+// endpoint.
+type WarningStatusCode string
+
+const (
+	WarningStatusCode_Unspecified WarningStatusCode = ""
+	// At least one index on the endpoint is a Delta Sync index whose embeddings are
+	// computed by a model serving endpoint.
+	WarningStatusCode_EndpointHasManagedIndex WarningStatusCode = "ENDPOINT_HAS_MANAGED_INDEX"
+	// At least one index on the endpoint cannot be queried through the
+	// network-optimized route, so its queries take a route with lower throughput.
+	WarningStatusCode_EndpointHasIndexWithoutOptimizedRoute WarningStatusCode = "ENDPOINT_HAS_INDEX_WITHOUT_OPTIMIZED_ROUTE"
+)
+
 // Reason an in-progress scaling change is delayed.
 type EndpointScalingInfo_DelayReason string
 
@@ -442,6 +456,11 @@ type Endpoint struct {
 	// Best-effort; the system does not guarantee this QPS will be achieved.
 	// Responses report the requested value in `scaling_info.requested_target_qps`.
 	TargetQps *int `fieldmask:"target_qps"`
+	// Advisory warnings about the endpoint's indexes that can limit its query
+	// throughput, covering only the indexes the caller can access. Returned only by
+	// `GetEndpoint`, and only for a Standard endpoint with a Target QPS set. Can be
+	// empty.
+	Warnings []EndpointWarning `fieldmask:"warnings"`
 	// Guidance for this endpoint: the guidance types that can apply to it and when
 	// Target QPS was last changed. Returned by `GetEndpoint` and `UpdateEndpoint`
 	// when endpoint guidance is available in the workspace; unset otherwise.
@@ -568,6 +587,19 @@ type EndpointThroughputInfo struct {
 	RequestedNumReplicas *int `fieldmask:"requested_num_replicas"`
 	// The current number of replicas allocated to the endpoint
 	CurrentNumReplicas *int `fieldmask:"current_num_replicas"`
+}
+
+// Advisory warning about an AI Search endpoint: a non-fatal condition that can
+// limit the endpoint's query throughput, such as an index that can't use the
+// network-optimized query route..
+type EndpointWarning struct {
+	// Status code categorizing the warning.
+	StatusCode WarningStatusCode
+	// Human-readable detail about the warning, when available.
+	Message *string
+	// Full names of the indexes the warning applies to, limited to indexes the
+	// caller can access.
+	IndexNames []string
 }
 
 // Facet aggregation rows returned by a query..

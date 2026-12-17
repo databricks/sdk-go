@@ -1,8 +1,10 @@
 package types
 
 import (
+	"errors"
 	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 )
 
@@ -19,6 +21,11 @@ func resolveFieldMaskPaths(root reflect.Type, paths []string) ([]string, error) 
 			return nil, fmt.Errorf("invalid field mask path %q: %w", path, err)
 		}
 		resolved = append(resolved, fieldPath)
+	}
+	// Servers refuse such a mask, and dropping the other paths would turn it into a
+	// full replacement.
+	if len(resolved) > 1 && slices.Contains(resolved, "*") {
+		return nil, errors.New(`invalid field mask: path "*" cannot be combined with other paths`)
 	}
 	return resolved, nil
 }

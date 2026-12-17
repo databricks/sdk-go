@@ -582,8 +582,6 @@ type contentLibraryRuleWire struct {
 	ParserIds         []string                        `json:"parser_ids,omitempty"`
 	Template          *contentLibraryRuleTemplateWire `json:"template,omitempty"`
 	MitreTechniques   []string                        `json:"mitre_techniques,omitempty"`
-	Revision          *int                            `json:"revision,omitempty"`
-	ReleaseNotes      *string                         `json:"release_notes,omitempty"`
 }
 
 func contentLibraryRuleToWire(v *ContentLibraryRule) (*contentLibraryRuleWire, error) {
@@ -606,8 +604,6 @@ func contentLibraryRuleToWire(v *ContentLibraryRule) (*contentLibraryRuleWire, e
 		ParserIds:         v.ParserIds,
 		Template:          templateWireValue,
 		MitreTechniques:   v.MitreTechniques,
-		Revision:          v.Revision,
-		ReleaseNotes:      v.ReleaseNotes,
 	}, nil
 }
 
@@ -631,8 +627,6 @@ func contentLibraryRuleFromWire(w *contentLibraryRuleWire) (*ContentLibraryRule,
 		ParserIds:         w.ParserIds,
 		Template:          templatePublicValue,
 		MitreTechniques:   w.MitreTechniques,
-		Revision:          w.Revision,
-		ReleaseNotes:      w.ReleaseNotes,
 	}, nil
 }
 

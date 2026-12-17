@@ -462,6 +462,19 @@ const (
 	SdpSourceState_Error SdpSourceState = "ERROR"
 )
 
+// Execution phase of a backfill.
+type BackfillOperationMetadata_Phase string
+
+const (
+	BackfillOperationMetadata_Phase_Unspecified BackfillOperationMetadata_Phase = ""
+	// Refreshing upstream pipelines before computing feature values.
+	BackfillOperationMetadata_Phase_RefreshingUpstream BackfillOperationMetadata_Phase = "REFRESHING_UPSTREAM"
+	// Computing and writing offline feature values.
+	BackfillOperationMetadata_Phase_WritingOffline BackfillOperationMetadata_Phase = "WRITING_OFFLINE"
+	// Publishing updated feature values to online tables.
+	BackfillOperationMetadata_Phase_PublishingOnline BackfillOperationMetadata_Phase = "PUBLISHING_ONLINE"
+)
+
 // Lifecycle state of a backfill.
 type BackfillOperationMetadata_State string
 
@@ -866,6 +879,19 @@ type AvgFunction struct {
 	Input *string `fieldmask:"input"`
 }
 
+// Backfill state of a range of output dates..
+type BackfillDateRangeStatus struct {
+	// Output dates, not source data. Unlike in a request, an unset start or end
+	// means that side is unbounded.
+	DateRange *BackfillRange
+	// Backfill state of these dates: PENDING (not finished yet, including in
+	// progress), SUCCEEDED, FAILED or CANCELLED. Ranges never use RUNNING.
+	State BackfillOperationMetadata_State
+	// For PENDING and CANCELLED ranges, the earliest phase that still has pending
+	// work; for FAILED, the phase it failed in. Unset for SUCCEEDED.
+	Phase BackfillOperationMetadata_Phase
+}
+
 type BackfillFeaturesRequest struct {
 	// Full names of the features to backfill. All features must share the same
 	// interval between values and the same offset. The interval is the
@@ -905,6 +931,26 @@ type BackfillOperationMetadata struct {
 	BackfillRanges []BackfillRange
 	// Current state of the backfill.
 	State BackfillOperationMetadata_State
+	// One entry per requested feature (feature_full_names). Empty when no requested
+	// feature has offline output (e.g. a column-selection-only backfill).
+	FeatureStatuses []FeatureBackfillStatus
+	// The phase the backfill is in now. Unset when the backfill isn't running or
+	// when feature_statuses is empty.
+	Phase BackfillOperationMetadata_Phase
+	// When the backfill last recorded progress. Unset before the first progress
+	// report or when feature_statuses is empty.
+	LastProgressTime *types.Time
+	// Overall completion percentage across all features, from 0 to 100: 0 before it
+	// starts, 100 once SUCCEEDED, and the share finished once FAILED or CANCELLED.
+	// Unset when feature_statuses is empty or the total amount of work is unknown.
+	PercentComplete *float64
+	// Estimated completion time of offline feature computation. Unset before any
+	// progress is made, after offline computation finishes, once the backfill ends,
+	// or when feature_statuses is empty or the total amount of work is unknown.
+	EstimatedEndTime *types.Time
+	// Rows written to offline tables so far, summed over all offline table writes.
+	// Unset until an offline write succeeds or when feature_statuses is empty.
+	OfflineRowsWritten *int64
 }
 
 // A time range of source data for a backfill. The range is aligned outward to
@@ -1379,6 +1425,17 @@ func (*Feature_OutputDataType_OutputTypeText) isFeature_OutputDataType() {}
 
 type featureOutputDataTypeFieldMaskMetadata struct {
 	*Feature_OutputDataType_OutputTypeText
+}
+
+// Backfill status of one requested feature..
+type FeatureBackfillStatus struct {
+	// Full name of the feature.
+	FeatureFullName *string
+	// Status of each output date range, covering each requested range plus one
+	// window after its end; adjacent ranges with the same state and phase are
+	// merged. Failed ranges appear while the backfill is still running and turn
+	// SUCCEEDED if a retry succeeds; empty for column-selection features.
+	DateStatuses []BackfillDateRangeStatus
 }
 
 // A Python UDF that computes a feature..
@@ -2714,6 +2771,11 @@ type SawtoothWindow struct {
 	// read. Features created before this field existed report their step_duration,
 	// or 24 hours when that is unset.
 	EffectiveStepDuration *types.Duration `fieldmask:"effective_step_duration"`
+	// When serving switches to a step's batch value, relative to the start of that
+	// step; before then it serves the previous step's. Resolved from
+	// effective_step_duration on every read: 18 hours for a 24-hour step. Training
+	// sets use it to match serving.
+	RefreshCutoffOffset *types.Duration `fieldmask:"refresh_cutoff_offset"`
 }
 
 type SchemaConfig struct {

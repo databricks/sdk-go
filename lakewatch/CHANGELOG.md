@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.14.0 (2026-12-17)
+
+### API Changes
+* [Breaking] Remove `Revision` and `ReleaseNotes` fields for [v1.ContentLibraryRule](https://pkg.go.dev/github.com/databricks/sdk-go/lakewatch/v1#ContentLibraryRule).
+
 ## Release v0.13.0 (2026-12-16)
 
 ### API Changes
