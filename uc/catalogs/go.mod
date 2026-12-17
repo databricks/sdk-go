@@ -9,9 +9,9 @@ replace github.com/databricks/sdk-go/core => ../../core
 replace github.com/databricks/sdk-go/options => ../../options
 
 require (
-	github.com/databricks/sdk-go/auth v0.5.0
-	github.com/databricks/sdk-go/core v0.4.0
-	github.com/databricks/sdk-go/options v0.6.0
+	github.com/databricks/sdk-go/auth v0.6.0
+	github.com/databricks/sdk-go/core v0.5.0
+	github.com/databricks/sdk-go/options v0.7.0
 )
 
 require (

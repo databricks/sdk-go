@@ -47,6 +47,8 @@ type fieldMaskBook struct {
 	_           [0]fieldMaskBookEditionMetadata `fieldmask_oneof:"Edition"`
 }
 
+const fieldMaskWildcardCombinedError = `invalid field mask: path "*" cannot be combined with other paths`
+
 func TestNewFieldMask(t *testing.T) {
 	testCases := []struct {
 		name    string
@@ -88,9 +90,15 @@ func TestNewFieldMask(t *testing.T) {
 		},
 		{name: "wildcard", paths: []string{"*"}, want: "*"},
 		{
-			name:  "wildcard subsumes other paths",
-			paths: []string{"title", "*", "printed_edition.printer"},
-			want:  "*",
+			name:    "wildcard beside other paths",
+			paths:   []string{"title", "*", "printed_edition.printer"},
+			wantErr: fieldMaskWildcardCombinedError,
+		},
+		{name: "repeated wildcard", paths: []string{"*", "*"}, wantErr: fieldMaskWildcardCombinedError},
+		{
+			name:    "wildcard segment",
+			paths:   []string{"related_book.*"},
+			wantErr: `invalid field mask path "related_book.*": wildcard "*" must be the entire path`,
 		},
 		{
 			name:    "bare oneof group",
@@ -123,7 +131,7 @@ func TestNewFieldMask(t *testing.T) {
 			wantErr: `invalid field mask path "printed_edition.missing": field "missing" does not exist`,
 		},
 		{
-			name:    "validate before wildcard subsumption",
+			name:    "wildcard beside missing field",
 			paths:   []string{"*", "missing"},
 			wantErr: `invalid field mask path "missing": field "missing" does not exist`,
 		},
@@ -146,6 +154,41 @@ func TestNewFieldMask(t *testing.T) {
 			}
 			if got := mask.String(); got != testCase.want {
 				t.Errorf("NewFieldMask(%q).String() = %q, want %q", testCase.paths, got, testCase.want)
+			}
+		})
+	}
+}
+
+func TestFieldMask_UnmarshalJSON(t *testing.T) {
+	testCases := []struct {
+		name    string
+		data    string
+		want    string
+		wantErr string
+	}{
+		{name: "empty string", data: `""`, want: ""},
+		{name: "wildcard", data: `"*"`, want: "*"},
+		{name: "wildcard beside other path", data: `"*,title"`, wantErr: fieldMaskWildcardCombinedError},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			var mask types.FieldMask[fieldMaskBook]
+			err := json.Unmarshal([]byte(testCase.data), &mask)
+			if testCase.wantErr != "" {
+				if err == nil {
+					t.Fatalf("json.Unmarshal(%s) = %q, want error %q", testCase.data, mask.String(), testCase.wantErr)
+				}
+				if got := err.Error(); got != testCase.wantErr {
+					t.Errorf("json.Unmarshal(%s) error = %q, want %q", testCase.data, got, testCase.wantErr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("json.Unmarshal(%s) returned error: %v", testCase.data, err)
+			}
+			if got := mask.String(); got != testCase.want {
+				t.Errorf("json.Unmarshal(%s) String() = %q, want %q", testCase.data, got, testCase.want)
 			}
 		})
 	}

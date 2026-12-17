@@ -492,6 +492,19 @@ const (
 	AccountIpAccessListType_IpAccessListType_Block AccountIpAccessListType_IpAccessListType = "BLOCK"
 )
 
+// Controls ingress and egress together; rules apply only in restricted mode.
+type CrossWorkspacePolicy_RestrictionMode string
+
+const (
+	CrossWorkspacePolicy_RestrictionMode_Unspecified CrossWorkspacePolicy_RestrictionMode = ""
+	// Allows cross-workspace traffic, subject to the other workspace's controls.
+	CrossWorkspacePolicy_RestrictionMode_FullAccess CrossWorkspacePolicy_RestrictionMode = "FULL_ACCESS"
+	// Allows only traffic matched by allow rules and not by ingress deny rules.
+	CrossWorkspacePolicy_RestrictionMode_RestrictedAccess CrossWorkspacePolicy_RestrictionMode = "RESTRICTED_ACCESS"
+	// Preserves legacy ingress checks and internet-derived egress behavior.
+	CrossWorkspacePolicy_RestrictionMode_CompatibilityMode CrossWorkspacePolicy_RestrictionMode = "COMPATIBILITY_MODE"
+)
+
 type EgressNetworkPolicy_NetworkAccessPolicy_InternetDestination_InternetDestinationType string
 
 const (
@@ -796,6 +809,8 @@ type AccountNetworkPolicy struct {
 	// request is allowed by the ingress policy. When this field is set, the policy
 	// will be evaluated and emit logs only without blocking requests.
 	IngressDryRun *IngressNetworkPolicy
+	// Access between workspaces, controlled independently from internet access.
+	CrossWorkspacePolicy *CrossWorkspacePolicy
 }
 
 // Databricks Error that is returned by all Databricks APIs..
@@ -1078,6 +1093,112 @@ type CreateVpcEndpointRequest_VpcEndpointInfo_GcpVpcEndpointInfo struct {
 }
 
 func (*CreateVpcEndpointRequest_VpcEndpointInfo_GcpVpcEndpointInfo) isCreateVpcEndpointRequest_VpcEndpointInfo() {
+}
+
+// Cross-workspace controls for the workspaces bound to this account network
+// policy..
+type CrossWorkspacePolicy struct {
+	// One mode for ingress and egress. Absent or unspecified means compatibility
+	// mode.
+	RestrictionMode CrossWorkspacePolicy_RestrictionMode
+	// Evaluated in restricted mode; compatibility permits only its backfilled
+	// egress rule.
+	AllowRules []CrossWorkspacePolicy_CrossWorkspaceRule
+	// Evaluated at ingress only, before allow rules.
+	DenyRules []CrossWorkspacePolicy_CrossWorkspaceRule
+}
+
+// Matches a directed source-to-destination relationship with optional ingress
+// constraints..
+type CrossWorkspacePolicy_CrossWorkspaceRule struct {
+	// Source workspaces to which the rule applies.
+	SourceWorkspaces *CrossWorkspacePolicy_SourceWorkspaces
+	// Destination workspaces to which the rule applies.
+	DestinationWorkspaces *CrossWorkspacePolicy_DestinationWorkspaces
+	// API constraint, evaluated only at ingress.
+	DestinationScope *IngressNetworkPolicy_RequestDestination
+	// Principal constraint, evaluated only at ingress.
+	Authentication *IngressNetworkPolicy_Authentication
+	// Optional label identifying the rule in policy logs.
+	Label *string
+}
+
+// Selects the destination workspaces matched by a rule..
+type CrossWorkspacePolicy_DestinationWorkspaces struct {
+	Destination isCrossWorkspacePolicy_DestinationWorkspaces_Destination
+}
+
+type isCrossWorkspacePolicy_DestinationWorkspaces_Destination interface {
+	isCrossWorkspacePolicy_DestinationWorkspaces_Destination()
+}
+
+// CrossWorkspacePolicy_DestinationWorkspaces_Destination_AllWorkspaces selects AllWorkspaces for CrossWorkspacePolicy_DestinationWorkspaces.Destination.
+// Match all destination workspaces. Must be true when selected.
+type CrossWorkspacePolicy_DestinationWorkspaces_Destination_AllWorkspaces struct {
+	AllWorkspaces bool
+}
+
+func (*CrossWorkspacePolicy_DestinationWorkspaces_Destination_AllWorkspaces) isCrossWorkspacePolicy_DestinationWorkspaces_Destination() {
+}
+
+// CrossWorkspacePolicy_DestinationWorkspaces_Destination_SelectedWorkspaces selects SelectedWorkspaces for CrossWorkspacePolicy_DestinationWorkspaces.Destination.
+// Match an explicit list of destination workspaces.
+type CrossWorkspacePolicy_DestinationWorkspaces_Destination_SelectedWorkspaces struct {
+	SelectedWorkspaces CrossWorkspacePolicy_WorkspaceIdList
+}
+
+func (*CrossWorkspacePolicy_DestinationWorkspaces_Destination_SelectedWorkspaces) isCrossWorkspacePolicy_DestinationWorkspaces_Destination() {
+}
+
+// CrossWorkspacePolicy_DestinationWorkspaces_Destination_AttachedWorkspaces selects AttachedWorkspaces for CrossWorkspacePolicy_DestinationWorkspaces.Destination.
+// Match workspaces currently bound to this policy. Must be true when selected.
+type CrossWorkspacePolicy_DestinationWorkspaces_Destination_AttachedWorkspaces struct {
+	AttachedWorkspaces bool
+}
+
+func (*CrossWorkspacePolicy_DestinationWorkspaces_Destination_AttachedWorkspaces) isCrossWorkspacePolicy_DestinationWorkspaces_Destination() {
+}
+
+// Selects the source workspaces matched by a rule..
+type CrossWorkspacePolicy_SourceWorkspaces struct {
+	Source isCrossWorkspacePolicy_SourceWorkspaces_Source
+}
+
+type isCrossWorkspacePolicy_SourceWorkspaces_Source interface {
+	isCrossWorkspacePolicy_SourceWorkspaces_Source()
+}
+
+// CrossWorkspacePolicy_SourceWorkspaces_Source_AllWorkspaces selects AllWorkspaces for CrossWorkspacePolicy_SourceWorkspaces.Source.
+// Match all source workspaces. Must be true when selected.
+type CrossWorkspacePolicy_SourceWorkspaces_Source_AllWorkspaces struct {
+	AllWorkspaces bool
+}
+
+func (*CrossWorkspacePolicy_SourceWorkspaces_Source_AllWorkspaces) isCrossWorkspacePolicy_SourceWorkspaces_Source() {
+}
+
+// CrossWorkspacePolicy_SourceWorkspaces_Source_SelectedWorkspaces selects SelectedWorkspaces for CrossWorkspacePolicy_SourceWorkspaces.Source.
+// Match an explicit list of source workspaces.
+type CrossWorkspacePolicy_SourceWorkspaces_Source_SelectedWorkspaces struct {
+	SelectedWorkspaces CrossWorkspacePolicy_WorkspaceIdList
+}
+
+func (*CrossWorkspacePolicy_SourceWorkspaces_Source_SelectedWorkspaces) isCrossWorkspacePolicy_SourceWorkspaces_Source() {
+}
+
+// CrossWorkspacePolicy_SourceWorkspaces_Source_AttachedWorkspaces selects AttachedWorkspaces for CrossWorkspacePolicy_SourceWorkspaces.Source.
+// Match workspaces currently bound to this policy. Must be true when selected.
+type CrossWorkspacePolicy_SourceWorkspaces_Source_AttachedWorkspaces struct {
+	AttachedWorkspaces bool
+}
+
+func (*CrossWorkspacePolicy_SourceWorkspaces_Source_AttachedWorkspaces) isCrossWorkspacePolicy_SourceWorkspaces_Source() {
+}
+
+// An explicit list of workspace IDs selected by a rule..
+type CrossWorkspacePolicy_WorkspaceIdList struct {
+	// Workspace IDs selected by this rule.
+	WorkspaceIds []int64
 }
 
 type CustomerFacingNetworkConnectivityConfigEgressConfig struct {

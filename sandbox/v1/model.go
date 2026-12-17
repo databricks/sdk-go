@@ -8,17 +8,16 @@ import (
 	"github.com/databricks/sdk-go/core/types"
 )
 
-// Terminal status of a unary command execution.
+// Terminal status of a command execution.
 type ExecuteCommandStatus string
 
 const (
 	ExecuteCommandStatus_Unspecified ExecuteCommandStatus = ""
-	// The command ran to completion; `exit_code` is populated.
+	// The command exited normally, including with a nonzero exit code.
 	ExecuteCommandStatus_ExecuteCommandStatusCompleted ExecuteCommandStatus = "EXECUTE_COMMAND_STATUS_COMPLETED"
-	// The command was terminated because `timeout` elapsed.
+	// The command exceeded execution_timeout.
 	ExecuteCommandStatus_ExecuteCommandStatusTimedOut ExecuteCommandStatus = "EXECUTE_COMMAND_STATUS_TIMED_OUT"
-	// The command failed to start or was terminated without a normal exit;
-	// `exit_code` is unset.
+	// The command failed to start or terminated without a normal exit.
 	ExecuteCommandStatus_ExecuteCommandStatusFailed ExecuteCommandStatus = "EXECUTE_COMMAND_STATUS_FAILED"
 )
 
@@ -188,23 +187,27 @@ type ExecuteCommandSyncRequest struct {
 	// Resource name of the sandbox to run the command in, in the form
 	// `sandboxes/{sandbox_id}`. Bound from the URL path.
 	Name *string
-	// Executable or command to run (e.g. `/bin/echo`, `python3`).
+	// Program to execute (e.g. `/bin/echo`).
 	Cmd *string
 	// Arguments passed to `cmd`.
 	Args []string
 	// Extra environment variables for the command's process, merged over the
 	// sandbox's default environment.
 	Envs map[string]string
-	// Maximum time to wait for the command to finish; expiration returns TIMED_OUT.
-	// Zero, negative or invalid durations are rejected with INVALID_ARGUMENT.
+	// Maximum execution duration. If omitted, the service default applies. The
+	// effective limit is bounded by the service maximum and the remaining API
+	// request budget minus response-processing headroom. Expiration returns
+	// TIMED_OUT and terminates the command. The execution limit is separate from
+	// transport deadlines and cleanup. Zero, negative or invalid durations are
+	// rejected with INVALID_ARGUMENT.
 	ExecutionTimeout *types.Duration
 }
 
 // Result of a completed unary command execution: captured output, exit code,
 // and terminal status..
 type ExecuteCommandSyncResponse struct {
-	// Process exit code. Unset when the process was terminated by a signal (e.g. on
-	// `TIMED_OUT`) or never started (`FAILED`) rather than exiting normally.
+	// Process exit code. Unset for signal termination (e.g. TIMED_OUT) or failure
+	// to start (FAILED).
 	ExitCode *int
 	// Terminal status of the command execution. Always set on a successful
 	// response; never `EXECUTE_COMMAND_STATUS_UNSPECIFIED`.
@@ -214,10 +217,10 @@ type ExecuteCommandSyncResponse struct {
 	Stdout *string
 	// Captured standard error, with the same UTF-8 semantics as `stdout`.
 	Stderr *string
-	// Daemon-generated identifier for this command execution, for correlation (for
-	// example in `ListCommands`).
+	// Identifier for this execution, for correlation (for example in ListCommands).
 	CommandId *string
-	// True when stdout or stderr exceeded its independent 512 KiB capture cap.
+	// True if any output was omitted. Stdout and stderr each retain at most 512
+	// KiB, independently.
 	Truncated *bool
 }
 

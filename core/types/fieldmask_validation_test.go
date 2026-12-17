@@ -220,6 +220,14 @@ func TestResolveFieldMaskPaths(t *testing.T) {
 			want:  []string{"*"},
 		},
 		{
+			name: "wildcard beside other path",
+			root: reflect.TypeOf(struct {
+				Name string `fieldmask:"name"`
+			}{}),
+			paths:   []string{"*", "name"},
+			wantErr: `invalid field mask: path "*" cannot be combined with other paths`,
+		},
+		{
 			name: "wildcard path segment",
 			root: reflect.TypeOf(struct {
 				Child struct {

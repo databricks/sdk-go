@@ -17902,6 +17902,7 @@ type triggerConfigurationWire struct {
 	Model         *modelTriggerConfigurationWire         `json:"model,omitempty"`
 	JobCompletion *jobCompletionTriggerConfigurationWire `json:"job_completion,omitempty"`
 	SqlCondition  *sqlConditionConfigurationWire         `json:"sql_condition,omitempty"`
+	Overrides     *triggerConfiguration_OverridesWire    `json:"overrides,omitempty"`
 }
 
 func triggerConfigurationToWire(v *TriggerConfiguration) (*triggerConfigurationWire, error) {
@@ -17940,6 +17941,10 @@ func triggerConfigurationToWire(v *TriggerConfiguration) (*triggerConfigurationW
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "TriggerConfiguration.SqlCondition", err)
 	}
+	overridesWireValue, err := triggerConfiguration_OverridesToWire(v.Overrides)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "TriggerConfiguration.Overrides", err)
+	}
 	return &triggerConfigurationWire{
 		PauseStatus:   v.PauseStatus,
 		Periodic:      periodicWireValue,
@@ -17950,6 +17955,7 @@ func triggerConfigurationToWire(v *TriggerConfiguration) (*triggerConfigurationW
 		Model:         modelWireValue,
 		JobCompletion: jobCompletionWireValue,
 		SqlCondition:  sqlConditionWireValue,
+		Overrides:     overridesWireValue,
 	}, nil
 }
 
@@ -17989,6 +17995,10 @@ func triggerConfigurationFromWire(w *triggerConfigurationWire) (*TriggerConfigur
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "TriggerConfiguration.SqlCondition", err)
 	}
+	overridesPublicValue, err := triggerConfiguration_OverridesFromWire(w.Overrides)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "TriggerConfiguration.Overrides", err)
+	}
 	return &TriggerConfiguration{
 		PauseStatus:   w.PauseStatus,
 		Periodic:      periodicPublicValue,
@@ -17999,6 +18009,7 @@ func triggerConfigurationFromWire(w *triggerConfigurationWire) (*TriggerConfigur
 		Model:         modelPublicValue,
 		JobCompletion: jobCompletionPublicValue,
 		SqlCondition:  sqlConditionPublicValue,
+		Overrides:     overridesPublicValue,
 	}, nil
 }
 
@@ -18019,6 +18030,52 @@ func (v *TriggerConfiguration) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := triggerConfigurationFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type triggerConfiguration_OverridesWire struct {
+	JobParameters map[string]string `json:"job_parameters,omitempty"`
+}
+
+func triggerConfiguration_OverridesToWire(v *TriggerConfiguration_Overrides) (*triggerConfiguration_OverridesWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &triggerConfiguration_OverridesWire{
+		JobParameters: v.JobParameters,
+	}, nil
+}
+
+func triggerConfiguration_OverridesFromWire(w *triggerConfiguration_OverridesWire) (*TriggerConfiguration_Overrides, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &TriggerConfiguration_Overrides{
+		JobParameters: w.JobParameters,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v TriggerConfiguration_Overrides) MarshalJSON() ([]byte, error) {
+	w, err := triggerConfiguration_OverridesToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *TriggerConfiguration_Overrides) UnmarshalJSON(data []byte) error {
+	var w triggerConfiguration_OverridesWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := triggerConfiguration_OverridesFromWire(&w)
 	if err != nil {
 		return err
 	}

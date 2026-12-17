@@ -4082,6 +4082,55 @@ func (v *Operation) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type rollbackAppDeploymentRequestWire struct {
+	Name         *string `json:"name,omitempty"`
+	DeploymentId *string `json:"deployment_id,omitempty"`
+}
+
+func rollbackAppDeploymentRequestToWire(v *RollbackAppDeploymentRequest) (*rollbackAppDeploymentRequestWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &rollbackAppDeploymentRequestWire{
+		Name:         v.Name,
+		DeploymentId: v.DeploymentId,
+	}, nil
+}
+
+func rollbackAppDeploymentRequestFromWire(w *rollbackAppDeploymentRequestWire) (*RollbackAppDeploymentRequest, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &RollbackAppDeploymentRequest{
+		Name:         w.Name,
+		DeploymentId: w.DeploymentId,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v RollbackAppDeploymentRequest) MarshalJSON() ([]byte, error) {
+	w, err := rollbackAppDeploymentRequestToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *RollbackAppDeploymentRequest) UnmarshalJSON(data []byte) error {
+	var w rollbackAppDeploymentRequestWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := rollbackAppDeploymentRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type spaceWire struct {
 	Name                     *string           `json:"name,omitempty"`
 	Description              *string           `json:"description,omitempty"`

@@ -2167,6 +2167,192 @@ func (c *internalClient) ListSpacesIter(ctx context.Context, req ListSpacesReque
 	}
 }
 
+// Rolls back an app to a previously succeeded deployment. For
+// scalable/container apps this relaunches the image the target deployment
+// already built, skipping the source download and build phases, so a rollback
+// is significantly faster than a fresh deployment.
+func (c *internalClient) rollbackAppDeploymentBase(ctx context.Context, req RollbackAppDeploymentRequest, opts ...call.Option) (*AppDeployment, error) {
+	wireReq, err := rollbackAppDeploymentRequestToWire(&req)
+	if err != nil {
+		return nil, err
+	}
+	// A body of "*" leaves out the fields that the path holds.
+	wireReq.Name = nil
+	body, err := json.Marshal(wireReq)
+	if err != nil {
+		return nil, err
+	}
+
+	headers := http.Header{}
+	headers.Set("Content-Type", "application/json")
+	if c.workspaceID != "" {
+		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
+	}
+
+	baseURL, err := url.Parse(c.host)
+	if err != nil {
+		return nil, err
+	}
+	pb := pathBuilder{}
+	pb.literal("/api/2.0/apps/")
+	if req.Name == nil {
+		return nil, fmt.Errorf("path parameter %q is required", "name")
+	}
+	pb.singleSegment(*req.Name)
+	pb.literal("/rollback")
+	baseURL.Path, baseURL.RawPath = pb.build()
+	queryParams := url.Values{}
+	baseURL.RawQuery = queryParams.Encode()
+	urlStr := baseURL.String()
+
+	var resp *AppDeployment
+
+	call := func(ctx context.Context) error {
+		httpReq, err := newHTTPRequest(ctx, httpRequestOptions{
+			Method:      "POST",
+			URL:         urlStr,
+			Credentials: c.credentials,
+			UserAgent:   c.userAgent,
+			Headers:     headers,
+			Body:        bytes.NewBuffer(body),
+		})
+		if err != nil {
+			return err
+		}
+
+		respBody, _, err := executeHTTPCall(httpCallOptions{
+			req:    httpReq,
+			client: c.httpClient,
+			logger: c.logger,
+		})
+		if err != nil {
+			return err
+		}
+		var wireResp appDeploymentWire
+		if err := decodeJSONResponse(respBody, &wireResp); err != nil {
+			return err
+		}
+		resp, err = appDeploymentFromWire(&wireResp)
+		if err != nil {
+			return err
+		}
+		return nil
+	}
+
+	if err := c.executeCall(ctx, call, opts); err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// Rolls back an app to a previously succeeded deployment. For
+// scalable/container apps this relaunches the image the target deployment
+// already built, skipping the source download and build phases, so a rollback
+// is significantly faster than a fresh deployment.
+func (c *internalClient) RollbackAppDeployment(ctx context.Context, req RollbackAppDeploymentRequest, opts ...call.Option) (*RollbackAppDeploymentWaiter, error) {
+	if req.Name == nil {
+		return nil, fmt.Errorf("request field %q required for polling is missing", "Name")
+	}
+	capturedAppName := *req.Name
+	resp, err := c.rollbackAppDeploymentBase(ctx, req, opts...)
+	if err != nil {
+		return nil, err
+	}
+	if resp.DeploymentId == nil {
+		return nil, fmt.Errorf("response field %q required for polling is missing", "DeploymentId")
+	}
+	return &RollbackAppDeploymentWaiter{
+		poll:         c.GetAppDeployment,
+		deploymentId: *resp.DeploymentId,
+		appName:      capturedAppName,
+	}, nil
+}
+
+// RollbackAppDeploymentWaiter tracks the state of the operation started by RollbackAppDeployment.
+type RollbackAppDeploymentWaiter struct {
+	poll         func(context.Context, GetAppDeploymentRequest, ...call.Option) (*AppDeployment, error)
+	deploymentId string
+	appName      string
+}
+
+// GetDeploymentId returns the DeploymentId value used to identify the operation.
+func (w *RollbackAppDeploymentWaiter) GetDeploymentId() string {
+	return w.deploymentId
+}
+
+// GetAppName returns the AppName value used to identify the operation.
+func (w *RollbackAppDeploymentWaiter) GetAppName() string {
+	return w.appName
+}
+
+// Done polls once and reports whether the operation has reached a terminal state.
+func (w *RollbackAppDeploymentWaiter) Done(ctx context.Context, opts ...call.Option) (bool, error) {
+	pollResp, err := w.poll(ctx, GetAppDeploymentRequest{
+		DeploymentId: &w.deploymentId,
+		AppName:      &w.appName,
+	}, opts...)
+	if err != nil {
+		return false, err
+	}
+	if pollResp == nil {
+		return false, fmt.Errorf("response is missing")
+	}
+	if pollResp.Status == nil {
+		return false, fmt.Errorf("response field %q required for polling is missing", "Status")
+	}
+	status := pollResp.Status.State
+	if status == "" {
+		return false, fmt.Errorf("response missing required status field")
+	}
+	switch status {
+	case AppDeployment_State_Succeeded, AppDeployment_State_Failed:
+		return true, nil
+	default:
+		return false, nil
+	}
+}
+
+// Wait polls until the operation reaches a terminal state.
+func (w *RollbackAppDeploymentWaiter) Wait(ctx context.Context, opts ...lro.Option) (*AppDeployment, error) {
+	var result *AppDeployment
+	poll := func(ctx context.Context) error {
+		pollResp, err := w.poll(ctx, GetAppDeploymentRequest{
+			DeploymentId: &w.deploymentId,
+			AppName:      &w.appName,
+		})
+		if err != nil {
+			return err
+		}
+		if pollResp == nil {
+			return fmt.Errorf("response is missing")
+		}
+		if pollResp.Status == nil {
+			return fmt.Errorf("response field %q required for polling is missing", "Status")
+		}
+		status := pollResp.Status.State
+		if status == "" {
+			return fmt.Errorf("response missing required status field")
+		}
+		switch status {
+		case AppDeployment_State_Succeeded:
+			result = pollResp
+			return nil
+		case AppDeployment_State_Failed:
+			message := "(no message)"
+			if pollResp.Status != nil && pollResp.Status.Message != nil {
+				message = fmt.Sprintf("%v", *pollResp.Status.Message)
+			}
+			return fmt.Errorf("terminal state %s: %s", status, message)
+		default:
+			return errOperationStillRunning
+		}
+	}
+	if err := executeWait(ctx, poll, opts...); err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
 // Start the last active deployment of the app in the workspace.
 func (c *internalClient) startAppBase(ctx context.Context, req StartAppRequest, opts ...call.Option) (*App, error) {
 	wireReq, err := startAppRequestToWire(&req)

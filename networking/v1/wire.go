@@ -201,11 +201,12 @@ func (v *AccountIpAccessListType) UnmarshalJSON(data []byte) error {
 }
 
 type accountNetworkPolicyWire struct {
-	NetworkPolicyId *string                   `json:"network_policy_id,omitempty"`
-	AccountId       *string                   `json:"account_id,omitempty"`
-	Egress          *egressNetworkPolicyWire  `json:"egress,omitempty"`
-	Ingress         *ingressNetworkPolicyWire `json:"ingress,omitempty"`
-	IngressDryRun   *ingressNetworkPolicyWire `json:"ingress_dry_run,omitempty"`
+	NetworkPolicyId      *string                   `json:"network_policy_id,omitempty"`
+	AccountId            *string                   `json:"account_id,omitempty"`
+	Egress               *egressNetworkPolicyWire  `json:"egress,omitempty"`
+	Ingress              *ingressNetworkPolicyWire `json:"ingress,omitempty"`
+	IngressDryRun        *ingressNetworkPolicyWire `json:"ingress_dry_run,omitempty"`
+	CrossWorkspacePolicy *crossWorkspacePolicyWire `json:"cross_workspace_policy,omitempty"`
 }
 
 func accountNetworkPolicyToWire(v *AccountNetworkPolicy) (*accountNetworkPolicyWire, error) {
@@ -224,12 +225,17 @@ func accountNetworkPolicyToWire(v *AccountNetworkPolicy) (*accountNetworkPolicyW
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "AccountNetworkPolicy.IngressDryRun", err)
 	}
+	crossWorkspacePolicyWireValue, err := crossWorkspacePolicyToWire(v.CrossWorkspacePolicy)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "AccountNetworkPolicy.CrossWorkspacePolicy", err)
+	}
 	return &accountNetworkPolicyWire{
-		NetworkPolicyId: v.NetworkPolicyId,
-		AccountId:       v.AccountId,
-		Egress:          egressWireValue,
-		Ingress:         ingressWireValue,
-		IngressDryRun:   ingressDryRunWireValue,
+		NetworkPolicyId:      v.NetworkPolicyId,
+		AccountId:            v.AccountId,
+		Egress:               egressWireValue,
+		Ingress:              ingressWireValue,
+		IngressDryRun:        ingressDryRunWireValue,
+		CrossWorkspacePolicy: crossWorkspacePolicyWireValue,
 	}, nil
 }
 
@@ -249,12 +255,17 @@ func accountNetworkPolicyFromWire(w *accountNetworkPolicyWire) (*AccountNetworkP
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "AccountNetworkPolicy.IngressDryRun", err)
 	}
+	crossWorkspacePolicyPublicValue, err := crossWorkspacePolicyFromWire(w.CrossWorkspacePolicy)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "AccountNetworkPolicy.CrossWorkspacePolicy", err)
+	}
 	return &AccountNetworkPolicy{
-		NetworkPolicyId: w.NetworkPolicyId,
-		AccountId:       w.AccountId,
-		Egress:          egressPublicValue,
-		Ingress:         ingressPublicValue,
-		IngressDryRun:   ingressDryRunPublicValue,
+		NetworkPolicyId:      w.NetworkPolicyId,
+		AccountId:            w.AccountId,
+		Egress:               egressPublicValue,
+		Ingress:              ingressPublicValue,
+		IngressDryRun:        ingressDryRunPublicValue,
+		CrossWorkspacePolicy: crossWorkspacePolicyPublicValue,
 	}, nil
 }
 
@@ -1411,6 +1422,418 @@ func (v *CreateVpcEndpointRequest) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := createVpcEndpointRequestFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type crossWorkspacePolicyWire struct {
+	RestrictionMode CrossWorkspacePolicy_RestrictionMode          `json:"restriction_mode,omitempty"`
+	AllowRules      []crossWorkspacePolicy_CrossWorkspaceRuleWire `json:"allow_rules,omitempty"`
+	DenyRules       []crossWorkspacePolicy_CrossWorkspaceRuleWire `json:"deny_rules,omitempty"`
+}
+
+func crossWorkspacePolicyToWire(v *CrossWorkspacePolicy) (*crossWorkspacePolicyWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	allowRulesWireValue, err := convertSlice(v.AllowRules, crossWorkspacePolicy_CrossWorkspaceRuleToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy.AllowRules", err)
+	}
+	denyRulesWireValue, err := convertSlice(v.DenyRules, crossWorkspacePolicy_CrossWorkspaceRuleToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy.DenyRules", err)
+	}
+	return &crossWorkspacePolicyWire{
+		RestrictionMode: v.RestrictionMode,
+		AllowRules:      allowRulesWireValue,
+		DenyRules:       denyRulesWireValue,
+	}, nil
+}
+
+func crossWorkspacePolicyFromWire(w *crossWorkspacePolicyWire) (*CrossWorkspacePolicy, error) {
+	if w == nil {
+		return nil, nil
+	}
+	allowRulesPublicValue, err := convertSlice(w.AllowRules, crossWorkspacePolicy_CrossWorkspaceRuleFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy.AllowRules", err)
+	}
+	denyRulesPublicValue, err := convertSlice(w.DenyRules, crossWorkspacePolicy_CrossWorkspaceRuleFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy.DenyRules", err)
+	}
+	return &CrossWorkspacePolicy{
+		RestrictionMode: w.RestrictionMode,
+		AllowRules:      allowRulesPublicValue,
+		DenyRules:       denyRulesPublicValue,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v CrossWorkspacePolicy) MarshalJSON() ([]byte, error) {
+	w, err := crossWorkspacePolicyToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *CrossWorkspacePolicy) UnmarshalJSON(data []byte) error {
+	var w crossWorkspacePolicyWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := crossWorkspacePolicyFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type crossWorkspacePolicy_CrossWorkspaceRuleWire struct {
+	SourceWorkspaces      *crossWorkspacePolicy_SourceWorkspacesWire      `json:"source_workspaces,omitempty"`
+	DestinationWorkspaces *crossWorkspacePolicy_DestinationWorkspacesWire `json:"destination_workspaces,omitempty"`
+	DestinationScope      *ingressNetworkPolicy_RequestDestinationWire    `json:"destination_scope,omitempty"`
+	Authentication        *ingressNetworkPolicy_AuthenticationWire        `json:"authentication,omitempty"`
+	Label                 *string                                         `json:"label,omitempty"`
+}
+
+func crossWorkspacePolicy_CrossWorkspaceRuleToWire(v *CrossWorkspacePolicy_CrossWorkspaceRule) (*crossWorkspacePolicy_CrossWorkspaceRuleWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	sourceWorkspacesWireValue, err := crossWorkspacePolicy_SourceWorkspacesToWire(v.SourceWorkspaces)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy_CrossWorkspaceRule.SourceWorkspaces", err)
+	}
+	destinationWorkspacesWireValue, err := crossWorkspacePolicy_DestinationWorkspacesToWire(v.DestinationWorkspaces)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy_CrossWorkspaceRule.DestinationWorkspaces", err)
+	}
+	destinationScopeWireValue, err := ingressNetworkPolicy_RequestDestinationToWire(v.DestinationScope)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy_CrossWorkspaceRule.DestinationScope", err)
+	}
+	authenticationWireValue, err := ingressNetworkPolicy_AuthenticationToWire(v.Authentication)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy_CrossWorkspaceRule.Authentication", err)
+	}
+	return &crossWorkspacePolicy_CrossWorkspaceRuleWire{
+		SourceWorkspaces:      sourceWorkspacesWireValue,
+		DestinationWorkspaces: destinationWorkspacesWireValue,
+		DestinationScope:      destinationScopeWireValue,
+		Authentication:        authenticationWireValue,
+		Label:                 v.Label,
+	}, nil
+}
+
+func crossWorkspacePolicy_CrossWorkspaceRuleFromWire(w *crossWorkspacePolicy_CrossWorkspaceRuleWire) (*CrossWorkspacePolicy_CrossWorkspaceRule, error) {
+	if w == nil {
+		return nil, nil
+	}
+	sourceWorkspacesPublicValue, err := crossWorkspacePolicy_SourceWorkspacesFromWire(w.SourceWorkspaces)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy_CrossWorkspaceRule.SourceWorkspaces", err)
+	}
+	destinationWorkspacesPublicValue, err := crossWorkspacePolicy_DestinationWorkspacesFromWire(w.DestinationWorkspaces)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy_CrossWorkspaceRule.DestinationWorkspaces", err)
+	}
+	destinationScopePublicValue, err := ingressNetworkPolicy_RequestDestinationFromWire(w.DestinationScope)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy_CrossWorkspaceRule.DestinationScope", err)
+	}
+	authenticationPublicValue, err := ingressNetworkPolicy_AuthenticationFromWire(w.Authentication)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy_CrossWorkspaceRule.Authentication", err)
+	}
+	return &CrossWorkspacePolicy_CrossWorkspaceRule{
+		SourceWorkspaces:      sourceWorkspacesPublicValue,
+		DestinationWorkspaces: destinationWorkspacesPublicValue,
+		DestinationScope:      destinationScopePublicValue,
+		Authentication:        authenticationPublicValue,
+		Label:                 w.Label,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v CrossWorkspacePolicy_CrossWorkspaceRule) MarshalJSON() ([]byte, error) {
+	w, err := crossWorkspacePolicy_CrossWorkspaceRuleToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *CrossWorkspacePolicy_CrossWorkspaceRule) UnmarshalJSON(data []byte) error {
+	var w crossWorkspacePolicy_CrossWorkspaceRuleWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := crossWorkspacePolicy_CrossWorkspaceRuleFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type crossWorkspacePolicy_DestinationWorkspacesWire struct {
+	AllWorkspaces      *bool                                     `json:"all_workspaces,omitempty"`
+	SelectedWorkspaces *crossWorkspacePolicy_WorkspaceIdListWire `json:"selected_workspaces,omitempty"`
+	AttachedWorkspaces *bool                                     `json:"attached_workspaces,omitempty"`
+}
+
+func crossWorkspacePolicy_DestinationWorkspacesToWire(v *CrossWorkspacePolicy_DestinationWorkspaces) (*crossWorkspacePolicy_DestinationWorkspacesWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var destinationAllWorkspacesWire *bool
+	var destinationSelectedWorkspacesWire *crossWorkspacePolicy_WorkspaceIdListWire
+	var destinationAttachedWorkspacesWire *bool
+	switch value := v.Destination.(type) {
+	case nil:
+	case *CrossWorkspacePolicy_DestinationWorkspaces_Destination_AllWorkspaces:
+		if value != nil {
+			destinationAllWorkspacesWire = new(value.AllWorkspaces)
+		}
+	case *CrossWorkspacePolicy_DestinationWorkspaces_Destination_SelectedWorkspaces:
+		if value != nil {
+			destinationSelectedWorkspacesConverted, err := crossWorkspacePolicy_WorkspaceIdListToWire(&value.SelectedWorkspaces)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy_DestinationWorkspaces.Destination.SelectedWorkspaces", err)
+			}
+			destinationSelectedWorkspacesWire = destinationSelectedWorkspacesConverted
+		}
+	case *CrossWorkspacePolicy_DestinationWorkspaces_Destination_AttachedWorkspaces:
+		if value != nil {
+			destinationAttachedWorkspacesWire = new(value.AttachedWorkspaces)
+		}
+	default:
+		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "CrossWorkspacePolicy_DestinationWorkspaces.Destination", value)
+	}
+	return &crossWorkspacePolicy_DestinationWorkspacesWire{
+		AllWorkspaces:      destinationAllWorkspacesWire,
+		SelectedWorkspaces: destinationSelectedWorkspacesWire,
+		AttachedWorkspaces: destinationAttachedWorkspacesWire,
+	}, nil
+}
+
+func crossWorkspacePolicy_DestinationWorkspacesFromWire(w *crossWorkspacePolicy_DestinationWorkspacesWire) (*CrossWorkspacePolicy_DestinationWorkspaces, error) {
+	if w == nil {
+		return nil, nil
+	}
+	destinationMembers := 0
+	if w.AllWorkspaces != nil {
+		destinationMembers++
+	}
+	if w.SelectedWorkspaces != nil {
+		destinationMembers++
+	}
+	if w.AttachedWorkspaces != nil {
+		destinationMembers++
+	}
+	if destinationMembers > 1 {
+		return nil, fmt.Errorf("%s: multiple oneof members set", "CrossWorkspacePolicy_DestinationWorkspaces.Destination")
+	}
+	var destinationSelection isCrossWorkspacePolicy_DestinationWorkspaces_Destination
+	switch {
+	case w.AllWorkspaces != nil:
+		destinationSelection = &CrossWorkspacePolicy_DestinationWorkspaces_Destination_AllWorkspaces{AllWorkspaces: *w.AllWorkspaces}
+	case w.SelectedWorkspaces != nil:
+		destinationSelectedWorkspacesConverted, err := crossWorkspacePolicy_WorkspaceIdListFromWire(w.SelectedWorkspaces)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy_DestinationWorkspaces.Destination.SelectedWorkspaces", err)
+		}
+		destinationSelection = &CrossWorkspacePolicy_DestinationWorkspaces_Destination_SelectedWorkspaces{SelectedWorkspaces: *destinationSelectedWorkspacesConverted}
+	case w.AttachedWorkspaces != nil:
+		destinationSelection = &CrossWorkspacePolicy_DestinationWorkspaces_Destination_AttachedWorkspaces{AttachedWorkspaces: *w.AttachedWorkspaces}
+	}
+	return &CrossWorkspacePolicy_DestinationWorkspaces{
+		Destination: destinationSelection,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v CrossWorkspacePolicy_DestinationWorkspaces) MarshalJSON() ([]byte, error) {
+	w, err := crossWorkspacePolicy_DestinationWorkspacesToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *CrossWorkspacePolicy_DestinationWorkspaces) UnmarshalJSON(data []byte) error {
+	var w crossWorkspacePolicy_DestinationWorkspacesWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := crossWorkspacePolicy_DestinationWorkspacesFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type crossWorkspacePolicy_SourceWorkspacesWire struct {
+	AllWorkspaces      *bool                                     `json:"all_workspaces,omitempty"`
+	SelectedWorkspaces *crossWorkspacePolicy_WorkspaceIdListWire `json:"selected_workspaces,omitempty"`
+	AttachedWorkspaces *bool                                     `json:"attached_workspaces,omitempty"`
+}
+
+func crossWorkspacePolicy_SourceWorkspacesToWire(v *CrossWorkspacePolicy_SourceWorkspaces) (*crossWorkspacePolicy_SourceWorkspacesWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var sourceAllWorkspacesWire *bool
+	var sourceSelectedWorkspacesWire *crossWorkspacePolicy_WorkspaceIdListWire
+	var sourceAttachedWorkspacesWire *bool
+	switch value := v.Source.(type) {
+	case nil:
+	case *CrossWorkspacePolicy_SourceWorkspaces_Source_AllWorkspaces:
+		if value != nil {
+			sourceAllWorkspacesWire = new(value.AllWorkspaces)
+		}
+	case *CrossWorkspacePolicy_SourceWorkspaces_Source_SelectedWorkspaces:
+		if value != nil {
+			sourceSelectedWorkspacesConverted, err := crossWorkspacePolicy_WorkspaceIdListToWire(&value.SelectedWorkspaces)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy_SourceWorkspaces.Source.SelectedWorkspaces", err)
+			}
+			sourceSelectedWorkspacesWire = sourceSelectedWorkspacesConverted
+		}
+	case *CrossWorkspacePolicy_SourceWorkspaces_Source_AttachedWorkspaces:
+		if value != nil {
+			sourceAttachedWorkspacesWire = new(value.AttachedWorkspaces)
+		}
+	default:
+		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "CrossWorkspacePolicy_SourceWorkspaces.Source", value)
+	}
+	return &crossWorkspacePolicy_SourceWorkspacesWire{
+		AllWorkspaces:      sourceAllWorkspacesWire,
+		SelectedWorkspaces: sourceSelectedWorkspacesWire,
+		AttachedWorkspaces: sourceAttachedWorkspacesWire,
+	}, nil
+}
+
+func crossWorkspacePolicy_SourceWorkspacesFromWire(w *crossWorkspacePolicy_SourceWorkspacesWire) (*CrossWorkspacePolicy_SourceWorkspaces, error) {
+	if w == nil {
+		return nil, nil
+	}
+	sourceMembers := 0
+	if w.AllWorkspaces != nil {
+		sourceMembers++
+	}
+	if w.SelectedWorkspaces != nil {
+		sourceMembers++
+	}
+	if w.AttachedWorkspaces != nil {
+		sourceMembers++
+	}
+	if sourceMembers > 1 {
+		return nil, fmt.Errorf("%s: multiple oneof members set", "CrossWorkspacePolicy_SourceWorkspaces.Source")
+	}
+	var sourceSelection isCrossWorkspacePolicy_SourceWorkspaces_Source
+	switch {
+	case w.AllWorkspaces != nil:
+		sourceSelection = &CrossWorkspacePolicy_SourceWorkspaces_Source_AllWorkspaces{AllWorkspaces: *w.AllWorkspaces}
+	case w.SelectedWorkspaces != nil:
+		sourceSelectedWorkspacesConverted, err := crossWorkspacePolicy_WorkspaceIdListFromWire(w.SelectedWorkspaces)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy_SourceWorkspaces.Source.SelectedWorkspaces", err)
+		}
+		sourceSelection = &CrossWorkspacePolicy_SourceWorkspaces_Source_SelectedWorkspaces{SelectedWorkspaces: *sourceSelectedWorkspacesConverted}
+	case w.AttachedWorkspaces != nil:
+		sourceSelection = &CrossWorkspacePolicy_SourceWorkspaces_Source_AttachedWorkspaces{AttachedWorkspaces: *w.AttachedWorkspaces}
+	}
+	return &CrossWorkspacePolicy_SourceWorkspaces{
+		Source: sourceSelection,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v CrossWorkspacePolicy_SourceWorkspaces) MarshalJSON() ([]byte, error) {
+	w, err := crossWorkspacePolicy_SourceWorkspacesToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *CrossWorkspacePolicy_SourceWorkspaces) UnmarshalJSON(data []byte) error {
+	var w crossWorkspacePolicy_SourceWorkspacesWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := crossWorkspacePolicy_SourceWorkspacesFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type crossWorkspacePolicy_WorkspaceIdListWire struct {
+	WorkspaceIds []wireInt64 `json:"workspace_ids,omitempty"`
+}
+
+func crossWorkspacePolicy_WorkspaceIdListToWire(v *CrossWorkspacePolicy_WorkspaceIdList) (*crossWorkspacePolicy_WorkspaceIdListWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	workspaceIdsWireValue, err := convertSlice(v.WorkspaceIds, int64ToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy_WorkspaceIdList.WorkspaceIds", err)
+	}
+	return &crossWorkspacePolicy_WorkspaceIdListWire{
+		WorkspaceIds: workspaceIdsWireValue,
+	}, nil
+}
+
+func crossWorkspacePolicy_WorkspaceIdListFromWire(w *crossWorkspacePolicy_WorkspaceIdListWire) (*CrossWorkspacePolicy_WorkspaceIdList, error) {
+	if w == nil {
+		return nil, nil
+	}
+	workspaceIdsPublicValue, err := convertSlice(w.WorkspaceIds, int64FromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "CrossWorkspacePolicy_WorkspaceIdList.WorkspaceIds", err)
+	}
+	return &CrossWorkspacePolicy_WorkspaceIdList{
+		WorkspaceIds: workspaceIdsPublicValue,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v CrossWorkspacePolicy_WorkspaceIdList) MarshalJSON() ([]byte, error) {
+	w, err := crossWorkspacePolicy_WorkspaceIdListToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *CrossWorkspacePolicy_WorkspaceIdList) UnmarshalJSON(data []byte) error {
+	var w crossWorkspacePolicy_WorkspaceIdListWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := crossWorkspacePolicy_WorkspaceIdListFromWire(&w)
 	if err != nil {
 		return err
 	}

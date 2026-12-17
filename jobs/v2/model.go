@@ -6956,6 +6956,16 @@ type TriggerConfiguration struct {
 	JobCompletion *JobCompletionTriggerConfiguration
 	// Optional SQL condition that gates whether this trigger fires.
 	SqlCondition *SqlConditionConfiguration
+	// Overrides applied to runs started by this trigger.
+	Overrides *TriggerConfiguration_Overrides
+}
+
+// Settings that override job defaults for runs started by this trigger..
+type TriggerConfiguration_Overrides struct {
+	// Job parameter values keyed by name. Keys must be defined on the job. Omitted
+	// parameters inherit their job defaults. Values support the dynamic value
+	// references available for this trigger type.
+	JobParameters map[string]string
 }
 
 // Per-trigger runtime details returned by `GetJob`. Same length and order as

@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.5.0 (2026-12-17)
+
+### Bug Fixes
+* `types.NewFieldMask` and `types.FieldMask.UnmarshalJSON` now fail with an error for a mask that has `*` beside another path, such as `*,display_name`. Before, such a mask became `*`, which replaces the whole resource.
+
 ## Release v0.4.0 (2026-12-16)
 
 ## Release v0.3.0 (2026-12-10)

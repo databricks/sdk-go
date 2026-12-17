@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.19.0 (2026-12-17)
+
+### API Changes
+* Add `RollbackAppDeployment` method for [v1.Client](https://pkg.go.dev/github.com/databricks/sdk-go/apps/v1#Client).
+
 ## Release v0.18.0 (2026-12-16)
 
 ### Bug Fixes

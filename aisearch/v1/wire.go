@@ -688,6 +688,7 @@ type endpointWire struct {
 	UsagePolicyId           *string                     `json:"usage_policy_id,omitempty"`
 	ReplicaCount            *int                        `json:"replica_count,omitempty"`
 	TargetQps               *int                        `json:"target_qps,omitempty"`
+	Warnings                []endpointWarningWire       `json:"warnings,omitempty"`
 	Guidance                *endpointGuidanceWire       `json:"guidance,omitempty"`
 }
 
@@ -711,6 +712,10 @@ func endpointToWire(v *Endpoint) (*endpointWire, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "Endpoint.ScalingInfo", err)
 	}
+	warningsWireValue, err := convertSlice(v.Warnings, endpointWarningToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Endpoint.Warnings", err)
+	}
 	guidanceWireValue, err := endpointGuidanceToWire(v.Guidance)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "Endpoint.Guidance", err)
@@ -733,6 +738,7 @@ func endpointToWire(v *Endpoint) (*endpointWire, error) {
 		UsagePolicyId:           v.UsagePolicyId,
 		ReplicaCount:            v.ReplicaCount,
 		TargetQps:               v.TargetQps,
+		Warnings:                warningsWireValue,
 		Guidance:                guidanceWireValue,
 	}, nil
 }
@@ -757,6 +763,10 @@ func endpointFromWire(w *endpointWire) (*Endpoint, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "Endpoint.ScalingInfo", err)
 	}
+	warningsPublicValue, err := convertSlice(w.Warnings, endpointWarningFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Endpoint.Warnings", err)
+	}
 	guidancePublicValue, err := endpointGuidanceFromWire(w.Guidance)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "Endpoint.Guidance", err)
@@ -779,6 +789,7 @@ func endpointFromWire(w *endpointWire) (*Endpoint, error) {
 		UsagePolicyId:           w.UsagePolicyId,
 		ReplicaCount:            w.ReplicaCount,
 		TargetQps:               w.TargetQps,
+		Warnings:                warningsPublicValue,
 		Guidance:                guidancePublicValue,
 	}, nil
 }
@@ -1263,6 +1274,58 @@ func (v *EndpointThroughputInfo) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := endpointThroughputInfoFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type endpointWarningWire struct {
+	StatusCode WarningStatusCode `json:"status_code,omitempty"`
+	Message    *string           `json:"message,omitempty"`
+	IndexNames []string          `json:"index_names,omitempty"`
+}
+
+func endpointWarningToWire(v *EndpointWarning) (*endpointWarningWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &endpointWarningWire{
+		StatusCode: v.StatusCode,
+		Message:    v.Message,
+		IndexNames: v.IndexNames,
+	}, nil
+}
+
+func endpointWarningFromWire(w *endpointWarningWire) (*EndpointWarning, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &EndpointWarning{
+		StatusCode: w.StatusCode,
+		Message:    w.Message,
+		IndexNames: w.IndexNames,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v EndpointWarning) MarshalJSON() ([]byte, error) {
+	w, err := endpointWarningToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *EndpointWarning) UnmarshalJSON(data []byte) error {
+	var w endpointWarningWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := endpointWarningFromWire(&w)
 	if err != nil {
 		return err
 	}

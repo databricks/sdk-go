@@ -765,6 +765,66 @@ func (v *AvgFunction) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type backfillDateRangeStatusWire struct {
+	DateRange *backfillRangeWire              `json:"date_range,omitempty"`
+	State     BackfillOperationMetadata_State `json:"state,omitempty"`
+	Phase     BackfillOperationMetadata_Phase `json:"phase,omitempty"`
+}
+
+func backfillDateRangeStatusToWire(v *BackfillDateRangeStatus) (*backfillDateRangeStatusWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	dateRangeWireValue, err := backfillRangeToWire(v.DateRange)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "BackfillDateRangeStatus.DateRange", err)
+	}
+	return &backfillDateRangeStatusWire{
+		DateRange: dateRangeWireValue,
+		State:     v.State,
+		Phase:     v.Phase,
+	}, nil
+}
+
+func backfillDateRangeStatusFromWire(w *backfillDateRangeStatusWire) (*BackfillDateRangeStatus, error) {
+	if w == nil {
+		return nil, nil
+	}
+	dateRangePublicValue, err := backfillRangeFromWire(w.DateRange)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "BackfillDateRangeStatus.DateRange", err)
+	}
+	return &BackfillDateRangeStatus{
+		DateRange: dateRangePublicValue,
+		State:     w.State,
+		Phase:     w.Phase,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v BackfillDateRangeStatus) MarshalJSON() ([]byte, error) {
+	w, err := backfillDateRangeStatusToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *BackfillDateRangeStatus) UnmarshalJSON(data []byte) error {
+	var w backfillDateRangeStatusWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := backfillDateRangeStatusFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type backfillFeaturesRequestWire struct {
 	FeatureFullNames []string            `json:"feature_full_names,omitempty"`
 	BackfillRanges   []backfillRangeWire `json:"backfill_ranges,omitempty"`
@@ -873,9 +933,15 @@ func (v *BackfillFeaturesResponse) UnmarshalJSON(data []byte) error {
 }
 
 type backfillOperationMetadataWire struct {
-	FeatureFullNames []string                        `json:"feature_full_names,omitempty"`
-	BackfillRanges   []backfillRangeWire             `json:"backfill_ranges,omitempty"`
-	State            BackfillOperationMetadata_State `json:"state,omitempty"`
+	FeatureFullNames   []string                        `json:"feature_full_names,omitempty"`
+	BackfillRanges     []backfillRangeWire             `json:"backfill_ranges,omitempty"`
+	State              BackfillOperationMetadata_State `json:"state,omitempty"`
+	FeatureStatuses    []featureBackfillStatusWire     `json:"feature_statuses,omitempty"`
+	Phase              BackfillOperationMetadata_Phase `json:"phase,omitempty"`
+	LastProgressTime   *types.Time                     `json:"last_progress_time,omitempty"`
+	PercentComplete    *float64                        `json:"percent_complete,omitempty"`
+	EstimatedEndTime   *types.Time                     `json:"estimated_end_time,omitempty"`
+	OfflineRowsWritten *wireInt64                      `json:"offline_rows_written,omitempty"`
 }
 
 func backfillOperationMetadataToWire(v *BackfillOperationMetadata) (*backfillOperationMetadataWire, error) {
@@ -886,10 +952,24 @@ func backfillOperationMetadataToWire(v *BackfillOperationMetadata) (*backfillOpe
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "BackfillOperationMetadata.BackfillRanges", err)
 	}
+	featureStatusesWireValue, err := convertSlice(v.FeatureStatuses, featureBackfillStatusToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "BackfillOperationMetadata.FeatureStatuses", err)
+	}
+	offlineRowsWrittenWireValue, err := int64ToWire(v.OfflineRowsWritten)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "BackfillOperationMetadata.OfflineRowsWritten", err)
+	}
 	return &backfillOperationMetadataWire{
-		FeatureFullNames: v.FeatureFullNames,
-		BackfillRanges:   backfillRangesWireValue,
-		State:            v.State,
+		FeatureFullNames:   v.FeatureFullNames,
+		BackfillRanges:     backfillRangesWireValue,
+		State:              v.State,
+		FeatureStatuses:    featureStatusesWireValue,
+		Phase:              v.Phase,
+		LastProgressTime:   v.LastProgressTime,
+		PercentComplete:    v.PercentComplete,
+		EstimatedEndTime:   v.EstimatedEndTime,
+		OfflineRowsWritten: offlineRowsWrittenWireValue,
 	}, nil
 }
 
@@ -901,10 +981,24 @@ func backfillOperationMetadataFromWire(w *backfillOperationMetadataWire) (*Backf
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "BackfillOperationMetadata.BackfillRanges", err)
 	}
+	featureStatusesPublicValue, err := convertSlice(w.FeatureStatuses, featureBackfillStatusFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "BackfillOperationMetadata.FeatureStatuses", err)
+	}
+	offlineRowsWrittenPublicValue, err := int64FromWire(w.OfflineRowsWritten)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "BackfillOperationMetadata.OfflineRowsWritten", err)
+	}
 	return &BackfillOperationMetadata{
-		FeatureFullNames: w.FeatureFullNames,
-		BackfillRanges:   backfillRangesPublicValue,
-		State:            w.State,
+		FeatureFullNames:   w.FeatureFullNames,
+		BackfillRanges:     backfillRangesPublicValue,
+		State:              w.State,
+		FeatureStatuses:    featureStatusesPublicValue,
+		Phase:              w.Phase,
+		LastProgressTime:   w.LastProgressTime,
+		PercentComplete:    w.PercentComplete,
+		EstimatedEndTime:   w.EstimatedEndTime,
+		OfflineRowsWritten: offlineRowsWrittenPublicValue,
 	}, nil
 }
 
@@ -2996,6 +3090,63 @@ func (v *Feature) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := featureFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type featureBackfillStatusWire struct {
+	FeatureFullName *string                       `json:"feature_full_name,omitempty"`
+	DateStatuses    []backfillDateRangeStatusWire `json:"date_statuses,omitempty"`
+}
+
+func featureBackfillStatusToWire(v *FeatureBackfillStatus) (*featureBackfillStatusWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	dateStatusesWireValue, err := convertSlice(v.DateStatuses, backfillDateRangeStatusToWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "FeatureBackfillStatus.DateStatuses", err)
+	}
+	return &featureBackfillStatusWire{
+		FeatureFullName: v.FeatureFullName,
+		DateStatuses:    dateStatusesWireValue,
+	}, nil
+}
+
+func featureBackfillStatusFromWire(w *featureBackfillStatusWire) (*FeatureBackfillStatus, error) {
+	if w == nil {
+		return nil, nil
+	}
+	dateStatusesPublicValue, err := convertSlice(w.DateStatuses, backfillDateRangeStatusFromWire)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "FeatureBackfillStatus.DateStatuses", err)
+	}
+	return &FeatureBackfillStatus{
+		FeatureFullName: w.FeatureFullName,
+		DateStatuses:    dateStatusesPublicValue,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v FeatureBackfillStatus) MarshalJSON() ([]byte, error) {
+	w, err := featureBackfillStatusToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *FeatureBackfillStatus) UnmarshalJSON(data []byte) error {
+	var w featureBackfillStatusWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := featureBackfillStatusFromWire(&w)
 	if err != nil {
 		return err
 	}
@@ -7944,6 +8095,7 @@ type sawtoothWindowWire struct {
 	StepDuration          *types.Duration           `json:"step_duration,omitempty"`
 	StepPolicy            SawtoothWindow_StepPolicy `json:"step_policy,omitempty"`
 	EffectiveStepDuration *types.Duration           `json:"effective_step_duration,omitempty"`
+	RefreshCutoffOffset   *types.Duration           `json:"refresh_cutoff_offset,omitempty"`
 }
 
 func sawtoothWindowToWire(v *SawtoothWindow) (*sawtoothWindowWire, error) {
@@ -7956,6 +8108,7 @@ func sawtoothWindowToWire(v *SawtoothWindow) (*sawtoothWindowWire, error) {
 		StepDuration:          v.StepDuration,
 		StepPolicy:            v.StepPolicy,
 		EffectiveStepDuration: v.EffectiveStepDuration,
+		RefreshCutoffOffset:   v.RefreshCutoffOffset,
 	}, nil
 }
 
@@ -7969,6 +8122,7 @@ func sawtoothWindowFromWire(w *sawtoothWindowWire) (*SawtoothWindow, error) {
 		StepDuration:          w.StepDuration,
 		StepPolicy:            w.StepPolicy,
 		EffectiveStepDuration: w.EffectiveStepDuration,
+		RefreshCutoffOffset:   w.RefreshCutoffOffset,
 	}, nil
 }
 

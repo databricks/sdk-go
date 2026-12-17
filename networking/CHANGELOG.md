@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.16.0 (2026-12-17)
+
+### API Changes
+* Add `CrossWorkspacePolicy` field for [v1.AccountNetworkPolicy](https://pkg.go.dev/github.com/databricks/sdk-go/networking/v1#AccountNetworkPolicy).
+
 ## Release v0.15.0 (2026-12-16)
 
 ## Release v0.14.0 (2026-12-10)

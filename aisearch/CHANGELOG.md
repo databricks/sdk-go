@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.18.0 (2026-12-17)
+
+### API Changes
+* Add `Warnings` field for [v1.Endpoint](https://pkg.go.dev/github.com/databricks/sdk-go/aisearch/v1#Endpoint).
+
 ## Release v0.17.0 (2026-12-16)
 
 ### API Changes

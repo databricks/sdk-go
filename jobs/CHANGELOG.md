@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.26.0 (2026-12-17)
+
+### API Changes
+* Add `Overrides` field for [v2.TriggerConfiguration](https://pkg.go.dev/github.com/databricks/sdk-go/jobs/v2#TriggerConfiguration).
+
 ## Release v0.25.0 (2026-12-16)
 
 ### API Changes

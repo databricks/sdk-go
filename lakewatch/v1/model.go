@@ -347,9 +347,8 @@ type CommonConfig struct {
 	PerResourcePermissionsEnabled *bool `fieldmask:"per_resource_permissions_enabled"`
 }
 
-// A rule in the Content Library. List omits `template`, `revision` and
-// `release_notes`, while GetContentLibraryRule always returns `template` and
-// `revision`..
+// A rule in the Content Library. List omits `template`, while
+// GetContentLibraryRule always returns it..
 type ContentLibraryRule struct {
 	// Resource name. Format: `content-library/rules/{content_resource_id}`.
 	Name *string
@@ -382,13 +381,6 @@ type ContentLibraryRule struct {
 	// `mitre_technique_ids`. Names can be present without IDs. Empty when the
 	// publisher indexed no technique names.
 	MitreTechniques []string
-	// The rule's own revision in the Content Library. It goes up only when this
-	// rule's published content changes. Set by GetContentLibraryRule; List omits
-	// it.
-	Revision *int
-	// Release notes for `revision`, when the publisher wrote them. Set by
-	// GetContentLibraryRule; List omits it.
-	ReleaseNotes *string
 }
 
 // Fields for creating a rule from a Content Library rule. The rule name and

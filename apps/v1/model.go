@@ -1682,6 +1682,13 @@ type Operation_Result_Response struct {
 
 func (*Operation_Result_Response) isOperation_Result() {}
 
+type RollbackAppDeploymentRequest struct {
+	// The name of the app to roll back.
+	Name *string
+	// The id of the succeeded deployment to roll back to.
+	DeploymentId *string
+}
+
 // An app space groups Databricks apps and shares configuration across them.
 // Resources, user API scopes and the usage policy configured on a space apply
 // to every app in the space. See
