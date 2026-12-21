@@ -110,8 +110,8 @@ func (c *internalClient) CreateAccountFederationPolicy(ctx context.Context, req 
 	if err := addQueryValue(queryParams, "service_principal_id", wireReq.ServicePrincipalId); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "policy_id", wireReq.PolicyId); err != nil {
-		return nil, err
+	if wireReq.PolicyId != nil {
+		queryParams.Add("policy_id", *wireReq.PolicyId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -190,8 +190,8 @@ func (c *internalClient) CreateServicePrincipalFederationPolicy(ctx context.Cont
 	pb.literal("/federationPolicies")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "policy_id", wireReq.PolicyId); err != nil {
-		return nil, err
+	if wireReq.PolicyId != nil {
+		queryParams.Add("policy_id", *wireReq.PolicyId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -536,8 +536,8 @@ func (c *internalClient) ListAccountFederationPolicies(ctx context.Context, req 
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -654,8 +654,8 @@ func (c *internalClient) ListServicePrincipalFederationPolicies(ctx context.Cont
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1161,8 +1161,8 @@ func (c *internalClient) DeleteServicePrincipalSecretProxy(ctx context.Context, 
 	}
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "account_id", wireReq.AccountId); err != nil {
-		return nil, err
+	if wireReq.AccountId != nil {
+		queryParams.Add("account_id", *wireReq.AccountId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1235,8 +1235,8 @@ func (c *internalClient) ListServicePrincipalSecrets(ctx context.Context, req Li
 	pb.literal("/credentials/secrets")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -1355,11 +1355,11 @@ func (c *internalClient) ListServicePrincipalSecretsProxy(ctx context.Context, r
 	pb.literal("/credentials/secrets")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "account_id", wireReq.AccountId); err != nil {
-		return nil, err
+	if wireReq.AccountId != nil {
+		queryParams.Add("account_id", *wireReq.AccountId)
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err

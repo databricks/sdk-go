@@ -761,8 +761,8 @@ func (c *internalClient) ListEndpoints(ctx context.Context, req ListEndpointsReq
 	pb.literal("/endpoints")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -1522,8 +1522,8 @@ func (c *internalClient) ListNetworkConnectivityConfigsPublic(ctx context.Contex
 	pb.literal("/network-connectivity-configs")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1957,8 +1957,8 @@ func (c *internalClient) ListNccPrivateEndpointRules(ctx context.Context, req Li
 	pb.literal("/private-endpoint-rules")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -2350,8 +2350,8 @@ func (c *internalClient) ListNetworkPoliciesRpc(ctx context.Context, req ListNet
 	pb.literal("/network-policies")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -2546,8 +2546,8 @@ func (c *internalClient) createPrivateNetworkGatewayBase(ctx context.Context, re
 	pb.literal("/private-network-gateways")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "request_id", wireReq.RequestId); err != nil {
-		return nil, err
+	if wireReq.RequestId != nil {
+		queryParams.Add("request_id", *wireReq.RequestId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -2603,7 +2603,7 @@ func (c *internalClient) CreatePrivateNetworkGateway(ctx context.Context, req Cr
 	}
 	return &CreatePrivateNetworkGatewayOperation{
 		operation:    operation,
-		getOperation: c.getPrivateNetworkGatewayOperation,
+		getOperation: c.GetPrivateNetworkGatewayOperation,
 	}, nil
 }
 
@@ -2807,7 +2807,7 @@ func (c *internalClient) GetPrivateNetworkGateway(ctx context.Context, req GetPr
 }
 
 // Gets the status of a private network gateway create operation.
-func (c *internalClient) getPrivateNetworkGatewayOperation(ctx context.Context, req GetOperationRequest, opts ...call.Option) (*Operation, error) {
+func (c *internalClient) GetPrivateNetworkGatewayOperation(ctx context.Context, req GetOperationRequest, opts ...call.Option) (*Operation, error) {
 
 	headers := http.Header{}
 	if c.workspaceID != "" {
@@ -2894,8 +2894,8 @@ func (c *internalClient) ListPrivateNetworkGateways(ctx context.Context, req Lis
 	pb.literal("/private-network-gateways")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

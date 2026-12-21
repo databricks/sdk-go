@@ -163,8 +163,66 @@ func (c *internalClient) DeleteExternalLineageRelationship(ctx context.Context, 
 	}
 	baseURL.Path = "/api/2.0/lineage-tracking/external-lineage"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "external_lineage_relationship", wireReq.ExternalLineageRelationship); err != nil {
-		return err
+	if wireReq.ExternalLineageRelationship != nil {
+		if wireReq.ExternalLineageRelationship.Id != nil {
+			queryParams.Add("external_lineage_relationship.id", *wireReq.ExternalLineageRelationship.Id)
+		}
+		if wireReq.ExternalLineageRelationship.Source != nil {
+			if wireReq.ExternalLineageRelationship.Source.Table != nil {
+				if wireReq.ExternalLineageRelationship.Source.Table.Name != nil {
+					queryParams.Add("external_lineage_relationship.source.table.name", *wireReq.ExternalLineageRelationship.Source.Table.Name)
+				}
+			}
+			if wireReq.ExternalLineageRelationship.Source.Path != nil {
+				if wireReq.ExternalLineageRelationship.Source.Path.Url != nil {
+					queryParams.Add("external_lineage_relationship.source.path.url", *wireReq.ExternalLineageRelationship.Source.Path.Url)
+				}
+			}
+			if wireReq.ExternalLineageRelationship.Source.ModelVersion != nil {
+				if wireReq.ExternalLineageRelationship.Source.ModelVersion.Name != nil {
+					queryParams.Add("external_lineage_relationship.source.model_version.name", *wireReq.ExternalLineageRelationship.Source.ModelVersion.Name)
+				}
+				if wireReq.ExternalLineageRelationship.Source.ModelVersion.Version != nil {
+					queryParams.Add("external_lineage_relationship.source.model_version.version", *wireReq.ExternalLineageRelationship.Source.ModelVersion.Version)
+				}
+			}
+			if wireReq.ExternalLineageRelationship.Source.ExternalMetadata != nil {
+				if wireReq.ExternalLineageRelationship.Source.ExternalMetadata.Name != nil {
+					queryParams.Add("external_lineage_relationship.source.external_metadata.name", *wireReq.ExternalLineageRelationship.Source.ExternalMetadata.Name)
+				}
+			}
+		}
+		if wireReq.ExternalLineageRelationship.Target != nil {
+			if wireReq.ExternalLineageRelationship.Target.Table != nil {
+				if wireReq.ExternalLineageRelationship.Target.Table.Name != nil {
+					queryParams.Add("external_lineage_relationship.target.table.name", *wireReq.ExternalLineageRelationship.Target.Table.Name)
+				}
+			}
+			if wireReq.ExternalLineageRelationship.Target.Path != nil {
+				if wireReq.ExternalLineageRelationship.Target.Path.Url != nil {
+					queryParams.Add("external_lineage_relationship.target.path.url", *wireReq.ExternalLineageRelationship.Target.Path.Url)
+				}
+			}
+			if wireReq.ExternalLineageRelationship.Target.ModelVersion != nil {
+				if wireReq.ExternalLineageRelationship.Target.ModelVersion.Name != nil {
+					queryParams.Add("external_lineage_relationship.target.model_version.name", *wireReq.ExternalLineageRelationship.Target.ModelVersion.Name)
+				}
+				if wireReq.ExternalLineageRelationship.Target.ModelVersion.Version != nil {
+					queryParams.Add("external_lineage_relationship.target.model_version.version", *wireReq.ExternalLineageRelationship.Target.ModelVersion.Version)
+				}
+			}
+			if wireReq.ExternalLineageRelationship.Target.ExternalMetadata != nil {
+				if wireReq.ExternalLineageRelationship.Target.ExternalMetadata.Name != nil {
+					queryParams.Add("external_lineage_relationship.target.external_metadata.name", *wireReq.ExternalLineageRelationship.Target.ExternalMetadata.Name)
+				}
+			}
+		}
+		if err := addQueryValue(queryParams, "external_lineage_relationship.columns", wireReq.ExternalLineageRelationship.Columns); err != nil {
+			return err
+		}
+		for mapKey, value := range wireReq.ExternalLineageRelationship.Properties {
+			queryParams.Add("external_lineage_relationship.properties."+mapKey, value)
+		}
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -218,8 +276,30 @@ func (c *internalClient) ListExternalLineageRelationships(ctx context.Context, r
 	}
 	baseURL.Path = "/api/2.0/lineage-tracking/external-lineage"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "object_info", wireReq.ObjectInfo); err != nil {
-		return nil, err
+	if wireReq.ObjectInfo != nil {
+		if wireReq.ObjectInfo.Table != nil {
+			if wireReq.ObjectInfo.Table.Name != nil {
+				queryParams.Add("object_info.table.name", *wireReq.ObjectInfo.Table.Name)
+			}
+		}
+		if wireReq.ObjectInfo.Path != nil {
+			if wireReq.ObjectInfo.Path.Url != nil {
+				queryParams.Add("object_info.path.url", *wireReq.ObjectInfo.Path.Url)
+			}
+		}
+		if wireReq.ObjectInfo.ModelVersion != nil {
+			if wireReq.ObjectInfo.ModelVersion.Name != nil {
+				queryParams.Add("object_info.model_version.name", *wireReq.ObjectInfo.ModelVersion.Name)
+			}
+			if wireReq.ObjectInfo.ModelVersion.Version != nil {
+				queryParams.Add("object_info.model_version.version", *wireReq.ObjectInfo.ModelVersion.Version)
+			}
+		}
+		if wireReq.ObjectInfo.ExternalMetadata != nil {
+			if wireReq.ObjectInfo.ExternalMetadata.Name != nil {
+				queryParams.Add("object_info.external_metadata.name", *wireReq.ObjectInfo.ExternalMetadata.Name)
+			}
+		}
 	}
 	if wireReq.LineageDirection != "" {
 		if err := addQueryValue(queryParams, "lineage_direction", wireReq.LineageDirection); err != nil {
@@ -229,8 +309,8 @@ func (c *internalClient) ListExternalLineageRelationships(ctx context.Context, r
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

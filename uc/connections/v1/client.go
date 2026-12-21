@@ -295,11 +295,11 @@ func (c *internalClient) ListConnections(ctx context.Context, req ListConnection
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
-	if err := addQueryValue(queryParams, "parent", wireReq.Parent); err != nil {
-		return nil, err
+	if wireReq.Parent != nil {
+		queryParams.Add("parent", *wireReq.Parent)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

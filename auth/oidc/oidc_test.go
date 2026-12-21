@@ -2,10 +2,13 @@ package oidc
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/google/go-cmp/cmp"
 )
@@ -162,6 +165,66 @@ func TestNewFileTokenProvider(t *testing.T) {
 			}
 			if !cmp.Equal(got, tc.want) {
 				t.Errorf("IDToken() token = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+// namedTransport is a transport that cmp can compare, unlike a func.
+type namedTransport struct {
+	Name string
+}
+
+func (namedTransport) RoundTrip(*http.Request) (*http.Response, error) {
+	return nil, errors.New("namedTransport sends no requests")
+}
+
+func TestIDTokenHTTPClient(t *testing.T) {
+	callerTransport := &namedTransport{Name: "caller"}
+	testCases := []struct {
+		desc   string
+		client *http.Client
+		want   *http.Client
+		// wantCallerClient is whether the caller's own client is returned,
+		// rather than a new one.
+		wantCallerClient bool
+	}{
+		{
+			desc: "nil client",
+			want: &http.Client{Timeout: 60 * time.Second},
+		},
+		{
+			desc:   "client without a timeout",
+			client: &http.Client{Transport: callerTransport},
+			want:   &http.Client{Transport: callerTransport, Timeout: 60 * time.Second},
+		},
+		{
+			desc:             "client with a timeout",
+			client:           &http.Client{Transport: callerTransport, Timeout: 5 * time.Second},
+			want:             &http.Client{Transport: callerTransport, Timeout: 5 * time.Second},
+			wantCallerClient: true,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.desc, func(t *testing.T) {
+			var callerBefore http.Client
+			if tc.client != nil {
+				callerBefore = *tc.client
+			}
+
+			got := idTokenHTTPClient(tc.client)
+
+			if diff := cmp.Diff(tc.want, got); diff != "" {
+				t.Errorf("idTokenHTTPClient() mismatch (-want +got):\n%s", diff)
+			}
+			if gotCallerClient := got == tc.client; gotCallerClient != tc.wantCallerClient {
+				t.Errorf("idTokenHTTPClient() returned the caller's client = %t, want %t", gotCallerClient, tc.wantCallerClient)
+			}
+			if tc.client != nil {
+				if diff := cmp.Diff(callerBefore, *tc.client); diff != "" {
+					t.Errorf("idTokenHTTPClient() changed the caller's client (-before +after):\n%s", diff)
+				}
 			}
 		})
 	}

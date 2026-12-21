@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.12.0 (2026-12-21)
+
+### Bug Fixes
+* Send the strings inside the `FilterBy` query parameter of `ListQueries`, such as `QueryFilter.WarehouseIds`, with the bytes that the caller gave. Before, the SDK replaced invalid UTF-8 in them with U+FFFD.
+
 ## Release v0.11.0 (2026-12-17)
 
 ## Release v0.10.0 (2026-12-16)

@@ -377,8 +377,8 @@ func (c *internalClient) GetStatus(ctx context.Context, req GetStatusRequest, op
 	}
 	baseURL.Path = "/api/2.0/dbfs/get-status"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "path", wireReq.Path); err != nil {
-		return nil, err
+	if wireReq.Path != nil {
+		queryParams.Add("path", *wireReq.Path)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -450,8 +450,8 @@ func (c *internalClient) List(ctx context.Context, req ListStatusRequest, opts .
 	}
 	baseURL.Path = "/api/2.0/dbfs/list"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "path", wireReq.Path); err != nil {
-		return nil, err
+	if wireReq.Path != nil {
+		queryParams.Add("path", *wireReq.Path)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -719,8 +719,8 @@ func (c *internalClient) Read(ctx context.Context, req ReadRequest, opts ...call
 	}
 	baseURL.Path = "/api/2.0/dbfs/read"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "path", wireReq.Path); err != nil {
-		return nil, err
+	if wireReq.Path != nil {
+		queryParams.Add("path", *wireReq.Path)
 	}
 	if err := addQueryValue(queryParams, "offset", wireReq.Offset); err != nil {
 		return nil, err
@@ -1200,8 +1200,8 @@ func (c *internalClient) ListDirectoryContents(ctx context.Context, req ListDire
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

@@ -317,8 +317,8 @@ func (c *internalClient) ListExternalLocations(ctx context.Context, req ListExte
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "include_unbound", wireReq.IncludeUnbound); err != nil {
 		return nil, err

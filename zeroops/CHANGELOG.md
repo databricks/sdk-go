@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.3.0 (2026-12-21)
+
+### API Changes
+* Make `RunAs` field optional for [v1.ZeroOpsAgent](https://pkg.go.dev/github.com/databricks/sdk-go/zeroops/v1#ZeroOpsAgent).
+
 ## Release v0.2.0 (2026-12-17)
 
 ## Release v0.1.0 (2026-12-16)

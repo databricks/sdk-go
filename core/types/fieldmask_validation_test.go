@@ -284,12 +284,12 @@ func TestResolveFieldMaskPaths(t *testing.T) {
 			wantErr: `invalid field mask path "custom.child": field "custom" may only appear at the end of a path`,
 		},
 		{
-			name: "empty path",
+			name: "empty paths are skipped",
 			root: reflect.TypeOf(struct {
 				Name string `fieldmask:"name"`
 			}{}),
-			paths:   []string{""},
-			wantErr: `invalid field mask path "": path is empty`,
+			paths: []string{"", "name", ""},
+			want:  []string{"name"},
 		},
 		{
 			name:    "non-struct root without paths",

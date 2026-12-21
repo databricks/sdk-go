@@ -1,5 +1,11 @@
 # Version changelog
 
+## Release v0.17.0 (2026-12-21)
+
+### API Changes
+* [Breaking] Change `State` field for [v1.AssetGlobalDistributionStatus](https://pkg.go.dev/github.com/databricks/sdk-go/sharing/v1#AssetGlobalDistributionStatus) to type [v1.AssetGlobalDistributionStatus_State](https://pkg.go.dev/github.com/databricks/sdk-go/sharing/v1#AssetGlobalDistributionStatus_State).
+* [Breaking] Change `State` field for [v1.ProviderShareAssetGlobalDistributionStatus](https://pkg.go.dev/github.com/databricks/sdk-go/sharing/v1#ProviderShareAssetGlobalDistributionStatus) to type [v1.AssetGlobalDistributionStatus_State](https://pkg.go.dev/github.com/databricks/sdk-go/sharing/v1#AssetGlobalDistributionStatus_State).
+
 ## Release v0.16.0 (2026-12-17)
 
 ## Release v0.15.0 (2026-12-16)

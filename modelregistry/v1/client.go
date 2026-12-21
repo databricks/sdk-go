@@ -361,8 +361,8 @@ func (c *internalClient) DeleteComment(ctx context.Context, req DeleteCommentReq
 	}
 	baseURL.Path = "/api/2.0/mlflow/comments/delete"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "id", wireReq.Id); err != nil {
-		return nil, err
+	if wireReq.Id != nil {
+		queryParams.Add("id", *wireReq.Id)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -418,8 +418,8 @@ func (c *internalClient) DeleteRegistryWebhook(ctx context.Context, req DeleteRe
 	}
 	baseURL.Path = "/api/2.0/mlflow/registry-webhooks/delete"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "id", wireReq.Id); err != nil {
-		return nil, err
+	if wireReq.Id != nil {
+		queryParams.Add("id", *wireReq.Id)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -475,20 +475,20 @@ func (c *internalClient) DeleteTransitionRequest(ctx context.Context, req Delete
 	}
 	baseURL.Path = "/api/2.0/mlflow/transition-requests/delete"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "name", wireReq.Name); err != nil {
-		return nil, err
+	if wireReq.Name != nil {
+		queryParams.Add("name", *wireReq.Name)
 	}
-	if err := addQueryValue(queryParams, "version", wireReq.Version); err != nil {
-		return nil, err
+	if wireReq.Version != nil {
+		queryParams.Add("version", *wireReq.Version)
 	}
-	if err := addQueryValue(queryParams, "stage", wireReq.Stage); err != nil {
-		return nil, err
+	if wireReq.Stage != nil {
+		queryParams.Add("stage", *wireReq.Stage)
 	}
-	if err := addQueryValue(queryParams, "creator", wireReq.Creator); err != nil {
-		return nil, err
+	if wireReq.Creator != nil {
+		queryParams.Add("creator", *wireReq.Creator)
 	}
-	if err := addQueryValue(queryParams, "comment", wireReq.Comment); err != nil {
-		return nil, err
+	if wireReq.Comment != nil {
+		queryParams.Add("comment", *wireReq.Comment)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -554,8 +554,8 @@ func (c *internalClient) GetRegisteredModelDatabricks(ctx context.Context, req G
 	}
 	baseURL.Path = "/api/2.0/mlflow/databricks/registered-models/get"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "name", wireReq.Name); err != nil {
-		return nil, err
+	if wireReq.Name != nil {
+		queryParams.Add("name", *wireReq.Name)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -617,14 +617,14 @@ func (c *internalClient) ListRegistryWebhooks(ctx context.Context, req ListRegis
 	}
 	baseURL.Path = "/api/2.0/mlflow/registry-webhooks/list"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "model_name", wireReq.ModelName); err != nil {
-		return nil, err
+	if wireReq.ModelName != nil {
+		queryParams.Add("model_name", *wireReq.ModelName)
 	}
 	if err := addQueryValue(queryParams, "events", wireReq.Events); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
@@ -730,11 +730,11 @@ func (c *internalClient) ListTransitionRequests(ctx context.Context, req ListTra
 	}
 	baseURL.Path = "/api/2.0/mlflow/transition-requests/list"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "name", wireReq.Name); err != nil {
-		return nil, err
+	if wireReq.Name != nil {
+		queryParams.Add("name", *wireReq.Name)
 	}
-	if err := addQueryValue(queryParams, "version", wireReq.Version); err != nil {
-		return nil, err
+	if wireReq.Version != nil {
+		queryParams.Add("version", *wireReq.Version)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1264,11 +1264,11 @@ func (c *internalClient) DeleteModelVersion(ctx context.Context, req DeleteModel
 	}
 	baseURL.Path = "/api/2.0/mlflow/model-versions/delete"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "name", wireReq.Name); err != nil {
-		return nil, err
+	if wireReq.Name != nil {
+		queryParams.Add("name", *wireReq.Name)
 	}
-	if err := addQueryValue(queryParams, "version", wireReq.Version); err != nil {
-		return nil, err
+	if wireReq.Version != nil {
+		queryParams.Add("version", *wireReq.Version)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1324,14 +1324,14 @@ func (c *internalClient) DeleteModelVersionTag(ctx context.Context, req DeleteMo
 	}
 	baseURL.Path = "/api/2.0/mlflow/model-versions/delete-tag"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "name", wireReq.Name); err != nil {
-		return nil, err
+	if wireReq.Name != nil {
+		queryParams.Add("name", *wireReq.Name)
 	}
-	if err := addQueryValue(queryParams, "version", wireReq.Version); err != nil {
-		return nil, err
+	if wireReq.Version != nil {
+		queryParams.Add("version", *wireReq.Version)
 	}
-	if err := addQueryValue(queryParams, "key", wireReq.Key); err != nil {
-		return nil, err
+	if wireReq.Key != nil {
+		queryParams.Add("key", *wireReq.Key)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1387,8 +1387,8 @@ func (c *internalClient) DeleteRegisteredModel(ctx context.Context, req DeleteRe
 	}
 	baseURL.Path = "/api/2.0/mlflow/registered-models/delete"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "name", wireReq.Name); err != nil {
-		return nil, err
+	if wireReq.Name != nil {
+		queryParams.Add("name", *wireReq.Name)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1444,11 +1444,11 @@ func (c *internalClient) DeleteRegisteredModelTag(ctx context.Context, req Delet
 	}
 	baseURL.Path = "/api/2.0/mlflow/registered-models/delete-tag"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "name", wireReq.Name); err != nil {
-		return nil, err
+	if wireReq.Name != nil {
+		queryParams.Add("name", *wireReq.Name)
 	}
-	if err := addQueryValue(queryParams, "key", wireReq.Key); err != nil {
-		return nil, err
+	if wireReq.Key != nil {
+		queryParams.Add("key", *wireReq.Key)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1504,11 +1504,11 @@ func (c *internalClient) GetModelVersion(ctx context.Context, req GetModelVersio
 	}
 	baseURL.Path = "/api/2.0/mlflow/model-versions/get"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "name", wireReq.Name); err != nil {
-		return nil, err
+	if wireReq.Name != nil {
+		queryParams.Add("name", *wireReq.Name)
 	}
-	if err := addQueryValue(queryParams, "version", wireReq.Version); err != nil {
-		return nil, err
+	if wireReq.Version != nil {
+		queryParams.Add("version", *wireReq.Version)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1570,11 +1570,11 @@ func (c *internalClient) GetModelVersionDownloadUri(ctx context.Context, req Get
 	}
 	baseURL.Path = "/api/2.0/mlflow/model-versions/get-download-uri"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "name", wireReq.Name); err != nil {
-		return nil, err
+	if wireReq.Name != nil {
+		queryParams.Add("name", *wireReq.Name)
 	}
-	if err := addQueryValue(queryParams, "version", wireReq.Version); err != nil {
-		return nil, err
+	if wireReq.Version != nil {
+		queryParams.Add("version", *wireReq.Version)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1706,8 +1706,8 @@ func (c *internalClient) ListRegisteredModels(ctx context.Context, req ListRegis
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1876,17 +1876,17 @@ func (c *internalClient) SearchModelVersions(ctx context.Context, req SearchMode
 	}
 	baseURL.Path = "/api/2.0/mlflow/model-versions/search"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "order_by", wireReq.OrderBy); err != nil {
-		return nil, err
+	for _, value := range wireReq.OrderBy {
+		queryParams.Add("order_by", value)
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1989,17 +1989,17 @@ func (c *internalClient) SearchRegisteredModels(ctx context.Context, req SearchR
 	}
 	baseURL.Path = "/api/2.0/mlflow/registered-models/search"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "order_by", wireReq.OrderBy); err != nil {
-		return nil, err
+	for _, value := range wireReq.OrderBy {
+		queryParams.Add("order_by", value)
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

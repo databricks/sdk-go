@@ -4854,6 +4854,55 @@ func (v *IngressNetworkPolicy_LakebaseRuntimeDestination) UnmarshalJSON(data []b
 	return nil
 }
 
+type ingressNetworkPolicy_ManagedClientApplicationWire struct {
+	Name    *string  `json:"name,omitempty"`
+	Regions []string `json:"regions,omitempty"`
+}
+
+func ingressNetworkPolicy_ManagedClientApplicationToWire(v *IngressNetworkPolicy_ManagedClientApplication) (*ingressNetworkPolicy_ManagedClientApplicationWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &ingressNetworkPolicy_ManagedClientApplicationWire{
+		Name:    v.Name,
+		Regions: v.Regions,
+	}, nil
+}
+
+func ingressNetworkPolicy_ManagedClientApplicationFromWire(w *ingressNetworkPolicy_ManagedClientApplicationWire) (*IngressNetworkPolicy_ManagedClientApplication, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &IngressNetworkPolicy_ManagedClientApplication{
+		Name:    w.Name,
+		Regions: w.Regions,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v IngressNetworkPolicy_ManagedClientApplication) MarshalJSON() ([]byte, error) {
+	w, err := ingressNetworkPolicy_ManagedClientApplicationToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *IngressNetworkPolicy_ManagedClientApplication) UnmarshalJSON(data []byte) error {
+	var w ingressNetworkPolicy_ManagedClientApplicationWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := ingressNetworkPolicy_ManagedClientApplicationFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type ingressNetworkPolicy_PrivateAccessWire struct {
 	RestrictionMode IngressNetworkPolicy_PrivateAccess_RestrictionMode `json:"restriction_mode,omitempty"`
 	DenyRules       []ingressNetworkPolicy_PrivateIngressRuleWire      `json:"deny_rules,omitempty"`
@@ -5261,9 +5310,10 @@ func (v *IngressNetworkPolicy_PublicIngressRule) UnmarshalJSON(data []byte) erro
 }
 
 type ingressNetworkPolicy_PublicRequestOriginWire struct {
-	AllIpRanges      *bool                              `json:"all_ip_ranges,omitempty"`
-	IncludedIpRanges *ingressNetworkPolicy_IpRangesWire `json:"included_ip_ranges,omitempty"`
-	ExcludedIpRanges *ingressNetworkPolicy_IpRangesWire `json:"excluded_ip_ranges,omitempty"`
+	AllIpRanges              *bool                                              `json:"all_ip_ranges,omitempty"`
+	IncludedIpRanges         *ingressNetworkPolicy_IpRangesWire                 `json:"included_ip_ranges,omitempty"`
+	ExcludedIpRanges         *ingressNetworkPolicy_IpRangesWire                 `json:"excluded_ip_ranges,omitempty"`
+	ManagedClientApplication *ingressNetworkPolicy_ManagedClientApplicationWire `json:"managed_client_application,omitempty"`
 }
 
 func ingressNetworkPolicy_PublicRequestOriginToWire(v *IngressNetworkPolicy_PublicRequestOrigin) (*ingressNetworkPolicy_PublicRequestOriginWire, error) {
@@ -5273,6 +5323,7 @@ func ingressNetworkPolicy_PublicRequestOriginToWire(v *IngressNetworkPolicy_Publ
 	var sourceAllIpRangesWire *bool
 	var sourceIncludedIpRangesWire *ingressNetworkPolicy_IpRangesWire
 	var sourceExcludedIpRangesWire *ingressNetworkPolicy_IpRangesWire
+	var sourceManagedClientApplicationWire *ingressNetworkPolicy_ManagedClientApplicationWire
 	switch value := v.Source.(type) {
 	case nil:
 	case *IngressNetworkPolicy_PublicRequestOrigin_Source_AllIpRanges:
@@ -5295,13 +5346,22 @@ func ingressNetworkPolicy_PublicRequestOriginToWire(v *IngressNetworkPolicy_Publ
 			}
 			sourceExcludedIpRangesWire = sourceExcludedIpRangesConverted
 		}
+	case *IngressNetworkPolicy_PublicRequestOrigin_Source_ManagedClientApplication:
+		if value != nil {
+			sourceManagedClientApplicationConverted, err := ingressNetworkPolicy_ManagedClientApplicationToWire(&value.ManagedClientApplication)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", "IngressNetworkPolicy_PublicRequestOrigin.Source.ManagedClientApplication", err)
+			}
+			sourceManagedClientApplicationWire = sourceManagedClientApplicationConverted
+		}
 	default:
 		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "IngressNetworkPolicy_PublicRequestOrigin.Source", value)
 	}
 	return &ingressNetworkPolicy_PublicRequestOriginWire{
-		AllIpRanges:      sourceAllIpRangesWire,
-		IncludedIpRanges: sourceIncludedIpRangesWire,
-		ExcludedIpRanges: sourceExcludedIpRangesWire,
+		AllIpRanges:              sourceAllIpRangesWire,
+		IncludedIpRanges:         sourceIncludedIpRangesWire,
+		ExcludedIpRanges:         sourceExcludedIpRangesWire,
+		ManagedClientApplication: sourceManagedClientApplicationWire,
 	}, nil
 }
 
@@ -5317,6 +5377,9 @@ func ingressNetworkPolicy_PublicRequestOriginFromWire(w *ingressNetworkPolicy_Pu
 		sourceMembers++
 	}
 	if w.ExcludedIpRanges != nil {
+		sourceMembers++
+	}
+	if w.ManagedClientApplication != nil {
 		sourceMembers++
 	}
 	if sourceMembers > 1 {
@@ -5338,6 +5401,12 @@ func ingressNetworkPolicy_PublicRequestOriginFromWire(w *ingressNetworkPolicy_Pu
 			return nil, fmt.Errorf("%s: %w", "IngressNetworkPolicy_PublicRequestOrigin.Source.ExcludedIpRanges", err)
 		}
 		sourceSelection = &IngressNetworkPolicy_PublicRequestOrigin_Source_ExcludedIpRanges{ExcludedIpRanges: *sourceExcludedIpRangesConverted}
+	case w.ManagedClientApplication != nil:
+		sourceManagedClientApplicationConverted, err := ingressNetworkPolicy_ManagedClientApplicationFromWire(w.ManagedClientApplication)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", "IngressNetworkPolicy_PublicRequestOrigin.Source.ManagedClientApplication", err)
+		}
+		sourceSelection = &IngressNetworkPolicy_PublicRequestOrigin_Source_ManagedClientApplication{ManagedClientApplication: *sourceManagedClientApplicationConverted}
 	}
 	return &IngressNetworkPolicy_PublicRequestOrigin{
 		Source: sourceSelection,

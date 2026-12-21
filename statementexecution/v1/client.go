@@ -300,8 +300,8 @@ func (c *internalClient) GetResultData(ctx context.Context, req GetResultDataReq
 	pb.singleSegment(*req.ChunkIndex)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "warehouse_id", wireReq.WarehouseId); err != nil {
-		return nil, err
+	if wireReq.WarehouseId != nil {
+		queryParams.Add("warehouse_id", *wireReq.WarehouseId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -379,8 +379,8 @@ func (c *internalClient) GetStatementResult(ctx context.Context, req GetStatemen
 	pb.singleSegment(*req.StatementId)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "warehouse_id", wireReq.WarehouseId); err != nil {
-		return nil, err
+	if wireReq.WarehouseId != nil {
+		queryParams.Add("warehouse_id", *wireReq.WarehouseId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

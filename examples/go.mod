@@ -13,11 +13,11 @@ replace github.com/databricks/sdk-go/jobs => ../jobs
 replace github.com/databricks/sdk-go/options => ../options
 
 require (
-	github.com/databricks/sdk-go/auth v0.6.0
-	github.com/databricks/sdk-go/core v0.5.0
+	github.com/databricks/sdk-go/auth v0.7.0
+	github.com/databricks/sdk-go/core v0.6.0
 	github.com/databricks/sdk-go/dataquality v0.2.0
 	github.com/databricks/sdk-go/jobs v0.2.0
-	github.com/databricks/sdk-go/options v0.7.0
+	github.com/databricks/sdk-go/options v0.8.0
 )
 
 require (

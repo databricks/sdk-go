@@ -15,8 +15,8 @@ type FieldMask[T any] struct {
 }
 
 // NewFieldMask validates paths against the fields of T and returns their
-// sorted, deduplicated, and parent-subsumed representation. The path "*"
-// represents full replacement and must be the only path.
+// sorted, deduplicated, and parent-subsumed representation. Empty paths are
+// skipped. The path "*" represents full replacement and must be the only path.
 func NewFieldMask[T any](paths ...string) (*FieldMask[T], error) {
 	resolved, err := resolveFieldMaskPaths(reflect.TypeFor[T](), paths)
 	if err != nil {
@@ -45,11 +45,7 @@ func (m *FieldMask[T]) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &value); err != nil {
 		return err
 	}
-	var paths []string
-	if value != "" {
-		paths = strings.Split(value, ",")
-	}
-	parsed, err := NewFieldMask[T](paths...)
+	parsed, err := NewFieldMask[T](strings.Split(value, ",")...)
 	if err != nil {
 		return err
 	}

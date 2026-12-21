@@ -225,8 +225,8 @@ func (c *internalClient) ListAlerts(ctx context.Context, req ListAlertsRequest, 
 	}
 	baseURL.Path = "/api/2.0/alerts"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err

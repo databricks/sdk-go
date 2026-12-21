@@ -232,8 +232,8 @@ func (c *internalClient) ListBuiltinParserVersions(ctx context.Context, req List
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -339,11 +339,11 @@ func (c *internalClient) ListBuiltinParsers(ctx context.Context, req ListBuiltin
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -709,8 +709,8 @@ func (c *internalClient) UpdateAlertConfig(ctx context.Context, req UpdateAlertC
 	if err := addQueryValue(queryParams, "update_mask", wireReq.UpdateMask); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "etag", wireReq.Etag); err != nil {
-		return nil, err
+	if wireReq.Etag != nil {
+		queryParams.Add("etag", *wireReq.Etag)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -788,8 +788,8 @@ func (c *internalClient) UpdateCommonConfig(ctx context.Context, req UpdateCommo
 	if err := addQueryValue(queryParams, "update_mask", wireReq.UpdateMask); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "etag", wireReq.Etag); err != nil {
-		return nil, err
+	if wireReq.Etag != nil {
+		queryParams.Add("etag", *wireReq.Etag)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -867,8 +867,8 @@ func (c *internalClient) UpdateDatasourceConfig(ctx context.Context, req UpdateD
 	if err := addQueryValue(queryParams, "update_mask", wireReq.UpdateMask); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "etag", wireReq.Etag); err != nil {
-		return nil, err
+	if wireReq.Etag != nil {
+		queryParams.Add("etag", *wireReq.Etag)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -946,8 +946,8 @@ func (c *internalClient) UpdateRuleConfig(ctx context.Context, req UpdateRuleCon
 	if err := addQueryValue(queryParams, "update_mask", wireReq.UpdateMask); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "etag", wireReq.Etag); err != nil {
-		return nil, err
+	if wireReq.Etag != nil {
+		queryParams.Add("etag", *wireReq.Etag)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1077,8 +1077,8 @@ func (c *internalClient) ListContentLibraryRules(ctx context.Context, req ListCo
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1229,7 +1229,10 @@ func (c *internalClient) CreateDatasource(ctx context.Context, req CreateDatasou
 	return resp, nil
 }
 
-// Deletes a datasource by its resource name.
+// Deletes a datasource by its resource name. Lakewatch doesn't drop the tables
+// it wrote. When it deletes a pipeline that ran the datasource, it doesn't ask
+// to keep the pipeline's tables, so they are kept only where deleting a
+// pipeline keeps its tables by default.
 func (c *internalClient) DeleteDatasource(ctx context.Context, req DeleteDatasourceRequest, opts ...call.Option) error {
 
 	headers := http.Header{}
@@ -1367,17 +1370,17 @@ func (c *internalClient) ListDatasources(ctx context.Context, req ListDatasource
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
-	if err := addQueryValue(queryParams, "catalog_name", wireReq.CatalogName); err != nil {
-		return nil, err
+	if wireReq.CatalogName != nil {
+		queryParams.Add("catalog_name", *wireReq.CatalogName)
 	}
-	if err := addQueryValue(queryParams, "schema_name", wireReq.SchemaName); err != nil {
-		return nil, err
+	if wireReq.SchemaName != nil {
+		queryParams.Add("schema_name", *wireReq.SchemaName)
 	}
 	if wireReq.View != "" {
 		if err := addQueryValue(queryParams, "view", wireReq.View); err != nil {
@@ -1500,8 +1503,8 @@ func (c *internalClient) UpdateDatasource(ctx context.Context, req UpdateDatasou
 	if err := addQueryValue(queryParams, "update_mask", wireReq.UpdateMask); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "etag", wireReq.Etag); err != nil {
-		return nil, err
+	if wireReq.Etag != nil {
+		queryParams.Add("etag", *wireReq.Etag)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1949,8 +1952,8 @@ func (c *internalClient) ListParserVersions(ctx context.Context, req ListParserV
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -2056,17 +2059,17 @@ func (c *internalClient) ListParsers(ctx context.Context, req ListParsersRequest
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
-	if err := addQueryValue(queryParams, "catalog_name", wireReq.CatalogName); err != nil {
-		return nil, err
+	if wireReq.CatalogName != nil {
+		queryParams.Add("catalog_name", *wireReq.CatalogName)
 	}
-	if err := addQueryValue(queryParams, "schema_name", wireReq.SchemaName); err != nil {
-		return nil, err
+	if wireReq.SchemaName != nil {
+		queryParams.Add("schema_name", *wireReq.SchemaName)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -2353,17 +2356,17 @@ func (c *internalClient) ListRules(ctx context.Context, req ListRulesRequest, op
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
-	if err := addQueryValue(queryParams, "catalog_name", wireReq.CatalogName); err != nil {
-		return nil, err
+	if wireReq.CatalogName != nil {
+		queryParams.Add("catalog_name", *wireReq.CatalogName)
 	}
-	if err := addQueryValue(queryParams, "schema_name", wireReq.SchemaName); err != nil {
-		return nil, err
+	if wireReq.SchemaName != nil {
+		queryParams.Add("schema_name", *wireReq.SchemaName)
 	}
 	if wireReq.View != "" {
 		if err := addQueryValue(queryParams, "view", wireReq.View); err != nil {
@@ -2486,8 +2489,8 @@ func (c *internalClient) UpdateRule(ctx context.Context, req UpdateRuleRequest, 
 	if err := addQueryValue(queryParams, "update_mask", wireReq.UpdateMask); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "etag", wireReq.Etag); err != nil {
-		return nil, err
+	if wireReq.Etag != nil {
+		queryParams.Add("etag", *wireReq.Etag)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

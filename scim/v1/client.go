@@ -304,14 +304,14 @@ func (c *internalClient) ListAccountGroups(ctx context.Context, req ListAccountG
 	pb.literal("/scim/v2/Groups")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
-	if err := addQueryValue(queryParams, "attributes", wireReq.Attributes); err != nil {
-		return nil, err
+	if wireReq.Attributes != nil {
+		queryParams.Add("attributes", *wireReq.Attributes)
 	}
-	if err := addQueryValue(queryParams, "excludedAttributes", wireReq.ExcludedAttributes); err != nil {
-		return nil, err
+	if wireReq.ExcludedAttributes != nil {
+		queryParams.Add("excludedAttributes", *wireReq.ExcludedAttributes)
 	}
 	if err := addQueryValue(queryParams, "startIndex", wireReq.StartIndex); err != nil {
 		return nil, err
@@ -319,8 +319,8 @@ func (c *internalClient) ListAccountGroups(ctx context.Context, req ListAccountG
 	if err := addQueryValue(queryParams, "count", wireReq.Count); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "sortBy", wireReq.SortBy); err != nil {
-		return nil, err
+	if wireReq.SortBy != nil {
+		queryParams.Add("sortBy", *wireReq.SortBy)
 	}
 	if wireReq.SortOrder != "" {
 		if err := addQueryValue(queryParams, "sortOrder", wireReq.SortOrder); err != nil {
@@ -777,20 +777,20 @@ func (c *internalClient) ListAccountServicePrincipals(ctx context.Context, req L
 	pb.literal("/scim/v2/ServicePrincipals")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "attributes", wireReq.Attributes); err != nil {
-		return nil, err
+	if wireReq.Attributes != nil {
+		queryParams.Add("attributes", *wireReq.Attributes)
 	}
 	if err := addQueryValue(queryParams, "count", wireReq.Count); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "excludedAttributes", wireReq.ExcludedAttributes); err != nil {
-		return nil, err
+	if wireReq.ExcludedAttributes != nil {
+		queryParams.Add("excludedAttributes", *wireReq.ExcludedAttributes)
 	}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
-	if err := addQueryValue(queryParams, "sortBy", wireReq.SortBy); err != nil {
-		return nil, err
+	if wireReq.SortBy != nil {
+		queryParams.Add("sortBy", *wireReq.SortBy)
 	}
 	if wireReq.SortOrder != "" {
 		if err := addQueryValue(queryParams, "sortOrder", wireReq.SortOrder); err != nil {
@@ -1193,20 +1193,20 @@ func (c *internalClient) GetAccountUser(ctx context.Context, req GetAccountUserR
 	pb.singleSegment(*req.Id)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "attributes", wireReq.Attributes); err != nil {
-		return nil, err
+	if wireReq.Attributes != nil {
+		queryParams.Add("attributes", *wireReq.Attributes)
 	}
 	if err := addQueryValue(queryParams, "count", wireReq.Count); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "excludedAttributes", wireReq.ExcludedAttributes); err != nil {
-		return nil, err
+	if wireReq.ExcludedAttributes != nil {
+		queryParams.Add("excludedAttributes", *wireReq.ExcludedAttributes)
 	}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
-	if err := addQueryValue(queryParams, "sortBy", wireReq.SortBy); err != nil {
-		return nil, err
+	if wireReq.SortBy != nil {
+		queryParams.Add("sortBy", *wireReq.SortBy)
 	}
 	if wireReq.SortOrder != "" {
 		if err := addQueryValue(queryParams, "sortOrder", wireReq.SortOrder); err != nil {
@@ -1282,20 +1282,20 @@ func (c *internalClient) ListAccountUsers(ctx context.Context, req ListAccountUs
 	pb.literal("/scim/v2/Users")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "attributes", wireReq.Attributes); err != nil {
-		return nil, err
+	if wireReq.Attributes != nil {
+		queryParams.Add("attributes", *wireReq.Attributes)
 	}
 	if err := addQueryValue(queryParams, "count", wireReq.Count); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "excludedAttributes", wireReq.ExcludedAttributes); err != nil {
-		return nil, err
+	if wireReq.ExcludedAttributes != nil {
+		queryParams.Add("excludedAttributes", *wireReq.ExcludedAttributes)
 	}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
-	if err := addQueryValue(queryParams, "sortBy", wireReq.SortBy); err != nil {
-		return nil, err
+	if wireReq.SortBy != nil {
+		queryParams.Add("sortBy", *wireReq.SortBy)
 	}
 	if wireReq.SortOrder != "" {
 		if err := addQueryValue(queryParams, "sortOrder", wireReq.SortOrder); err != nil {
@@ -1556,11 +1556,11 @@ func (c *internalClient) Me(ctx context.Context, req MeRequest, opts ...call.Opt
 	}
 	baseURL.Path = "/api/2.0/preview/scim/v2/Me"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "attributes", wireReq.Attributes); err != nil {
-		return nil, err
+	if wireReq.Attributes != nil {
+		queryParams.Add("attributes", *wireReq.Attributes)
 	}
-	if err := addQueryValue(queryParams, "excludedAttributes", wireReq.ExcludedAttributes); err != nil {
-		return nil, err
+	if wireReq.ExcludedAttributes != nil {
+		queryParams.Add("excludedAttributes", *wireReq.ExcludedAttributes)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1804,14 +1804,14 @@ func (c *internalClient) ListGroups(ctx context.Context, req ListGroupsRequest, 
 	}
 	baseURL.Path = "/api/2.0/preview/scim/v2/Groups"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
-	if err := addQueryValue(queryParams, "attributes", wireReq.Attributes); err != nil {
-		return nil, err
+	if wireReq.Attributes != nil {
+		queryParams.Add("attributes", *wireReq.Attributes)
 	}
-	if err := addQueryValue(queryParams, "excludedAttributes", wireReq.ExcludedAttributes); err != nil {
-		return nil, err
+	if wireReq.ExcludedAttributes != nil {
+		queryParams.Add("excludedAttributes", *wireReq.ExcludedAttributes)
 	}
 	if err := addQueryValue(queryParams, "startIndex", wireReq.StartIndex); err != nil {
 		return nil, err
@@ -1819,8 +1819,8 @@ func (c *internalClient) ListGroups(ctx context.Context, req ListGroupsRequest, 
 	if err := addQueryValue(queryParams, "count", wireReq.Count); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "sortBy", wireReq.SortBy); err != nil {
-		return nil, err
+	if wireReq.SortBy != nil {
+		queryParams.Add("sortBy", *wireReq.SortBy)
 	}
 	if wireReq.SortOrder != "" {
 		if err := addQueryValue(queryParams, "sortOrder", wireReq.SortOrder); err != nil {
@@ -2246,20 +2246,20 @@ func (c *internalClient) ListServicePrincipals(ctx context.Context, req ListServ
 	}
 	baseURL.Path = "/api/2.0/preview/scim/v2/ServicePrincipals"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "attributes", wireReq.Attributes); err != nil {
-		return nil, err
+	if wireReq.Attributes != nil {
+		queryParams.Add("attributes", *wireReq.Attributes)
 	}
 	if err := addQueryValue(queryParams, "count", wireReq.Count); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "excludedAttributes", wireReq.ExcludedAttributes); err != nil {
-		return nil, err
+	if wireReq.ExcludedAttributes != nil {
+		queryParams.Add("excludedAttributes", *wireReq.ExcludedAttributes)
 	}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
-	if err := addQueryValue(queryParams, "sortBy", wireReq.SortBy); err != nil {
-		return nil, err
+	if wireReq.SortBy != nil {
+		queryParams.Add("sortBy", *wireReq.SortBy)
 	}
 	if wireReq.SortOrder != "" {
 		if err := addQueryValue(queryParams, "sortOrder", wireReq.SortOrder); err != nil {
@@ -2749,20 +2749,20 @@ func (c *internalClient) GetUser(ctx context.Context, req GetUserRequest, opts .
 	pb.singleSegment(*req.Id)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "attributes", wireReq.Attributes); err != nil {
-		return nil, err
+	if wireReq.Attributes != nil {
+		queryParams.Add("attributes", *wireReq.Attributes)
 	}
 	if err := addQueryValue(queryParams, "count", wireReq.Count); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "excludedAttributes", wireReq.ExcludedAttributes); err != nil {
-		return nil, err
+	if wireReq.ExcludedAttributes != nil {
+		queryParams.Add("excludedAttributes", *wireReq.ExcludedAttributes)
 	}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
-	if err := addQueryValue(queryParams, "sortBy", wireReq.SortBy); err != nil {
-		return nil, err
+	if wireReq.SortBy != nil {
+		queryParams.Add("sortBy", *wireReq.SortBy)
 	}
 	if wireReq.SortOrder != "" {
 		if err := addQueryValue(queryParams, "sortOrder", wireReq.SortOrder); err != nil {
@@ -2832,20 +2832,20 @@ func (c *internalClient) ListUsers(ctx context.Context, req ListUsersRequest, op
 	}
 	baseURL.Path = "/api/2.0/preview/scim/v2/Users"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "attributes", wireReq.Attributes); err != nil {
-		return nil, err
+	if wireReq.Attributes != nil {
+		queryParams.Add("attributes", *wireReq.Attributes)
 	}
 	if err := addQueryValue(queryParams, "count", wireReq.Count); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "excludedAttributes", wireReq.ExcludedAttributes); err != nil {
-		return nil, err
+	if wireReq.ExcludedAttributes != nil {
+		queryParams.Add("excludedAttributes", *wireReq.ExcludedAttributes)
 	}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
-	if err := addQueryValue(queryParams, "sortBy", wireReq.SortBy); err != nil {
-		return nil, err
+	if wireReq.SortBy != nil {
+		queryParams.Add("sortBy", *wireReq.SortBy)
 	}
 	if wireReq.SortOrder != "" {
 		if err := addQueryValue(queryParams, "sortOrder", wireReq.SortOrder); err != nil {

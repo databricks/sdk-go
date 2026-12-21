@@ -326,11 +326,11 @@ func (c *internalClient) ListFunctions(ctx context.Context, req ListFunctionsReq
 	}
 	baseURL.Path = "/api/2.1/unity-catalog/functions"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "catalog_name", wireReq.CatalogName); err != nil {
-		return nil, err
+	if wireReq.CatalogName != nil {
+		queryParams.Add("catalog_name", *wireReq.CatalogName)
 	}
-	if err := addQueryValue(queryParams, "schema_name", wireReq.SchemaName); err != nil {
-		return nil, err
+	if wireReq.SchemaName != nil {
+		queryParams.Add("schema_name", *wireReq.SchemaName)
 	}
 	if err := addQueryValue(queryParams, "include_browse", wireReq.IncludeBrowse); err != nil {
 		return nil, err
@@ -338,8 +338,8 @@ func (c *internalClient) ListFunctions(ctx context.Context, req ListFunctionsReq
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

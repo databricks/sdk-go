@@ -383,11 +383,11 @@ func (c *internalClient) GetAcl(ctx context.Context, req GetAclRequest, opts ...
 	}
 	baseURL.Path = "/api/2.0/secrets/acls/get"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "scope", wireReq.Scope); err != nil {
-		return nil, err
+	if wireReq.Scope != nil {
+		queryParams.Add("scope", *wireReq.Scope)
 	}
-	if err := addQueryValue(queryParams, "principal", wireReq.Principal); err != nil {
-		return nil, err
+	if wireReq.Principal != nil {
+		queryParams.Add("principal", *wireReq.Principal)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -462,11 +462,11 @@ func (c *internalClient) GetSecret(ctx context.Context, req GetSecretRequest, op
 	}
 	baseURL.Path = "/api/2.0/secrets/get"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "scope", wireReq.Scope); err != nil {
-		return nil, err
+	if wireReq.Scope != nil {
+		queryParams.Add("scope", *wireReq.Scope)
 	}
-	if err := addQueryValue(queryParams, "key", wireReq.Key); err != nil {
-		return nil, err
+	if wireReq.Key != nil {
+		queryParams.Add("key", *wireReq.Key)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -534,8 +534,8 @@ func (c *internalClient) ListAcls(ctx context.Context, req ListAclsRequest, opts
 	}
 	baseURL.Path = "/api/2.0/secrets/acls/list"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "scope", wireReq.Scope); err != nil {
-		return nil, err
+	if wireReq.Scope != nil {
+		queryParams.Add("scope", *wireReq.Scope)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -662,8 +662,8 @@ func (c *internalClient) ListSecrets(ctx context.Context, req ListSecretsRequest
 	}
 	baseURL.Path = "/api/2.0/secrets/list"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "scope", wireReq.Scope); err != nil {
-		return nil, err
+	if wireReq.Scope != nil {
+		queryParams.Add("scope", *wireReq.Scope)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

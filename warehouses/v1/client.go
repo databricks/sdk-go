@@ -104,8 +104,8 @@ func (c *internalClient) CreateDefaultWarehouseOverride(ctx context.Context, req
 	}
 	baseURL.Path = "/api/warehouses/v1/default-warehouse-overrides"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "default_warehouse_override_id", wireReq.DefaultWarehouseOverrideId); err != nil {
-		return nil, err
+	if wireReq.DefaultWarehouseOverrideId != nil {
+		queryParams.Add("default_warehouse_override_id", *wireReq.DefaultWarehouseOverrideId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -775,8 +775,8 @@ func (c *internalClient) ListDefaultWarehouseOverrides(ctx context.Context, req 
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -885,8 +885,8 @@ func (c *internalClient) ListWarehouses(ctx context.Context, req ListWarehousesR
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

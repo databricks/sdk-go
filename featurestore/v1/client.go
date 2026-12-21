@@ -330,8 +330,8 @@ func (c *internalClient) ListOnlineStores(ctx context.Context, req ListOnlineSto
 	}
 	baseURL.Path = "/api/2.0/feature-store/online-stores"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err

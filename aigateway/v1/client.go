@@ -109,11 +109,11 @@ func (c *internalClient) CreateMcpService(ctx context.Context, req CreateMcpServ
 	}
 	baseURL.Path = "/api/2.1/unity-catalog/mcp-services"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "parent", wireReq.Parent); err != nil {
-		return nil, err
+	if wireReq.Parent != nil {
+		queryParams.Add("parent", *wireReq.Parent)
 	}
-	if err := addQueryValue(queryParams, "mcp_service_id", wireReq.McpServiceId); err != nil {
-		return nil, err
+	if wireReq.McpServiceId != nil {
+		queryParams.Add("mcp_service_id", *wireReq.McpServiceId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -269,11 +269,11 @@ func (c *internalClient) CreateModelProviderService(ctx context.Context, req Cre
 	}
 	baseURL.Path = "/api/2.1/unity-catalog/model-provider-services"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "parent", wireReq.Parent); err != nil {
-		return nil, err
+	if wireReq.Parent != nil {
+		queryParams.Add("parent", *wireReq.Parent)
 	}
-	if err := addQueryValue(queryParams, "model_provider_service_id", wireReq.ModelProviderServiceId); err != nil {
-		return nil, err
+	if wireReq.ModelProviderServiceId != nil {
+		queryParams.Add("model_provider_service_id", *wireReq.ModelProviderServiceId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -351,11 +351,11 @@ func (c *internalClient) CreateModelService(ctx context.Context, req CreateModel
 	}
 	baseURL.Path = "/api/2.1/unity-catalog/model-services"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "parent", wireReq.Parent); err != nil {
-		return nil, err
+	if wireReq.Parent != nil {
+		queryParams.Add("parent", *wireReq.Parent)
 	}
-	if err := addQueryValue(queryParams, "model_service_id", wireReq.ModelServiceId); err != nil {
-		return nil, err
+	if wireReq.ModelServiceId != nil {
+		queryParams.Add("model_service_id", *wireReq.ModelServiceId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -438,11 +438,11 @@ func (c *internalClient) CreateSkill(ctx context.Context, req CreateSkillRequest
 	}
 	baseURL.Path = "/api/2.1/unity-catalog/skills"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "parent", wireReq.Parent); err != nil {
-		return nil, err
+	if wireReq.Parent != nil {
+		queryParams.Add("parent", *wireReq.Parent)
 	}
-	if err := addQueryValue(queryParams, "skill_id", wireReq.SkillId); err != nil {
-		return nil, err
+	if wireReq.SkillId != nil {
+		queryParams.Add("skill_id", *wireReq.SkillId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1243,14 +1243,14 @@ func (c *internalClient) ListMcpServices(ctx context.Context, req ListMcpService
 	}
 	baseURL.Path = "/api/2.1/unity-catalog/mcp-services"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "parent", wireReq.Parent); err != nil {
-		return nil, err
+	if wireReq.Parent != nil {
+		queryParams.Add("parent", *wireReq.Parent)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if wireReq.View != "" {
 		if err := addQueryValue(queryParams, "view", wireReq.View); err != nil {
@@ -1364,14 +1364,14 @@ func (c *internalClient) ListModelProviderServices(ctx context.Context, req List
 	}
 	baseURL.Path = "/api/2.1/unity-catalog/model-provider-services"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "parent", wireReq.Parent); err != nil {
-		return nil, err
+	if wireReq.Parent != nil {
+		queryParams.Add("parent", *wireReq.Parent)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if wireReq.View != "" {
 		if err := addQueryValue(queryParams, "view", wireReq.View); err != nil {
@@ -1485,14 +1485,14 @@ func (c *internalClient) ListModelServices(ctx context.Context, req ListModelSer
 	}
 	baseURL.Path = "/api/2.1/unity-catalog/model-services"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "parent", wireReq.Parent); err != nil {
-		return nil, err
+	if wireReq.Parent != nil {
+		queryParams.Add("parent", *wireReq.Parent)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if wireReq.View != "" {
 		if err := addQueryValue(queryParams, "view", wireReq.View); err != nil {
@@ -1606,14 +1606,14 @@ func (c *internalClient) ListSkills(ctx context.Context, req ListSkillsRequest, 
 	}
 	baseURL.Path = "/api/2.1/unity-catalog/skills"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "parent", wireReq.Parent); err != nil {
-		return nil, err
+	if wireReq.Parent != nil {
+		queryParams.Add("parent", *wireReq.Parent)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

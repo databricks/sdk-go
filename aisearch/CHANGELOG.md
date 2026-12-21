@@ -1,5 +1,11 @@
 # Version changelog
 
+## Release v0.19.0 (2026-12-21)
+
+### API Changes
+* Add `TargetQpsRecommendation` and `TargetQpsIncrease` fields for [v1.EndpointGuidance](https://pkg.go.dev/github.com/databricks/sdk-go/aisearch/v1#EndpointGuidance).
+* Add `IncludeWarnings` and `IncludeTargetQpsRecommendation` fields for [v1.GetEndpointRequest](https://pkg.go.dev/github.com/databricks/sdk-go/aisearch/v1#GetEndpointRequest).
+
 ## Release v0.18.0 (2026-12-17)
 
 ### API Changes

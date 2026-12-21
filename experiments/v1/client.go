@@ -187,8 +187,8 @@ func (c *internalClient) CreateIssue(ctx context.Context, req CreateIssueRequest
 	pb.literal("/issues")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "issue_id", wireReq.IssueId); err != nil {
-		return nil, err
+	if wireReq.IssueId != nil {
+		queryParams.Add("issue_id", *wireReq.IssueId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -260,8 +260,8 @@ func (c *internalClient) DeleteIssue(ctx context.Context, req DeleteIssueRequest
 	pb.singleSegment(*req.Name)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "sql_warehouse_id", wireReq.SqlWarehouseId); err != nil {
-		return err
+	if wireReq.SqlWarehouseId != nil {
+		queryParams.Add("sql_warehouse_id", *wireReq.SqlWarehouseId)
 	}
 	if err := addQueryValue(queryParams, "force", wireReq.Force); err != nil {
 		return err
@@ -1369,8 +1369,8 @@ func (c *internalClient) GetExperiment(ctx context.Context, req GetExperimentReq
 	}
 	baseURL.Path = "/api/2.0/mlflow/experiments/get"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "experiment_id", wireReq.ExperimentId); err != nil {
-		return nil, err
+	if wireReq.ExperimentId != nil {
+		queryParams.Add("experiment_id", *wireReq.ExperimentId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1440,8 +1440,8 @@ func (c *internalClient) GetExperimentByName(ctx context.Context, req GetExperim
 	}
 	baseURL.Path = "/api/2.0/mlflow/experiments/get-by-name"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "experiment_name", wireReq.ExperimentName); err != nil {
-		return nil, err
+	if wireReq.ExperimentName != nil {
+		queryParams.Add("experiment_name", *wireReq.ExperimentName)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1570,11 +1570,11 @@ func (c *internalClient) GetRun(ctx context.Context, req GetRunRequest, opts ...
 	}
 	baseURL.Path = "/api/2.0/mlflow/runs/get"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "run_id", wireReq.RunId); err != nil {
-		return nil, err
+	if wireReq.RunId != nil {
+		queryParams.Add("run_id", *wireReq.RunId)
 	}
-	if err := addQueryValue(queryParams, "run_uuid", wireReq.RunUuid); err != nil {
-		return nil, err
+	if wireReq.RunUuid != nil {
+		queryParams.Add("run_uuid", *wireReq.RunUuid)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1641,17 +1641,17 @@ func (c *internalClient) ListArtifacts(ctx context.Context, req ListArtifactsReq
 	}
 	baseURL.Path = "/api/2.0/mlflow/artifacts/list"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "run_id", wireReq.RunId); err != nil {
-		return nil, err
+	if wireReq.RunId != nil {
+		queryParams.Add("run_id", *wireReq.RunId)
 	}
-	if err := addQueryValue(queryParams, "run_uuid", wireReq.RunUuid); err != nil {
-		return nil, err
+	if wireReq.RunUuid != nil {
+		queryParams.Add("run_uuid", *wireReq.RunUuid)
 	}
-	if err := addQueryValue(queryParams, "path", wireReq.Path); err != nil {
-		return nil, err
+	if wireReq.Path != nil {
+		queryParams.Add("path", *wireReq.Path)
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1763,8 +1763,8 @@ func (c *internalClient) ListExperiments(ctx context.Context, req ListExperiment
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1867,17 +1867,17 @@ func (c *internalClient) ListMetricHistory(ctx context.Context, req ListMetricHi
 	}
 	baseURL.Path = "/api/2.0/mlflow/metrics/get-history"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "run_id", wireReq.RunId); err != nil {
-		return nil, err
+	if wireReq.RunId != nil {
+		queryParams.Add("run_id", *wireReq.RunId)
 	}
-	if err := addQueryValue(queryParams, "run_uuid", wireReq.RunUuid); err != nil {
-		return nil, err
+	if wireReq.RunUuid != nil {
+		queryParams.Add("run_uuid", *wireReq.RunUuid)
 	}
-	if err := addQueryValue(queryParams, "metric_key", wireReq.MetricKey); err != nil {
-		return nil, err
+	if wireReq.MetricKey != nil {
+		queryParams.Add("metric_key", *wireReq.MetricKey)
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err

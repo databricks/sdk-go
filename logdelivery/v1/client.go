@@ -270,19 +270,19 @@ func (c *internalClient) ListLogDeliveryConfiguration(ctx context.Context, req L
 	pb.literal("/log-delivery")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "credentials_id", wireReq.CredentialsId); err != nil {
-		return nil, err
+	if wireReq.CredentialsId != nil {
+		queryParams.Add("credentials_id", *wireReq.CredentialsId)
 	}
-	if err := addQueryValue(queryParams, "storage_configuration_id", wireReq.StorageConfigurationId); err != nil {
-		return nil, err
+	if wireReq.StorageConfigurationId != nil {
+		queryParams.Add("storage_configuration_id", *wireReq.StorageConfigurationId)
 	}
 	if wireReq.Status != "" {
 		if err := addQueryValue(queryParams, "status", wireReq.Status); err != nil {
 			return nil, err
 		}
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

@@ -1526,34 +1526,38 @@ func (v *CriblEnvelope_InputFormat_Xml) UnmarshalJSON(data []byte) error {
 }
 
 type datasourceWire struct {
-	Name                    *string                     `json:"name,omitempty"`
-	DatasourceId            *string                     `json:"datasource_id,omitempty"`
-	CatalogName             *string                     `json:"catalog_name,omitempty"`
-	SchemaName              *string                     `json:"schema_name,omitempty"`
-	EffectiveCatalogName    *string                     `json:"effective_catalog_name,omitempty"`
-	EffectiveSchemaName     *string                     `json:"effective_schema_name,omitempty"`
-	DatasourceName          *string                     `json:"datasource_name,omitempty"`
-	EffectiveDatasourceName *string                     `json:"effective_datasource_name,omitempty"`
-	Description             *string                     `json:"description,omitempty"`
-	Version                 *wireInt64                  `json:"version,omitempty"`
-	CreateTime              *types.Time                 `json:"create_time,omitempty"`
-	UpdateTime              *types.Time                 `json:"update_time,omitempty"`
-	CreatedBy               *principalWire              `json:"created_by,omitempty"`
-	UpdatedBy               *principalWire              `json:"updated_by,omitempty"`
-	Etag                    *string                     `json:"etag,omitempty"`
-	Annotations             map[string]string           `json:"annotations,omitempty"`
-	Owner                   *principalWire              `json:"owner,omitempty"`
-	RunAsPrincipal          *string                     `json:"run_as_principal,omitempty"`
-	EffectiveRunAsPrincipal *string                     `json:"effective_run_as_principal,omitempty"`
-	Autoloader              *autoLoaderWire             `json:"autoloader,omitempty"`
-	UnityCatalogConnection  *unityCatalogConnectionWire `json:"unity_catalog_connection,omitempty"`
-	ExistingTable           *existingTableWire          `json:"existing_table,omitempty"`
-	Parsers                 []parserRefWire             `json:"parsers,omitempty"`
-	Schedule                *scheduleWire               `json:"schedule,omitempty"`
-	ComputeMode             DatasourceComputeMode       `json:"compute_mode,omitempty"`
-	Status                  *datasourceStatusWire       `json:"status,omitempty"`
-	WarehouseId             *string                     `json:"warehouse_id,omitempty"`
-	ComputeWorkspaceId      *string                     `json:"compute_workspace_id,omitempty"`
+	Name                        *string                              `json:"name,omitempty"`
+	DatasourceId                *string                              `json:"datasource_id,omitempty"`
+	CatalogName                 *string                              `json:"catalog_name,omitempty"`
+	SchemaName                  *string                              `json:"schema_name,omitempty"`
+	EffectiveCatalogName        *string                              `json:"effective_catalog_name,omitempty"`
+	EffectiveSchemaName         *string                              `json:"effective_schema_name,omitempty"`
+	DatasourceName              *string                              `json:"datasource_name,omitempty"`
+	EffectiveDatasourceName     *string                              `json:"effective_datasource_name,omitempty"`
+	Description                 *string                              `json:"description,omitempty"`
+	Version                     *wireInt64                           `json:"version,omitempty"`
+	CreateTime                  *types.Time                          `json:"create_time,omitempty"`
+	UpdateTime                  *types.Time                          `json:"update_time,omitempty"`
+	CreatedBy                   *principalWire                       `json:"created_by,omitempty"`
+	UpdatedBy                   *principalWire                       `json:"updated_by,omitempty"`
+	Etag                        *string                              `json:"etag,omitempty"`
+	Annotations                 map[string]string                    `json:"annotations,omitempty"`
+	Owner                       *principalWire                       `json:"owner,omitempty"`
+	RunAsPrincipal              *string                              `json:"run_as_principal,omitempty"`
+	EffectiveRunAsPrincipal     *string                              `json:"effective_run_as_principal,omitempty"`
+	Autoloader                  *autoLoaderWire                      `json:"autoloader,omitempty"`
+	UnityCatalogConnection      *unityCatalogConnectionWire          `json:"unity_catalog_connection,omitempty"`
+	ExistingTable               *existingTableWire                   `json:"existing_table,omitempty"`
+	Parsers                     []parserRefWire                      `json:"parsers,omitempty"`
+	EventRecoveryQueue          *eventRecoveryQueueWire              `json:"event_recovery_queue,omitempty"`
+	EffectiveEventRecoveryQueue *effectiveEventRecoveryQueueWire     `json:"effective_event_recovery_queue,omitempty"`
+	Schedule                    *scheduleWire                        `json:"schedule,omitempty"`
+	ComputeMode                 DatasourceComputeMode                `json:"compute_mode,omitempty"`
+	HealthChecks                *datasourceHealthWire                `json:"health_checks,omitempty"`
+	EffectiveHealthChecks       *datasourceEffectiveHealthChecksWire `json:"effective_health_checks,omitempty"`
+	Status                      *datasourceStatusWire                `json:"status,omitempty"`
+	WarehouseId                 *string                              `json:"warehouse_id,omitempty"`
+	ComputeWorkspaceId          *string                              `json:"compute_workspace_id,omitempty"`
 }
 
 func datasourceToWire(v *Datasource) (*datasourceWire, error) {
@@ -1580,9 +1584,25 @@ func datasourceToWire(v *Datasource) (*datasourceWire, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "Datasource.Parsers", err)
 	}
+	eventRecoveryQueueWireValue, err := eventRecoveryQueueToWire(v.EventRecoveryQueue)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Datasource.EventRecoveryQueue", err)
+	}
+	effectiveEventRecoveryQueueWireValue, err := effectiveEventRecoveryQueueToWire(v.EffectiveEventRecoveryQueue)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Datasource.EffectiveEventRecoveryQueue", err)
+	}
 	scheduleWireValue, err := scheduleToWire(v.Schedule)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "Datasource.Schedule", err)
+	}
+	healthChecksWireValue, err := datasourceHealthToWire(v.HealthChecks)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Datasource.HealthChecks", err)
+	}
+	effectiveHealthChecksWireValue, err := datasourceEffectiveHealthChecksToWire(v.EffectiveHealthChecks)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Datasource.EffectiveHealthChecks", err)
 	}
 	statusWireValue, err := datasourceStatusToWire(v.Status)
 	if err != nil {
@@ -1621,34 +1641,38 @@ func datasourceToWire(v *Datasource) (*datasourceWire, error) {
 		return nil, fmt.Errorf("%s: unsupported oneof implementation %T", "Datasource.IngestionMethod", value)
 	}
 	return &datasourceWire{
-		Name:                    v.Name,
-		DatasourceId:            v.DatasourceId,
-		CatalogName:             v.CatalogName,
-		SchemaName:              v.SchemaName,
-		EffectiveCatalogName:    v.EffectiveCatalogName,
-		EffectiveSchemaName:     v.EffectiveSchemaName,
-		DatasourceName:          v.DatasourceName,
-		EffectiveDatasourceName: v.EffectiveDatasourceName,
-		Description:             v.Description,
-		Version:                 versionWireValue,
-		CreateTime:              v.CreateTime,
-		UpdateTime:              v.UpdateTime,
-		CreatedBy:               createdByWireValue,
-		UpdatedBy:               updatedByWireValue,
-		Etag:                    v.Etag,
-		Annotations:             v.Annotations,
-		Owner:                   ownerWireValue,
-		RunAsPrincipal:          v.RunAsPrincipal,
-		EffectiveRunAsPrincipal: v.EffectiveRunAsPrincipal,
-		Autoloader:              ingestionMethodAutoloaderWire,
-		UnityCatalogConnection:  ingestionMethodUnityCatalogConnectionWire,
-		ExistingTable:           ingestionMethodExistingTableWire,
-		Parsers:                 parsersWireValue,
-		Schedule:                scheduleWireValue,
-		ComputeMode:             v.ComputeMode,
-		Status:                  statusWireValue,
-		WarehouseId:             v.WarehouseId,
-		ComputeWorkspaceId:      v.ComputeWorkspaceId,
+		Name:                        v.Name,
+		DatasourceId:                v.DatasourceId,
+		CatalogName:                 v.CatalogName,
+		SchemaName:                  v.SchemaName,
+		EffectiveCatalogName:        v.EffectiveCatalogName,
+		EffectiveSchemaName:         v.EffectiveSchemaName,
+		DatasourceName:              v.DatasourceName,
+		EffectiveDatasourceName:     v.EffectiveDatasourceName,
+		Description:                 v.Description,
+		Version:                     versionWireValue,
+		CreateTime:                  v.CreateTime,
+		UpdateTime:                  v.UpdateTime,
+		CreatedBy:                   createdByWireValue,
+		UpdatedBy:                   updatedByWireValue,
+		Etag:                        v.Etag,
+		Annotations:                 v.Annotations,
+		Owner:                       ownerWireValue,
+		RunAsPrincipal:              v.RunAsPrincipal,
+		EffectiveRunAsPrincipal:     v.EffectiveRunAsPrincipal,
+		Autoloader:                  ingestionMethodAutoloaderWire,
+		UnityCatalogConnection:      ingestionMethodUnityCatalogConnectionWire,
+		ExistingTable:               ingestionMethodExistingTableWire,
+		Parsers:                     parsersWireValue,
+		EventRecoveryQueue:          eventRecoveryQueueWireValue,
+		EffectiveEventRecoveryQueue: effectiveEventRecoveryQueueWireValue,
+		Schedule:                    scheduleWireValue,
+		ComputeMode:                 v.ComputeMode,
+		HealthChecks:                healthChecksWireValue,
+		EffectiveHealthChecks:       effectiveHealthChecksWireValue,
+		Status:                      statusWireValue,
+		WarehouseId:                 v.WarehouseId,
+		ComputeWorkspaceId:          v.ComputeWorkspaceId,
 	}, nil
 }
 
@@ -1689,9 +1713,25 @@ func datasourceFromWire(w *datasourceWire) (*Datasource, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "Datasource.Parsers", err)
 	}
+	eventRecoveryQueuePublicValue, err := eventRecoveryQueueFromWire(w.EventRecoveryQueue)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Datasource.EventRecoveryQueue", err)
+	}
+	effectiveEventRecoveryQueuePublicValue, err := effectiveEventRecoveryQueueFromWire(w.EffectiveEventRecoveryQueue)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Datasource.EffectiveEventRecoveryQueue", err)
+	}
 	schedulePublicValue, err := scheduleFromWire(w.Schedule)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "Datasource.Schedule", err)
+	}
+	healthChecksPublicValue, err := datasourceHealthFromWire(w.HealthChecks)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Datasource.HealthChecks", err)
+	}
+	effectiveHealthChecksPublicValue, err := datasourceEffectiveHealthChecksFromWire(w.EffectiveHealthChecks)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "Datasource.EffectiveHealthChecks", err)
 	}
 	statusPublicValue, err := datasourceStatusFromWire(w.Status)
 	if err != nil {
@@ -1719,32 +1759,36 @@ func datasourceFromWire(w *datasourceWire) (*Datasource, error) {
 		ingestionMethodSelection = &Datasource_IngestionMethod_ExistingTable{ExistingTable: *ingestionMethodExistingTableConverted}
 	}
 	return &Datasource{
-		Name:                    w.Name,
-		DatasourceId:            w.DatasourceId,
-		CatalogName:             w.CatalogName,
-		SchemaName:              w.SchemaName,
-		EffectiveCatalogName:    w.EffectiveCatalogName,
-		EffectiveSchemaName:     w.EffectiveSchemaName,
-		DatasourceName:          w.DatasourceName,
-		EffectiveDatasourceName: w.EffectiveDatasourceName,
-		Description:             w.Description,
-		Version:                 versionPublicValue,
-		CreateTime:              w.CreateTime,
-		UpdateTime:              w.UpdateTime,
-		CreatedBy:               createdByPublicValue,
-		UpdatedBy:               updatedByPublicValue,
-		Etag:                    w.Etag,
-		Annotations:             w.Annotations,
-		Owner:                   ownerPublicValue,
-		RunAsPrincipal:          w.RunAsPrincipal,
-		EffectiveRunAsPrincipal: w.EffectiveRunAsPrincipal,
-		Parsers:                 parsersPublicValue,
-		Schedule:                schedulePublicValue,
-		ComputeMode:             w.ComputeMode,
-		Status:                  statusPublicValue,
-		WarehouseId:             w.WarehouseId,
-		ComputeWorkspaceId:      w.ComputeWorkspaceId,
-		IngestionMethod:         ingestionMethodSelection,
+		Name:                        w.Name,
+		DatasourceId:                w.DatasourceId,
+		CatalogName:                 w.CatalogName,
+		SchemaName:                  w.SchemaName,
+		EffectiveCatalogName:        w.EffectiveCatalogName,
+		EffectiveSchemaName:         w.EffectiveSchemaName,
+		DatasourceName:              w.DatasourceName,
+		EffectiveDatasourceName:     w.EffectiveDatasourceName,
+		Description:                 w.Description,
+		Version:                     versionPublicValue,
+		CreateTime:                  w.CreateTime,
+		UpdateTime:                  w.UpdateTime,
+		CreatedBy:                   createdByPublicValue,
+		UpdatedBy:                   updatedByPublicValue,
+		Etag:                        w.Etag,
+		Annotations:                 w.Annotations,
+		Owner:                       ownerPublicValue,
+		RunAsPrincipal:              w.RunAsPrincipal,
+		EffectiveRunAsPrincipal:     w.EffectiveRunAsPrincipal,
+		Parsers:                     parsersPublicValue,
+		EventRecoveryQueue:          eventRecoveryQueuePublicValue,
+		EffectiveEventRecoveryQueue: effectiveEventRecoveryQueuePublicValue,
+		Schedule:                    schedulePublicValue,
+		ComputeMode:                 w.ComputeMode,
+		HealthChecks:                healthChecksPublicValue,
+		EffectiveHealthChecks:       effectiveHealthChecksPublicValue,
+		Status:                      statusPublicValue,
+		WarehouseId:                 w.WarehouseId,
+		ComputeWorkspaceId:          w.ComputeWorkspaceId,
+		IngestionMethod:             ingestionMethodSelection,
 	}, nil
 }
 
@@ -1848,6 +1892,212 @@ func (v *DatasourceConfig) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := datasourceConfigFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type datasourceEffectiveHealthChecksWire struct {
+	NoDataCheck *datasourceEffectiveNoDataCheckWire `json:"no_data_check,omitempty"`
+}
+
+func datasourceEffectiveHealthChecksToWire(v *DatasourceEffectiveHealthChecks) (*datasourceEffectiveHealthChecksWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	noDataCheckWireValue, err := datasourceEffectiveNoDataCheckToWire(v.NoDataCheck)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "DatasourceEffectiveHealthChecks.NoDataCheck", err)
+	}
+	return &datasourceEffectiveHealthChecksWire{
+		NoDataCheck: noDataCheckWireValue,
+	}, nil
+}
+
+func datasourceEffectiveHealthChecksFromWire(w *datasourceEffectiveHealthChecksWire) (*DatasourceEffectiveHealthChecks, error) {
+	if w == nil {
+		return nil, nil
+	}
+	noDataCheckPublicValue, err := datasourceEffectiveNoDataCheckFromWire(w.NoDataCheck)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "DatasourceEffectiveHealthChecks.NoDataCheck", err)
+	}
+	return &DatasourceEffectiveHealthChecks{
+		NoDataCheck: noDataCheckPublicValue,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v DatasourceEffectiveHealthChecks) MarshalJSON() ([]byte, error) {
+	w, err := datasourceEffectiveHealthChecksToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *DatasourceEffectiveHealthChecks) UnmarshalJSON(data []byte) error {
+	var w datasourceEffectiveHealthChecksWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := datasourceEffectiveHealthChecksFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type datasourceEffectiveNoDataCheckWire struct {
+	Enabled   *bool           `json:"enabled,omitempty"`
+	Threshold *types.Duration `json:"threshold,omitempty"`
+}
+
+func datasourceEffectiveNoDataCheckToWire(v *DatasourceEffectiveNoDataCheck) (*datasourceEffectiveNoDataCheckWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &datasourceEffectiveNoDataCheckWire{
+		Enabled:   v.Enabled,
+		Threshold: v.Threshold,
+	}, nil
+}
+
+func datasourceEffectiveNoDataCheckFromWire(w *datasourceEffectiveNoDataCheckWire) (*DatasourceEffectiveNoDataCheck, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &DatasourceEffectiveNoDataCheck{
+		Enabled:   w.Enabled,
+		Threshold: w.Threshold,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v DatasourceEffectiveNoDataCheck) MarshalJSON() ([]byte, error) {
+	w, err := datasourceEffectiveNoDataCheckToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *DatasourceEffectiveNoDataCheck) UnmarshalJSON(data []byte) error {
+	var w datasourceEffectiveNoDataCheckWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := datasourceEffectiveNoDataCheckFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type datasourceHealthWire struct {
+	NoDataCheck *datasourceHealthNoDataCheckWire `json:"no_data_check,omitempty"`
+}
+
+func datasourceHealthToWire(v *DatasourceHealth) (*datasourceHealthWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	noDataCheckWireValue, err := datasourceHealthNoDataCheckToWire(v.NoDataCheck)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "DatasourceHealth.NoDataCheck", err)
+	}
+	return &datasourceHealthWire{
+		NoDataCheck: noDataCheckWireValue,
+	}, nil
+}
+
+func datasourceHealthFromWire(w *datasourceHealthWire) (*DatasourceHealth, error) {
+	if w == nil {
+		return nil, nil
+	}
+	noDataCheckPublicValue, err := datasourceHealthNoDataCheckFromWire(w.NoDataCheck)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "DatasourceHealth.NoDataCheck", err)
+	}
+	return &DatasourceHealth{
+		NoDataCheck: noDataCheckPublicValue,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v DatasourceHealth) MarshalJSON() ([]byte, error) {
+	w, err := datasourceHealthToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *DatasourceHealth) UnmarshalJSON(data []byte) error {
+	var w datasourceHealthWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := datasourceHealthFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type datasourceHealthNoDataCheckWire struct {
+	Enabled   *bool           `json:"enabled,omitempty"`
+	Threshold *types.Duration `json:"threshold,omitempty"`
+}
+
+func datasourceHealthNoDataCheckToWire(v *DatasourceHealthNoDataCheck) (*datasourceHealthNoDataCheckWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &datasourceHealthNoDataCheckWire{
+		Enabled:   v.Enabled,
+		Threshold: v.Threshold,
+	}, nil
+}
+
+func datasourceHealthNoDataCheckFromWire(w *datasourceHealthNoDataCheckWire) (*DatasourceHealthNoDataCheck, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &DatasourceHealthNoDataCheck{
+		Enabled:   w.Enabled,
+		Threshold: w.Threshold,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v DatasourceHealthNoDataCheck) MarshalJSON() ([]byte, error) {
+	w, err := datasourceHealthNoDataCheckToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *DatasourceHealthNoDataCheck) UnmarshalJSON(data []byte) error {
+	var w datasourceHealthNoDataCheckWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := datasourceHealthNoDataCheckFromWire(&w)
 	if err != nil {
 		return err
 	}
@@ -2104,6 +2354,63 @@ func (v *DeleteRuleRequest) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type effectiveEventRecoveryQueueWire struct {
+	Enabled *bool          `json:"enabled,omitempty"`
+	Table   *tableNameWire `json:"table,omitempty"`
+}
+
+func effectiveEventRecoveryQueueToWire(v *EffectiveEventRecoveryQueue) (*effectiveEventRecoveryQueueWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	tableWireValue, err := tableNameToWire(v.Table)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "EffectiveEventRecoveryQueue.Table", err)
+	}
+	return &effectiveEventRecoveryQueueWire{
+		Enabled: v.Enabled,
+		Table:   tableWireValue,
+	}, nil
+}
+
+func effectiveEventRecoveryQueueFromWire(w *effectiveEventRecoveryQueueWire) (*EffectiveEventRecoveryQueue, error) {
+	if w == nil {
+		return nil, nil
+	}
+	tablePublicValue, err := tableNameFromWire(w.Table)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "EffectiveEventRecoveryQueue.Table", err)
+	}
+	return &EffectiveEventRecoveryQueue{
+		Enabled: w.Enabled,
+		Table:   tablePublicValue,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v EffectiveEventRecoveryQueue) MarshalJSON() ([]byte, error) {
+	w, err := effectiveEventRecoveryQueueToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *EffectiveEventRecoveryQueue) UnmarshalJSON(data []byte) error {
+	var w effectiveEventRecoveryQueueWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := effectiveEventRecoveryQueueFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type envelopeWire struct {
 	JsonArray      *jsonArrayEnvelopeWire      `json:"json_array,omitempty"`
 	CloudWatchLogs *cloudWatchLogsEnvelopeWire `json:"cloud_watch_logs,omitempty"`
@@ -2213,6 +2520,52 @@ func (v *Envelope) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := envelopeFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type eventRecoveryQueueWire struct {
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
+func eventRecoveryQueueToWire(v *EventRecoveryQueue) (*eventRecoveryQueueWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &eventRecoveryQueueWire{
+		Enabled: v.Enabled,
+	}, nil
+}
+
+func eventRecoveryQueueFromWire(w *eventRecoveryQueueWire) (*EventRecoveryQueue, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &EventRecoveryQueue{
+		Enabled: w.Enabled,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v EventRecoveryQueue) MarshalJSON() ([]byte, error) {
+	w, err := eventRecoveryQueueToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *EventRecoveryQueue) UnmarshalJSON(data []byte) error {
+	var w eventRecoveryQueueWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := eventRecoveryQueueFromWire(&w)
 	if err != nil {
 		return err
 	}

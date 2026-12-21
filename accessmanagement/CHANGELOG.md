@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.15.0 (2026-12-21)
+
+### Bug Fixes
+* Send the strings inside the `ConsistencyToken` and `ResourceInfo` query parameters of `CheckPolicy`, such as `ResourceInfo.Id` at any depth of `ParentResourceInfo`, with the bytes that the caller gave. Before, the SDK replaced invalid UTF-8 in them with U+FFFD.
+
 ## Release v0.14.0 (2026-12-17)
 
 ## Release v0.13.0 (2026-12-16)

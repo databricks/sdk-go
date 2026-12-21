@@ -95,14 +95,14 @@ func (c *internalClient) ListObjects(ctx context.Context, req ListObjectsRequest
 	}
 	baseURL.Path = "/api/3.0/workspace/list"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "parent", wireReq.Parent); err != nil {
-		return nil, err
+	if wireReq.Parent != nil {
+		queryParams.Add("parent", *wireReq.Parent)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

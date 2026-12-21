@@ -15,11 +15,9 @@ const (
 	BatchStatus_Unspecified BatchStatus = ""
 	// The batch is waiting to start. No requests have run yet.
 	BatchStatus_Pending BatchStatus = "PENDING"
-	// The service is running the requests. `request_counts` and `percent_complete`
-	// show the progress.
+	// The service is running the requests or writing the output file.
+	// `request_counts` and `percent_complete` show the progress.
 	BatchStatus_InProgress BatchStatus = "IN_PROGRESS"
-	// The service has processed every request and is writing the output file.
-	BatchStatus_Finalizing BatchStatus = "FINALIZING"
 	// The batch finished and the output file is at `output_ref`. A completed batch
 	// can include requests that failed: each one has an `error` line in the output
 	// file and is counted in `request_counts.failed`.
@@ -399,10 +397,10 @@ type Batch struct {
 	// that failed or did not finish.
 	OutputRef *string
 	// Output only. The status of the batch. A batch starts as `PENDING`, runs as
-	// `IN_PROGRESS`, is `FINALIZING` while the output file is written, and ends as
-	// `COMPLETED`. A running batch that is cancelled is `CANCELLING`, then
-	// `CANCELLED`. A `COMPLETED` batch can include requests that failed, and a
-	// `FAILED` batch has no `output_ref`.
+	// `IN_PROGRESS` until the output file is written, and ends as `COMPLETED`. A
+	// running batch that is cancelled is `CANCELLING`, then `CANCELLED`. A
+	// `COMPLETED` batch can include requests that failed, and a `FAILED` batch has
+	// no `output_ref`.
 	Status BatchStatus
 	// Output only. The time when the batch was created.
 	CreateTime *types.Time

@@ -283,8 +283,8 @@ func (c *internalClient) ListNotificationDestinations(ctx context.Context, req L
 	}
 	baseURL.Path = "/api/2.0/notification-destinations"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
