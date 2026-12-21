@@ -108,8 +108,8 @@ func (c *internalClient) CreateSandbox(ctx context.Context, req CreateSandboxReq
 	}
 	baseURL.Path = "/api/2.0/sandboxes"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "sandbox_id", wireReq.SandboxId); err != nil {
-		return nil, err
+	if wireReq.SandboxId != nil {
+		queryParams.Add("sandbox_id", *wireReq.SandboxId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -292,8 +292,8 @@ func (c *internalClient) ListSandboxes(ctx context.Context, req ListSandboxesReq
 	}
 	baseURL.Path = "/api/2.0/sandboxes"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -780,8 +780,8 @@ func (c *internalClient) GetMetadata(ctx context.Context, req GetMetadataRequest
 	pb.literal("/paths:describe")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "path", wireReq.Path); err != nil {
-		return nil, err
+	if wireReq.Path != nil {
+		queryParams.Add("path", *wireReq.Path)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -851,11 +851,11 @@ func (c *internalClient) ListDirectoryContents(ctx context.Context, req ListDire
 	pb.literal("/directory-entries")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "path", wireReq.Path); err != nil {
-		return nil, err
+	if wireReq.Path != nil {
+		queryParams.Add("path", *wireReq.Path)
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -1043,26 +1043,26 @@ func (c *internalClient) DownloadFile(ctx context.Context, req DownloadFileReque
 	pb.literal("/content")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "path", wireReq.Path); err != nil {
-		return nil, err
+	if wireReq.Path != nil {
+		queryParams.Add("path", *wireReq.Path)
 	}
-	if err := addQueryValue(queryParams, "byte_range", wireReq.Range); err != nil {
-		return nil, err
+	if wireReq.Range != nil {
+		queryParams.Add("byte_range", *wireReq.Range)
 	}
-	if err := addQueryValue(queryParams, "if_range", wireReq.IfRange); err != nil {
-		return nil, err
+	if wireReq.IfRange != nil {
+		queryParams.Add("if_range", *wireReq.IfRange)
 	}
-	if err := addQueryValue(queryParams, "if_match", wireReq.IfMatch); err != nil {
-		return nil, err
+	if wireReq.IfMatch != nil {
+		queryParams.Add("if_match", *wireReq.IfMatch)
 	}
-	if err := addQueryValue(queryParams, "if_none_match", wireReq.IfNoneMatch); err != nil {
-		return nil, err
+	if wireReq.IfNoneMatch != nil {
+		queryParams.Add("if_none_match", *wireReq.IfNoneMatch)
 	}
-	if err := addQueryValue(queryParams, "if_modified_since", wireReq.IfModifiedSince); err != nil {
-		return nil, err
+	if wireReq.IfModifiedSince != nil {
+		queryParams.Add("if_modified_since", *wireReq.IfModifiedSince)
 	}
-	if err := addQueryValue(queryParams, "if_unmodified_since", wireReq.IfUnmodifiedSince); err != nil {
-		return nil, err
+	if wireReq.IfUnmodifiedSince != nil {
+		queryParams.Add("if_unmodified_since", *wireReq.IfUnmodifiedSince)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1165,8 +1165,8 @@ func (c *internalClient) UploadFile(ctx context.Context, req UploadFileRequest, 
 	pb.literal("/content")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "path", wireReq.Path); err != nil {
-		return nil, err
+	if wireReq.Path != nil {
+		queryParams.Add("path", *wireReq.Path)
 	}
 	if err := addQueryValue(queryParams, "overwrite", wireReq.Overwrite); err != nil {
 		return nil, err
@@ -1322,8 +1322,8 @@ func (c *internalClient) ListCommands(ctx context.Context, req ListCommandsReque
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

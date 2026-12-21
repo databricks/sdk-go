@@ -159,7 +159,7 @@ func (c *internalClient) BackfillFeatures(ctx context.Context, req BackfillFeatu
 	}
 	return &BackfillFeaturesOperation{
 		operation:       operation,
-		getOperation:    c.getOperation,
+		getOperation:    c.GetOperation,
 		cancelOperation: c.cancelOperation,
 	}, nil
 }
@@ -613,8 +613,8 @@ func (c *internalClient) createMaterializationSetBase(ctx context.Context, req C
 	}
 	baseURL.Path = "/api/2.0/feature-engineering/materialization-sets"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "request_id", wireReq.RequestId); err != nil {
-		return nil, err
+	if wireReq.RequestId != nil {
+		queryParams.Add("request_id", *wireReq.RequestId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -670,7 +670,7 @@ func (c *internalClient) CreateMaterializationSet(ctx context.Context, req Creat
 	}
 	return &CreateMaterializationSetOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -1084,8 +1084,8 @@ func (c *internalClient) deleteMaterializationSetBase(ctx context.Context, req D
 	if err := addQueryValue(queryParams, "allow_missing", wireReq.AllowMissing); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "request_id", wireReq.RequestId); err != nil {
-		return nil, err
+	if wireReq.RequestId != nil {
+		queryParams.Add("request_id", *wireReq.RequestId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1142,7 +1142,7 @@ func (c *internalClient) DeleteMaterializationSet(ctx context.Context, req Delet
 	}
 	return &DeleteMaterializationSetOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -1642,7 +1642,7 @@ func (c *internalClient) GetMaterializedFeature(ctx context.Context, req GetMate
 }
 
 // Get an operation.
-func (c *internalClient) getOperation(ctx context.Context, req GetOperationRequest, opts ...call.Option) (*Operation, error) {
+func (c *internalClient) GetOperation(ctx context.Context, req GetOperationRequest, opts ...call.Option) (*Operation, error) {
 
 	headers := http.Header{}
 	if c.workspaceID != "" {
@@ -1784,17 +1784,17 @@ func (c *internalClient) ListFeatures(ctx context.Context, req ListFeaturesReque
 	}
 	baseURL.Path = "/api/2.0/feature-engineering/features"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "catalog_name", wireReq.CatalogName); err != nil {
-		return nil, err
+	if wireReq.CatalogName != nil {
+		queryParams.Add("catalog_name", *wireReq.CatalogName)
 	}
-	if err := addQueryValue(queryParams, "schema_name", wireReq.SchemaName); err != nil {
-		return nil, err
+	if wireReq.SchemaName != nil {
+		queryParams.Add("schema_name", *wireReq.SchemaName)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1899,8 +1899,8 @@ func (c *internalClient) ListKafkaConfigs(ctx context.Context, req ListKafkaConf
 	}
 	baseURL.Path = "/api/2.0/feature-engineering/features/kafka-configs"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -2006,11 +2006,11 @@ func (c *internalClient) ListMaterializedFeatures(ctx context.Context, req ListM
 	}
 	baseURL.Path = "/api/2.0/feature-engineering/materialized-features"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "feature_name", wireReq.FeatureName); err != nil {
-		return nil, err
+	if wireReq.FeatureName != nil {
+		queryParams.Add("feature_name", *wireReq.FeatureName)
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -2116,14 +2116,14 @@ func (c *internalClient) ListStreams(ctx context.Context, req ListStreamsRequest
 	}
 	baseURL.Path = "/api/2.0/feature-engineering/streams"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "parent", wireReq.Parent); err != nil {
-		return nil, err
+	if wireReq.Parent != nil {
+		queryParams.Add("parent", *wireReq.Parent)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -2288,7 +2288,7 @@ func (c *internalClient) PurgeFeatureEntities(ctx context.Context, req PurgeFeat
 	}
 	return &PurgeFeatureEntitiesOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -2493,7 +2493,7 @@ func (c *internalClient) TriggerMaterializationSet(ctx context.Context, req Trig
 	}
 	return &TriggerMaterializationSetOperation{
 		operation:       operation,
-		getOperation:    c.getOperation,
+		getOperation:    c.GetOperation,
 		cancelOperation: c.cancelOperation,
 	}, nil
 }
@@ -2781,8 +2781,8 @@ func (c *internalClient) updateMaterializationSetBase(ctx context.Context, req U
 	if err := addQueryValue(queryParams, "update_mask", wireReq.UpdateMask); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "request_id", wireReq.RequestId); err != nil {
-		return nil, err
+	if wireReq.RequestId != nil {
+		queryParams.Add("request_id", *wireReq.RequestId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -2843,7 +2843,7 @@ func (c *internalClient) UpdateMaterializationSet(ctx context.Context, req Updat
 	}
 	return &UpdateMaterializationSetOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 

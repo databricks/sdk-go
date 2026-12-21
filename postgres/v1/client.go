@@ -165,7 +165,7 @@ func (c *internalClient) AcknowledgeAssessmentWarnings(ctx context.Context, req 
 	}
 	return &AcknowledgeAssessmentWarningsOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -341,7 +341,7 @@ func (c *internalClient) AssessMigration(ctx context.Context, req AssessMigratio
 	}
 	return &AssessMigrationOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -459,8 +459,8 @@ func (c *internalClient) createBranchBase(ctx context.Context, req CreateBranchR
 	pb.literal("/branches")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "branch_id", wireReq.BranchId); err != nil {
-		return nil, err
+	if wireReq.BranchId != nil {
+		queryParams.Add("branch_id", *wireReq.BranchId)
 	}
 	if err := addQueryValue(queryParams, "replace_existing", wireReq.ReplaceExisting); err != nil {
 		return nil, err
@@ -519,7 +519,7 @@ func (c *internalClient) CreateBranch(ctx context.Context, req CreateBranchReque
 	}
 	return &CreateBranchOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -635,8 +635,8 @@ func (c *internalClient) createCatalogBase(ctx context.Context, req CreateCatalo
 	}
 	baseURL.Path = "/api/2.0/postgres/catalogs"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "catalog_id", wireReq.CatalogId); err != nil {
-		return nil, err
+	if wireReq.CatalogId != nil {
+		queryParams.Add("catalog_id", *wireReq.CatalogId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -697,7 +697,7 @@ func (c *internalClient) CreateCatalog(ctx context.Context, req CreateCatalogReq
 	}
 	return &CreateCatalogOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -822,8 +822,8 @@ func (c *internalClient) createCdfConfigBase(ctx context.Context, req CreateCdfC
 	pb.literal("/cdf-configs")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "cdf_config_id", wireReq.CdfConfigId); err != nil {
-		return nil, err
+	if wireReq.CdfConfigId != nil {
+		queryParams.Add("cdf_config_id", *wireReq.CdfConfigId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -886,7 +886,7 @@ func (c *internalClient) CreateCdfConfig(ctx context.Context, req CreateCdfConfi
 	}
 	return &CreateCdfConfigOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -1058,7 +1058,7 @@ func (c *internalClient) CreateDataApi(ctx context.Context, req CreateDataApiReq
 	}
 	return &CreateDataApiOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -1179,8 +1179,8 @@ func (c *internalClient) createDatabaseBase(ctx context.Context, req CreateDatab
 	pb.literal("/databases")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "database_id", wireReq.DatabaseId); err != nil {
-		return nil, err
+	if wireReq.DatabaseId != nil {
+		queryParams.Add("database_id", *wireReq.DatabaseId)
 	}
 	if err := addQueryValue(queryParams, "replace_existing", wireReq.ReplaceExisting); err != nil {
 		return nil, err
@@ -1242,7 +1242,7 @@ func (c *internalClient) CreateDatabase(ctx context.Context, req CreateDatabaseR
 	}
 	return &CreateDatabaseOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -1363,8 +1363,8 @@ func (c *internalClient) createEndpointBase(ctx context.Context, req CreateEndpo
 	pb.literal("/endpoints")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "endpoint_id", wireReq.EndpointId); err != nil {
-		return nil, err
+	if wireReq.EndpointId != nil {
+		queryParams.Add("endpoint_id", *wireReq.EndpointId)
 	}
 	if err := addQueryValue(queryParams, "replace_existing", wireReq.ReplaceExisting); err != nil {
 		return nil, err
@@ -1426,7 +1426,7 @@ func (c *internalClient) CreateEndpoint(ctx context.Context, req CreateEndpointR
 	}
 	return &CreateEndpointOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -1537,8 +1537,8 @@ func (c *internalClient) createMigrationBase(ctx context.Context, req CreateMigr
 	}
 	baseURL.Path = "/api/2.0/postgres/migrations"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "migration_id", wireReq.MigrationId); err != nil {
-		return nil, err
+	if wireReq.MigrationId != nil {
+		queryParams.Add("migration_id", *wireReq.MigrationId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1594,7 +1594,7 @@ func (c *internalClient) CreateMigration(ctx context.Context, req CreateMigratio
 	}
 	return &CreateMigrationOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -1708,8 +1708,8 @@ func (c *internalClient) createProjectBase(ctx context.Context, req CreateProjec
 	}
 	baseURL.Path = "/api/2.0/postgres/projects"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "project_id", wireReq.ProjectId); err != nil {
-		return nil, err
+	if wireReq.ProjectId != nil {
+		queryParams.Add("project_id", *wireReq.ProjectId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1768,7 +1768,7 @@ func (c *internalClient) CreateProject(ctx context.Context, req CreateProjectReq
 	}
 	return &CreateProjectOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -1886,8 +1886,8 @@ func (c *internalClient) createRoleBase(ctx context.Context, req CreateRoleReque
 	pb.literal("/roles")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "role_id", wireReq.RoleId); err != nil {
-		return nil, err
+	if wireReq.RoleId != nil {
+		queryParams.Add("role_id", *wireReq.RoleId)
 	}
 	if err := addQueryValue(queryParams, "replace_existing", wireReq.ReplaceExisting); err != nil {
 		return nil, err
@@ -1946,7 +1946,7 @@ func (c *internalClient) CreateRole(ctx context.Context, req CreateRoleRequest, 
 	}
 	return &CreateRoleOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -2066,8 +2066,8 @@ func (c *internalClient) createSnapshotBase(ctx context.Context, req CreateSnaps
 	pb.literal("/snapshots")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "snapshot_id", wireReq.SnapshotId); err != nil {
-		return nil, err
+	if wireReq.SnapshotId != nil {
+		queryParams.Add("snapshot_id", *wireReq.SnapshotId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -2125,7 +2125,7 @@ func (c *internalClient) CreateSnapshot(ctx context.Context, req CreateSnapshotR
 	}
 	return &CreateSnapshotOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -2238,8 +2238,8 @@ func (c *internalClient) createSyncedTableBase(ctx context.Context, req CreateSy
 	}
 	baseURL.Path = "/api/2.0/postgres/synced_tables"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "synced_table_id", wireReq.SyncedTableId); err != nil {
-		return nil, err
+	if wireReq.SyncedTableId != nil {
+		queryParams.Add("synced_table_id", *wireReq.SyncedTableId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -2297,7 +2297,7 @@ func (c *internalClient) CreateSyncedTable(ctx context.Context, req CreateSynced
 	}
 	return &CreateSyncedTableOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -2465,7 +2465,7 @@ func (c *internalClient) DeleteBranch(ctx context.Context, req DeleteBranchReque
 	}
 	return &DeleteBranchOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -2621,7 +2621,7 @@ func (c *internalClient) DeleteCatalog(ctx context.Context, req DeleteCatalogReq
 	}
 	return &DeleteCatalogOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -2788,7 +2788,7 @@ func (c *internalClient) DeleteCdfConfig(ctx context.Context, req DeleteCdfConfi
 	}
 	return &DeleteCdfConfigOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -2940,7 +2940,7 @@ func (c *internalClient) DeleteDataApi(ctx context.Context, req DeleteDataApiReq
 	}
 	return &DeleteDataApiOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -3092,7 +3092,7 @@ func (c *internalClient) DeleteDatabase(ctx context.Context, req DeleteDatabaseR
 	}
 	return &DeleteDatabaseOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -3250,7 +3250,7 @@ func (c *internalClient) DeleteEndpoint(ctx context.Context, req DeleteEndpointR
 	}
 	return &DeleteEndpointOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -3402,7 +3402,7 @@ func (c *internalClient) DeleteMigration(ctx context.Context, req DeleteMigratio
 	}
 	return &DeleteMigrationOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -3575,7 +3575,7 @@ func (c *internalClient) DeleteProject(ctx context.Context, req DeleteProjectReq
 	}
 	return &DeleteProjectOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -3678,8 +3678,8 @@ func (c *internalClient) deleteRoleBase(ctx context.Context, req DeleteRoleReque
 	pb.singleSegment(*req.Name)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "reassign_owned_to", wireReq.ReassignOwnedTo); err != nil {
-		return nil, err
+	if wireReq.ReassignOwnedTo != nil {
+		queryParams.Add("reassign_owned_to", *wireReq.ReassignOwnedTo)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -3734,7 +3734,7 @@ func (c *internalClient) DeleteRole(ctx context.Context, req DeleteRoleRequest, 
 	}
 	return &DeleteRoleOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -3888,7 +3888,7 @@ func (c *internalClient) DeleteSnapshot(ctx context.Context, req DeleteSnapshotR
 	}
 	return &DeleteSnapshotOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -4044,7 +4044,7 @@ func (c *internalClient) DeleteSyncedTable(ctx context.Context, req DeleteSynced
 	}
 	return &DeleteSyncedTableOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -4764,7 +4764,7 @@ func (c *internalClient) GetMigration(ctx context.Context, req GetMigrationReque
 // While the operation runs, done is false. When it finishes, done is true and
 // either response holds the result of the method or error explains why the
 // operation failed or was cancelled.
-func (c *internalClient) getOperation(ctx context.Context, req GetOperationRequest, opts ...call.Option) (*Operation, error) {
+func (c *internalClient) GetOperation(ctx context.Context, req GetOperationRequest, opts ...call.Option) (*Operation, error) {
 
 	headers := http.Header{}
 	if c.workspaceID != "" {
@@ -5169,8 +5169,8 @@ func (c *internalClient) ListAssessments(ctx context.Context, req ListAssessment
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -5280,8 +5280,8 @@ func (c *internalClient) ListBranches(ctx context.Context, req ListBranchesReque
 	pb.literal("/branches")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -5402,8 +5402,8 @@ func (c *internalClient) ListCdfConfigs(ctx context.Context, req ListCdfConfigsR
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -5518,8 +5518,8 @@ func (c *internalClient) ListCdfStatuses(ctx context.Context, req ListCdfStatuse
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -5629,8 +5629,8 @@ func (c *internalClient) ListDatabases(ctx context.Context, req ListDatabasesReq
 	pb.literal("/databases")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -5744,8 +5744,8 @@ func (c *internalClient) ListEndpoints(ctx context.Context, req ListEndpointsReq
 	pb.literal("/endpoints")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -5854,8 +5854,8 @@ func (c *internalClient) ListMigrations(ctx context.Context, req ListMigrationsR
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "show_deleted", wireReq.ShowDeleted); err != nil {
 		return nil, err
@@ -5962,8 +5962,8 @@ func (c *internalClient) ListProjects(ctx context.Context, req ListProjectsReque
 	}
 	baseURL.Path = "/api/2.0/postgres/projects"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -6079,8 +6079,8 @@ func (c *internalClient) ListRoles(ctx context.Context, req ListRolesRequest, op
 	pb.literal("/roles")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -6193,8 +6193,8 @@ func (c *internalClient) ListSnapshots(ctx context.Context, req ListSnapshotsReq
 	pb.literal("/snapshots")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -6449,7 +6449,7 @@ func (c *internalClient) StartMigration(ctx context.Context, req StartMigrationR
 	}
 	return &StartMigrationOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -6623,7 +6623,7 @@ func (c *internalClient) UndeleteBranch(ctx context.Context, req UndeleteBranchR
 	}
 	return &UndeleteBranchOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -6788,7 +6788,7 @@ func (c *internalClient) UndeleteMigration(ctx context.Context, req UndeleteMigr
 	}
 	return &UndeleteMigrationOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -6968,7 +6968,7 @@ func (c *internalClient) UndeleteProject(ctx context.Context, req UndeleteProjec
 	}
 	return &UndeleteProjectOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -7136,7 +7136,7 @@ func (c *internalClient) UpdateBranch(ctx context.Context, req UpdateBranchReque
 	}
 	return &UpdateBranchOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -7311,7 +7311,7 @@ func (c *internalClient) UpdateDataApi(ctx context.Context, req UpdateDataApiReq
 	}
 	return &UpdateDataApiOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -7488,7 +7488,7 @@ func (c *internalClient) UpdateDatabase(ctx context.Context, req UpdateDatabaseR
 	}
 	return &UpdateDatabaseOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -7669,7 +7669,7 @@ func (c *internalClient) UpdateEndpoint(ctx context.Context, req UpdateEndpointR
 	}
 	return &UpdateEndpointOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -7844,7 +7844,7 @@ func (c *internalClient) UpdateMigration(ctx context.Context, req UpdateMigratio
 	}
 	return &UpdateMigrationOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -8021,7 +8021,7 @@ func (c *internalClient) UpdateProject(ctx context.Context, req UpdateProjectReq
 	}
 	return &UpdateProjectOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -8208,7 +8208,7 @@ func (c *internalClient) UpdateRole(ctx context.Context, req UpdateRoleRequest, 
 	}
 	return &UpdateRoleOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -8387,7 +8387,7 @@ func (c *internalClient) UpdateSnapshotSchedule(ctx context.Context, req UpdateS
 	}
 	return &UpdateSnapshotScheduleOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -8562,7 +8562,7 @@ func (c *internalClient) UpdateSyncedTable(ctx context.Context, req UpdateSynced
 	}
 	return &UpdateSyncedTableOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 

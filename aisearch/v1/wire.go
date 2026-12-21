@@ -819,17 +819,29 @@ func (v *Endpoint) UnmarshalJSON(data []byte) error {
 }
 
 type endpointGuidanceWire struct {
-	ApplicableTypes     []GuidanceType `json:"applicable_types,omitempty"`
-	TargetQpsUpdateTime *types.Time    `json:"target_qps_update_time,omitempty"`
+	ApplicableTypes         []GuidanceType                       `json:"applicable_types,omitempty"`
+	TargetQpsUpdateTime     *types.Time                          `json:"target_qps_update_time,omitempty"`
+	TargetQpsRecommendation *targetQpsRecommendationWire         `json:"target_qps_recommendation,omitempty"`
+	TargetQpsIncrease       *targetQpsIncreaseRecommendationWire `json:"target_qps_increase,omitempty"`
 }
 
 func endpointGuidanceToWire(v *EndpointGuidance) (*endpointGuidanceWire, error) {
 	if v == nil {
 		return nil, nil
 	}
+	targetQpsRecommendationWireValue, err := targetQpsRecommendationToWire(v.TargetQpsRecommendation)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "EndpointGuidance.TargetQpsRecommendation", err)
+	}
+	targetQpsIncreaseWireValue, err := targetQpsIncreaseRecommendationToWire(v.TargetQpsIncrease)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "EndpointGuidance.TargetQpsIncrease", err)
+	}
 	return &endpointGuidanceWire{
-		ApplicableTypes:     v.ApplicableTypes,
-		TargetQpsUpdateTime: v.TargetQpsUpdateTime,
+		ApplicableTypes:         v.ApplicableTypes,
+		TargetQpsUpdateTime:     v.TargetQpsUpdateTime,
+		TargetQpsRecommendation: targetQpsRecommendationWireValue,
+		TargetQpsIncrease:       targetQpsIncreaseWireValue,
 	}, nil
 }
 
@@ -837,9 +849,19 @@ func endpointGuidanceFromWire(w *endpointGuidanceWire) (*EndpointGuidance, error
 	if w == nil {
 		return nil, nil
 	}
+	targetQpsRecommendationPublicValue, err := targetQpsRecommendationFromWire(w.TargetQpsRecommendation)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "EndpointGuidance.TargetQpsRecommendation", err)
+	}
+	targetQpsIncreasePublicValue, err := targetQpsIncreaseRecommendationFromWire(w.TargetQpsIncrease)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "EndpointGuidance.TargetQpsIncrease", err)
+	}
 	return &EndpointGuidance{
-		ApplicableTypes:     w.ApplicableTypes,
-		TargetQpsUpdateTime: w.TargetQpsUpdateTime,
+		ApplicableTypes:         w.ApplicableTypes,
+		TargetQpsUpdateTime:     w.TargetQpsUpdateTime,
+		TargetQpsRecommendation: targetQpsRecommendationPublicValue,
+		TargetQpsIncrease:       targetQpsIncreasePublicValue,
 	}, nil
 }
 
@@ -1383,7 +1405,9 @@ func (v *FacetResultData) UnmarshalJSON(data []byte) error {
 }
 
 type getEndpointRequestWire struct {
-	Name *string `json:"name,omitempty"`
+	Name                           *string `json:"name,omitempty"`
+	IncludeWarnings                *bool   `json:"include_warnings,omitempty"`
+	IncludeTargetQpsRecommendation *bool   `json:"include_target_qps_recommendation,omitempty"`
 }
 
 func getEndpointRequestToWire(v *GetEndpointRequest) (*getEndpointRequestWire, error) {
@@ -1391,7 +1415,9 @@ func getEndpointRequestToWire(v *GetEndpointRequest) (*getEndpointRequestWire, e
 		return nil, nil
 	}
 	return &getEndpointRequestWire{
-		Name: v.Name,
+		Name:                           v.Name,
+		IncludeWarnings:                v.IncludeWarnings,
+		IncludeTargetQpsRecommendation: v.IncludeTargetQpsRecommendation,
 	}, nil
 }
 
@@ -1400,7 +1426,9 @@ func getEndpointRequestFromWire(w *getEndpointRequestWire) (*GetEndpointRequest,
 		return nil, nil
 	}
 	return &GetEndpointRequest{
-		Name: w.Name,
+		Name:                           w.Name,
+		IncludeWarnings:                w.IncludeWarnings,
+		IncludeTargetQpsRecommendation: w.IncludeTargetQpsRecommendation,
 	}, nil
 }
 
@@ -2691,6 +2719,146 @@ func (v *SyncIndexResponse) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	decoded, err := syncIndexResponseFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type targetQpsIncreaseRecommendationWire struct {
+	GuidanceType           GuidanceType                          `json:"guidance_type,omitempty"`
+	SuggestedTargetQps     *wireInt64                            `json:"suggested_target_qps,omitempty"`
+	PeakDemandQps          *float64                              `json:"peak_demand_qps,omitempty"`
+	RejectedQueryCount     *wireInt64                            `json:"rejected_query_count,omitempty"`
+	PeakUtilizationPercent *float64                              `json:"peak_utilization_percent,omitempty"`
+	Limit                  TargetQpsIncreaseRecommendation_Limit `json:"limit,omitempty"`
+}
+
+func targetQpsIncreaseRecommendationToWire(v *TargetQpsIncreaseRecommendation) (*targetQpsIncreaseRecommendationWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	suggestedTargetQpsWireValue, err := int64ToWire(v.SuggestedTargetQps)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "TargetQpsIncreaseRecommendation.SuggestedTargetQps", err)
+	}
+	rejectedQueryCountWireValue, err := int64ToWire(v.RejectedQueryCount)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "TargetQpsIncreaseRecommendation.RejectedQueryCount", err)
+	}
+	return &targetQpsIncreaseRecommendationWire{
+		GuidanceType:           v.GuidanceType,
+		SuggestedTargetQps:     suggestedTargetQpsWireValue,
+		PeakDemandQps:          v.PeakDemandQps,
+		RejectedQueryCount:     rejectedQueryCountWireValue,
+		PeakUtilizationPercent: v.PeakUtilizationPercent,
+		Limit:                  v.Limit,
+	}, nil
+}
+
+func targetQpsIncreaseRecommendationFromWire(w *targetQpsIncreaseRecommendationWire) (*TargetQpsIncreaseRecommendation, error) {
+	if w == nil {
+		return nil, nil
+	}
+	suggestedTargetQpsPublicValue, err := int64FromWire(w.SuggestedTargetQps)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "TargetQpsIncreaseRecommendation.SuggestedTargetQps", err)
+	}
+	rejectedQueryCountPublicValue, err := int64FromWire(w.RejectedQueryCount)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "TargetQpsIncreaseRecommendation.RejectedQueryCount", err)
+	}
+	return &TargetQpsIncreaseRecommendation{
+		GuidanceType:           w.GuidanceType,
+		SuggestedTargetQps:     suggestedTargetQpsPublicValue,
+		PeakDemandQps:          w.PeakDemandQps,
+		RejectedQueryCount:     rejectedQueryCountPublicValue,
+		PeakUtilizationPercent: w.PeakUtilizationPercent,
+		Limit:                  w.Limit,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v TargetQpsIncreaseRecommendation) MarshalJSON() ([]byte, error) {
+	w, err := targetQpsIncreaseRecommendationToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *TargetQpsIncreaseRecommendation) UnmarshalJSON(data []byte) error {
+	var w targetQpsIncreaseRecommendationWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := targetQpsIncreaseRecommendationFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
+type targetQpsRecommendationWire struct {
+	SuggestedTargetQps     *wireInt64                                  `json:"suggested_target_qps,omitempty"`
+	PeakUtilizationPercent *float64                                    `json:"peak_utilization_percent,omitempty"`
+	Level                  TargetQpsRecommendation_RecommendationLevel `json:"level,omitempty"`
+	PeakQps                *float64                                    `json:"peak_qps,omitempty"`
+}
+
+func targetQpsRecommendationToWire(v *TargetQpsRecommendation) (*targetQpsRecommendationWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	suggestedTargetQpsWireValue, err := int64ToWire(v.SuggestedTargetQps)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "TargetQpsRecommendation.SuggestedTargetQps", err)
+	}
+	return &targetQpsRecommendationWire{
+		SuggestedTargetQps:     suggestedTargetQpsWireValue,
+		PeakUtilizationPercent: v.PeakUtilizationPercent,
+		Level:                  v.Level,
+		PeakQps:                v.PeakQps,
+	}, nil
+}
+
+func targetQpsRecommendationFromWire(w *targetQpsRecommendationWire) (*TargetQpsRecommendation, error) {
+	if w == nil {
+		return nil, nil
+	}
+	suggestedTargetQpsPublicValue, err := int64FromWire(w.SuggestedTargetQps)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "TargetQpsRecommendation.SuggestedTargetQps", err)
+	}
+	return &TargetQpsRecommendation{
+		SuggestedTargetQps:     suggestedTargetQpsPublicValue,
+		PeakUtilizationPercent: w.PeakUtilizationPercent,
+		Level:                  w.Level,
+		PeakQps:                w.PeakQps,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v TargetQpsRecommendation) MarshalJSON() ([]byte, error) {
+	w, err := targetQpsRecommendationToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *TargetQpsRecommendation) UnmarshalJSON(data []byte) error {
+	var w targetQpsRecommendationWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := targetQpsRecommendationFromWire(&w)
 	if err != nil {
 		return err
 	}

@@ -160,8 +160,8 @@ func (c *internalClient) ClusterStatus(ctx context.Context, req ClusterStatusReq
 	}
 	baseURL.Path = "/api/2.0/libraries/cluster-status"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "cluster_id", wireReq.ClusterId); err != nil {
-		return nil, err
+	if wireReq.ClusterId != nil {
+		queryParams.Add("cluster_id", *wireReq.ClusterId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

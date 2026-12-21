@@ -97,14 +97,33 @@ func (c *internalClient) ListQueries(ctx context.Context, req ListQueriesRequest
 	}
 	baseURL.Path = "/api/2.0/sql/history/queries"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "filter_by", wireReq.FilterBy); err != nil {
-		return nil, err
+	if wireReq.FilterBy != nil {
+		if wireReq.FilterBy.QueryStartTimeRange != nil {
+			if err := addQueryValue(queryParams, "filter_by.query_start_time_range.start_time_ms", wireReq.FilterBy.QueryStartTimeRange.StartTimeMs); err != nil {
+				return nil, err
+			}
+			if err := addQueryValue(queryParams, "filter_by.query_start_time_range.end_time_ms", wireReq.FilterBy.QueryStartTimeRange.EndTimeMs); err != nil {
+				return nil, err
+			}
+		}
+		if err := addQueryValue(queryParams, "filter_by.user_ids", wireReq.FilterBy.UserIds); err != nil {
+			return nil, err
+		}
+		if err := addQueryValue(queryParams, "filter_by.statuses", wireReq.FilterBy.Statuses); err != nil {
+			return nil, err
+		}
+		for _, value := range wireReq.FilterBy.WarehouseIds {
+			queryParams.Add("filter_by.warehouse_ids", value)
+		}
+		for _, value := range wireReq.FilterBy.StatementIds {
+			queryParams.Add("filter_by.statement_ids", value)
+		}
 	}
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "include_metrics", wireReq.IncludeMetrics); err != nil {
 		return nil, err

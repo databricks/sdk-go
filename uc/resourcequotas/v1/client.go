@@ -179,8 +179,8 @@ func (c *internalClient) ListQuotas(ctx context.Context, req ListQuotasRequest, 
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

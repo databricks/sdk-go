@@ -101,8 +101,8 @@ func (c *internalClient) CreateDomain(ctx context.Context, req CreateDomainReque
 	}
 	baseURL.Path = "/api/2.0/domains"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "domain_id", wireReq.DomainId); err != nil {
-		return nil, err
+	if wireReq.DomainId != nil {
+		queryParams.Add("domain_id", *wireReq.DomainId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -297,11 +297,11 @@ func (c *internalClient) ListDomains(ctx context.Context, req ListDomainsRequest
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
-	if err := addQueryValue(queryParams, "parent_domain_id", wireReq.ParentDomainId); err != nil {
-		return nil, err
+	if wireReq.ParentDomainId != nil {
+		queryParams.Add("parent_domain_id", *wireReq.ParentDomainId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

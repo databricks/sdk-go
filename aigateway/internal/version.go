@@ -2,4 +2,4 @@ package internal
 
 const ModuleName = "sdk-go-aigateway"
 
-const Version = "0.29.0"
+const Version = "0.30.0"

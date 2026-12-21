@@ -109,8 +109,8 @@ func (c *internalClient) CreateIndex(ctx context.Context, req CreateIndexRequest
 	pb.literal("/indexes")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "index_id", wireReq.IndexId); err != nil {
-		return nil, err
+	if wireReq.IndexId != nil {
+		queryParams.Add("index_id", *wireReq.IndexId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -298,8 +298,8 @@ func (c *internalClient) ListIndexes(ctx context.Context, req ListIndexesRequest
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -786,8 +786,8 @@ func (c *internalClient) CreateEndpoint(ctx context.Context, req CreateEndpointR
 	pb.literal("/endpoints")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "endpoint_id", wireReq.EndpointId); err != nil {
-		return nil, err
+	if wireReq.EndpointId != nil {
+		queryParams.Add("endpoint_id", *wireReq.EndpointId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -887,6 +887,10 @@ func (c *internalClient) DeleteEndpoint(ctx context.Context, req DeleteEndpointR
 
 // Get details for a single AI Search endpoint.
 func (c *internalClient) GetEndpoint(ctx context.Context, req GetEndpointRequest, opts ...call.Option) (*Endpoint, error) {
+	wireReq, err := getEndpointRequestToWire(&req)
+	if err != nil {
+		return nil, err
+	}
 
 	headers := http.Header{}
 	if c.workspaceID != "" {
@@ -905,6 +909,12 @@ func (c *internalClient) GetEndpoint(ctx context.Context, req GetEndpointRequest
 	pb.singleSegment(*req.Name)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
+	if err := addQueryValue(queryParams, "include_warnings", wireReq.IncludeWarnings); err != nil {
+		return nil, err
+	}
+	if err := addQueryValue(queryParams, "include_target_qps_recommendation", wireReq.IncludeTargetQpsRecommendation); err != nil {
+		return nil, err
+	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
 
@@ -975,8 +985,8 @@ func (c *internalClient) ListEndpoints(ctx context.Context, req ListEndpointsReq
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

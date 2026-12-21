@@ -332,8 +332,8 @@ func (c *internalClient) DeleteDataVectorIndex(ctx context.Context, req DeleteDa
 	pb.literal("/delete-data")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "primary_keys", wireReq.PrimaryKeys); err != nil {
-		return nil, err
+	for _, value := range wireReq.PrimaryKeys {
+		queryParams.Add("primary_keys", value)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -639,8 +639,8 @@ func (c *internalClient) ListEndpoints(ctx context.Context, req ListEndpointsReq
 	}
 	baseURL.Path = "/api/2.0/vector-search/endpoints"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -743,11 +743,11 @@ func (c *internalClient) ListVectorIndex(ctx context.Context, req ListVectorInde
 	}
 	baseURL.Path = "/api/2.0/vector-search/indexes"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "endpoint_name", wireReq.EndpointName); err != nil {
-		return nil, err
+	if wireReq.EndpointName != nil {
+		queryParams.Add("endpoint_name", *wireReq.EndpointName)
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

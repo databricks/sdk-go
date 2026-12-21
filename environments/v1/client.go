@@ -109,11 +109,11 @@ func (c *internalClient) createWorkspaceBaseEnvironmentBase(ctx context.Context,
 	}
 	baseURL.Path = "/api/environments/v1/workspace-base-environments"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "workspace_base_environment_id", wireReq.WorkspaceBaseEnvironmentId); err != nil {
-		return nil, err
+	if wireReq.WorkspaceBaseEnvironmentId != nil {
+		queryParams.Add("workspace_base_environment_id", *wireReq.WorkspaceBaseEnvironmentId)
 	}
-	if err := addQueryValue(queryParams, "request_id", wireReq.RequestId); err != nil {
-		return nil, err
+	if wireReq.RequestId != nil {
+		queryParams.Add("request_id", *wireReq.RequestId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -173,7 +173,7 @@ func (c *internalClient) CreateWorkspaceBaseEnvironment(ctx context.Context, req
 	}
 	return &CreateWorkspaceBaseEnvironmentOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -390,7 +390,7 @@ func (c *internalClient) GetDefaultWorkspaceBaseEnvironment(ctx context.Context,
 // is `FAILED`, `EXPIRED` or `INVALID`, `error` is set instead, and
 // `error.message` carries the environment's status message when one is
 // available.
-func (c *internalClient) getOperation(ctx context.Context, req GetOperationRequest, opts ...call.Option) (*Operation, error) {
+func (c *internalClient) GetOperation(ctx context.Context, req GetOperationRequest, opts ...call.Option) (*Operation, error) {
 
 	headers := http.Header{}
 	if c.workspaceID != "" {
@@ -546,8 +546,8 @@ func (c *internalClient) ListWorkspaceBaseEnvironments(ctx context.Context, req 
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -730,7 +730,7 @@ func (c *internalClient) RefreshWorkspaceBaseEnvironment(ctx context.Context, re
 	}
 	return &RefreshWorkspaceBaseEnvironmentOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 
@@ -991,7 +991,7 @@ func (c *internalClient) UpdateWorkspaceBaseEnvironment(ctx context.Context, req
 	}
 	return &UpdateWorkspaceBaseEnvironmentOperation{
 		operation:    operation,
-		getOperation: c.getOperation,
+		getOperation: c.GetOperation,
 	}, nil
 }
 

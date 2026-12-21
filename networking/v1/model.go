@@ -1739,6 +1739,23 @@ type IngressNetworkPolicy_LakebaseRuntimeDestination struct {
 	AllDestinations *bool
 }
 
+// A <Databricks>-managed partner platform identified by name (e.g.,
+// "databricks-slack-app", "powerbi"). Customers reference a partner by name;
+// <Databricks> keeps the underlying application identifiers or IP ranges
+// current..
+type IngressNetworkPolicy_ManagedClientApplication struct {
+	// Name of the partner platform. Examples include "databricks-slack-app" and
+	// "powerbi".
+	Name *string
+	// Partner regions to allow, e.g., ["EastUS", "WestEurope"]. Only supported for
+	// partners that connect from published IP ranges; must be empty for partners
+	// that connect through a <Databricks>-hosted integration, such as Slack and
+	// Microsoft Teams. Each region must belong to the partner named in `name`.
+	// Region casing matches the partner's source, so values are stored verbatim,
+	// not lowercased.
+	Regions []string
+}
+
 // Configures how requests arriving over private connectivity, such as
 // registered endpoints, are allowed or denied access..
 type IngressNetworkPolicy_PrivateAccess struct {
@@ -1874,6 +1891,20 @@ type IngressNetworkPolicy_PublicRequestOrigin_Source_ExcludedIpRanges struct {
 }
 
 func (*IngressNetworkPolicy_PublicRequestOrigin_Source_ExcludedIpRanges) isIngressNetworkPolicy_PublicRequestOrigin_Source() {
+}
+
+// IngressNetworkPolicy_PublicRequestOrigin_Source_ManagedClientApplication selects ManagedClientApplication for IngressNetworkPolicy_PublicRequestOrigin.Source.
+// A <Databricks>-managed partner platform (e.g., Slack, Power BI), identified
+// by name. OAuth-based partners (e.g., Slack, Microsoft Teams) are matched by
+// their OAuth application and are supported in workspace-attached policies
+// only. IP-based partners are matched by their published ranges and are
+// supported in both workspace-attached policies and the account-policy.
+// Supported in allow rules only.
+type IngressNetworkPolicy_PublicRequestOrigin_Source_ManagedClientApplication struct {
+	ManagedClientApplication IngressNetworkPolicy_ManagedClientApplication
+}
+
+func (*IngressNetworkPolicy_PublicRequestOrigin_Source_ManagedClientApplication) isIngressNetworkPolicy_PublicRequestOrigin_Source() {
 }
 
 type IngressNetworkPolicy_RequestDestination struct {

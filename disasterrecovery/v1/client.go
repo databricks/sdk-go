@@ -114,8 +114,8 @@ func (c *internalClient) CreateFailoverGroup(ctx context.Context, req CreateFail
 	if err := addQueryValue(queryParams, "validate_only", wireReq.ValidateOnly); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "failover_group_id", wireReq.FailoverGroupId); err != nil {
-		return nil, err
+	if wireReq.FailoverGroupId != nil {
+		queryParams.Add("failover_group_id", *wireReq.FailoverGroupId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -198,8 +198,8 @@ func (c *internalClient) CreateStableUrl(ctx context.Context, req CreateStableUr
 	if err := addQueryValue(queryParams, "validate_only", wireReq.ValidateOnly); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "stable_url_id", wireReq.StableUrlId); err != nil {
-		return nil, err
+	if wireReq.StableUrlId != nil {
+		queryParams.Add("stable_url_id", *wireReq.StableUrlId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -269,8 +269,8 @@ func (c *internalClient) DeleteFailoverGroup(ctx context.Context, req DeleteFail
 	pb.singleSegment(*req.Name)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "etag", wireReq.Etag); err != nil {
-		return err
+	if wireReq.Etag != nil {
+		queryParams.Add("etag", *wireReq.Etag)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -598,8 +598,8 @@ func (c *internalClient) ListFailoverGroups(ctx context.Context, req ListFailove
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -712,8 +712,8 @@ func (c *internalClient) ListStableUrls(ctx context.Context, req ListStableUrlsR
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -914,8 +914,8 @@ func (c *internalClient) UpdateFailoverGroup(ctx context.Context, req UpdateFail
 	if err := addQueryValue(queryParams, "update_mask", wireReq.UpdateMask); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "etag", wireReq.Etag); err != nil {
-		return nil, err
+	if wireReq.Etag != nil {
+		queryParams.Add("etag", *wireReq.Etag)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

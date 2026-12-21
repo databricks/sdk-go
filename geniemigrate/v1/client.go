@@ -323,7 +323,7 @@ func (c *internalClient) ConvertProjectFiles(ctx context.Context, req ConvertPro
 	}
 	return &ConvertProjectFilesOperation{
 		operation:       operation,
-		getOperation:    c.getOperation,
+		getOperation:    c.GetOperation,
 		cancelOperation: c.cancelOperation,
 	}, nil
 }
@@ -542,7 +542,7 @@ func (c *internalClient) DeleteProject(ctx context.Context, req DeleteProjectReq
 // started by `ConvertProjectFiles`. Operation names have the format
 // `projects/{project_id}/operations/{operation_id}`; treat the operation ID as
 // opaque. Requires `CAN_READ` permission on the project.
-func (c *internalClient) getOperation(ctx context.Context, req GetOperationRequest, opts ...call.Option) (*Operation, error) {
+func (c *internalClient) GetOperation(ctx context.Context, req GetOperationRequest, opts ...call.Option) (*Operation, error) {
 
 	headers := http.Header{}
 	if c.workspaceID != "" {
@@ -764,8 +764,8 @@ func (c *internalClient) ListProjectFiles(ctx context.Context, req ListProjectFi
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -876,11 +876,11 @@ func (c *internalClient) ListProjects(ctx context.Context, req ListProjectsReque
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

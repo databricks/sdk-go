@@ -772,8 +772,8 @@ func (c *internalClient) GetCluster(ctx context.Context, req GetClusterRequest, 
 	}
 	baseURL.Path = "/api/2.1/clusters/get"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "cluster_id", wireReq.ClusterId); err != nil {
-		return nil, err
+	if wireReq.ClusterId != nil {
+		queryParams.Add("cluster_id", *wireReq.ClusterId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -894,8 +894,8 @@ func (c *internalClient) ListClusters(ctx context.Context, req ListClustersReque
 	}
 	baseURL.Path = "/api/2.1/clusters/list"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -2067,8 +2067,8 @@ func (c *internalClient) GetPolicyComplianceForCluster(ctx context.Context, req 
 	}
 	baseURL.Path = "/api/2.0/policies/clusters/get-compliance"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "cluster_id", wireReq.ClusterId); err != nil {
-		return nil, err
+	if wireReq.ClusterId != nil {
+		queryParams.Add("cluster_id", *wireReq.ClusterId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -2132,11 +2132,11 @@ func (c *internalClient) ListClusterComplianceForPolicy(ctx context.Context, req
 	}
 	baseURL.Path = "/api/2.0/policies/clusters/list-compliance"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "policy_id", wireReq.PolicyId); err != nil {
-		return nil, err
+	if wireReq.PolicyId != nil {
+		queryParams.Add("policy_id", *wireReq.PolicyId)
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err

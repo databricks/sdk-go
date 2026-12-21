@@ -1,5 +1,11 @@
 # Version changelog
 
+## Release v0.17.0 (2026-12-21)
+
+### API Changes
+* [v1.Client](https://pkg.go.dev/github.com/databricks/sdk-go/networking/v1#Client) now has `GetPrivateNetworkGatewayOperation`, which gets a long-running operation by its name, such as the operation that `CreatePrivateNetworkGateway` starts. It returns the operation as a [v1.Operation](https://pkg.go.dev/github.com/databricks/sdk-go/networking/v1#Operation), with its name, metadata, `done` flag, error, and response. Marshaling the returned `Operation` to JSON gives the operation that the server returned.
+* Add `ManagedClientApplication` field for [v1.IngressNetworkPolicy_PublicRequestOrigin](https://pkg.go.dev/github.com/databricks/sdk-go/networking/v1#IngressNetworkPolicy_PublicRequestOrigin).
+
 ## Release v0.16.0 (2026-12-17)
 
 ### API Changes

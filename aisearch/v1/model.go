@@ -256,6 +256,34 @@ const (
 	RerankerConfig_ModelType_ModelTypeFinetuned RerankerConfig_ModelType = "MODEL_TYPE_FINETUNED"
 )
 
+// Why the suggestion stops short of the traffic, or why there is none.
+type TargetQpsIncreaseRecommendation_Limit string
+
+const (
+	TargetQpsIncreaseRecommendation_Limit_Unspecified TargetQpsIncreaseRecommendation_Limit = ""
+	// The suggestion is the maximum Target QPS.
+	TargetQpsIncreaseRecommendation_Limit_MaxTargetQps TargetQpsIncreaseRecommendation_Limit = "MAX_TARGET_QPS"
+	// Target QPS is already the maximum; no suggestion.
+	TargetQpsIncreaseRecommendation_Limit_AtMaxTargetQps TargetQpsIncreaseRecommendation_Limit = "AT_MAX_TARGET_QPS"
+	// No Target QPS up to 4x the current value (or the max, if lower) was found to
+	// add capacity; no suggestion.
+	TargetQpsIncreaseRecommendation_Limit_CapacityLimit TargetQpsIncreaseRecommendation_Limit = "CAPACITY_LIMIT"
+	// The suggestion is capped for a single change; guidance is re-evaluated after
+	// it applies.
+	TargetQpsIncreaseRecommendation_Limit_StepLimit TargetQpsIncreaseRecommendation_Limit = "STEP_LIMIT"
+)
+
+// Severity of a Target QPS recommendation.
+type TargetQpsRecommendation_RecommendationLevel string
+
+const (
+	TargetQpsRecommendation_RecommendationLevel_Unspecified TargetQpsRecommendation_RecommendationLevel = ""
+	// Informational recommendation.
+	TargetQpsRecommendation_RecommendationLevel_Info TargetQpsRecommendation_RecommendationLevel = "INFO"
+	// Warning-level recommendation.
+	TargetQpsRecommendation_RecommendationLevel_Warning TargetQpsRecommendation_RecommendationLevel = "WARNING"
+)
+
 // Column information (name and data type) for an index column. Surfaced on
 // `Index.column_info`..
 type ColumnInfo struct {
@@ -458,12 +486,14 @@ type Endpoint struct {
 	TargetQps *int `fieldmask:"target_qps"`
 	// Advisory warnings about the endpoint's indexes that can limit its query
 	// throughput, covering only the indexes the caller can access. Returned only by
-	// `GetEndpoint`, and only for a Standard endpoint with a Target QPS set. Can be
-	// empty.
+	// `GetEndpoint` when the request sets `include_warnings`, and only for a
+	// Standard endpoint with a Target QPS set. Can be empty.
 	Warnings []EndpointWarning `fieldmask:"warnings"`
-	// Guidance for this endpoint: the guidance types that can apply to it and when
-	// Target QPS was last changed. Returned by `GetEndpoint` and `UpdateEndpoint`
-	// when endpoint guidance is available in the workspace; unset otherwise.
+	// Guidance for this endpoint: the guidance types that can apply to it, when
+	// Target QPS was last changed and, when the `GetEndpoint` request sets
+	// `include_target_qps_recommendation`, Target QPS recommendations. Returned by
+	// `GetEndpoint` and `UpdateEndpoint` when endpoint guidance is available in the
+	// workspace; unset otherwise.
 	Guidance *EndpointGuidance `fieldmask:"guidance"`
 }
 
@@ -477,6 +507,14 @@ type EndpointGuidance struct {
 	// When Target QPS was last changed. Unset when it has never been changed or the
 	// time is not available.
 	TargetQpsUpdateTime *types.Time `fieldmask:"target_qps_update_time"`
+	// A lower Target QPS that would still serve the endpoint's recent peak query
+	// traffic. Set only when the request sets `include_target_qps_recommendation`;
+	// best effort, so it can be unset even then.
+	TargetQpsRecommendation *TargetQpsRecommendation `fieldmask:"target_qps_recommendation"`
+	// A higher or starting Target QPS for the endpoint's recent query traffic. Set
+	// only when the request sets `include_target_qps_recommendation`; best effort,
+	// so it can be unset even then.
+	TargetQpsIncrease *TargetQpsIncreaseRecommendation `fieldmask:"target_qps_increase"`
 }
 
 // An endpoint metric, optionally narrowed by labels or a percentile..
@@ -615,6 +653,15 @@ type GetEndpointRequest struct {
 	// Full resource name of the endpoint. Format:
 	// `workspaces/{workspace_id}/endpoints/{endpoint_id}`
 	Name *string
+	// Whether to compute and return the endpoint's `warnings`; see
+	// `Endpoint.warnings` for when they are returned. Defaults to false because
+	// computing warnings adds work to the request.
+	IncludeWarnings *bool
+	// Whether to add Target QPS recommendations
+	// (`guidance.target_qps_recommendation` and `guidance.target_qps_increase`) to
+	// the endpoint's guidance. Recommendations are computed only for some Standard
+	// endpoints.
+	IncludeTargetQpsRecommendation *bool
 }
 
 // Request to retrieve a single AI Search index by its full resource name..
@@ -768,7 +815,7 @@ type MetricsEndpointRequest struct {
 	// narrows it with labels or a percentile.
 	Metrics []EndpointMetric
 	// Maximum number of series to return in one page. Must not be negative.
-	// Defaults to 100; values above 1000 are reduced to 1000.
+	// Defaults to 100; values above 10000 are reduced to 10000.
 	PageSize *int
 	// Page token from a previous response. If not provided, returns the first page.
 	// All other request fields except `page_size` must match the request that
@@ -943,6 +990,39 @@ type SyncIndexRequest struct {
 // Response for SyncIndex. Empty today; reserved so future sync metadata (e.g.
 // an operation handle) can be added without breaking the wire contract..
 type SyncIndexResponse struct {
+}
+
+// A higher Target QPS for the endpoint's recent traffic, or a starting Target
+// QPS when none is set. Field observations cover the evaluation window: the
+// last 7 days, or since Target QPS last changed if that is later..
+type TargetQpsIncreaseRecommendation struct {
+	// Guidance type this recommendation backs.
+	GuidanceType GuidanceType `fieldmask:"guidance_type"`
+	// Suggested Target QPS; unset for `AT_MAX_TARGET_QPS` and `CAPACITY_LIMIT`.
+	SuggestedTargetQps *int64 `fieldmask:"suggested_target_qps"`
+	// Highest hourly served plus capacity-rejected query rate in the evaluation
+	// window, in queries per second. For `NEAR_TARGET_QPS`, the served query rate
+	// only.
+	PeakDemandQps *float64 `fieldmask:"peak_demand_qps"`
+	// Capacity-rejected queries in the evaluation window.
+	RejectedQueryCount *int64 `fieldmask:"rejected_query_count"`
+	// Highest hourly endpoint utilization percentage in the evaluation window.
+	PeakUtilizationPercent *float64 `fieldmask:"peak_utilization_percent"`
+	// Why the suggestion is limited.
+	Limit TargetQpsIncreaseRecommendation_Limit `fieldmask:"limit"`
+}
+
+// A lower Target QPS that would still serve the endpoint's recent peak query
+// traffic..
+type TargetQpsRecommendation struct {
+	// Suggested Target QPS.
+	SuggestedTargetQps *int64 `fieldmask:"suggested_target_qps"`
+	// Highest hourly endpoint utilization percentage over the last 7 days.
+	PeakUtilizationPercent *float64 `fieldmask:"peak_utilization_percent"`
+	// Severity of this recommendation.
+	Level TargetQpsRecommendation_RecommendationLevel `fieldmask:"level"`
+	// Highest hourly query rate over the last 7 days, in queries per second.
+	PeakQps *float64 `fieldmask:"peak_qps"`
 }
 
 // AIP-134 conformant Update. The endpoint is nested under `endpoint`; the

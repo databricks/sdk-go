@@ -9,13 +9,16 @@ import (
 )
 
 // resolveFieldMaskPaths checks paths against the fields of root and returns each
-// path spelled with field names, in input order.
+// path spelled with field names, in input order. It skips empty paths.
 func resolveFieldMaskPaths(root reflect.Type, paths []string) ([]string, error) {
 	if root.Kind() != reflect.Struct {
 		return nil, fmt.Errorf("field mask root %s must be a struct", root)
 	}
 	resolved := make([]string, 0, len(paths))
 	for _, path := range paths {
+		if path == "" {
+			continue
+		}
 		fieldPath, err := resolveFieldMaskPath(root, path)
 		if err != nil {
 			return nil, fmt.Errorf("invalid field mask path %q: %w", path, err)
@@ -31,9 +34,6 @@ func resolveFieldMaskPaths(root reflect.Type, paths []string) ([]string, error) 
 }
 
 func resolveFieldMaskPath(root reflect.Type, path string) (string, error) {
-	if path == "" {
-		return "", fmt.Errorf("path is empty")
-	}
 	if path == "*" {
 		return path, nil
 	}

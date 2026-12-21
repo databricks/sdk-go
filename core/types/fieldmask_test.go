@@ -73,11 +73,8 @@ func TestNewFieldMask(t *testing.T) {
 			paths: []string{"title", "printed_edition.printer", "printed_edition", "title"},
 			want:  "printed_edition,title",
 		},
-		{
-			name:    "empty path",
-			paths:   []string{""},
-			wantErr: `invalid field mask path "": path is empty`,
-		},
+		{name: "empty path", paths: []string{""}, want: ""},
+		{name: "empty paths are skipped", paths: []string{"", "title", "", "labels", ""}, want: "labels,title"},
 		{
 			name:    "missing field",
 			paths:   []string{"missing"},
@@ -89,6 +86,7 @@ func TestNewFieldMask(t *testing.T) {
 			wantErr: `invalid field mask path "RelatedBook": field "RelatedBook" does not exist`,
 		},
 		{name: "wildcard", paths: []string{"*"}, want: "*"},
+		{name: "wildcard beside empty path", paths: []string{"*", ""}, want: "*"},
 		{
 			name:    "wildcard beside other paths",
 			paths:   []string{"title", "*", "printed_edition.printer"},
@@ -167,8 +165,17 @@ func TestFieldMask_UnmarshalJSON(t *testing.T) {
 		wantErr string
 	}{
 		{name: "empty string", data: `""`, want: ""},
+		{name: "only a comma", data: `","`, want: ""},
+		{name: "trailing comma", data: `"title,"`, want: "title"},
+		{name: "leading comma", data: `",title"`, want: "title"},
+		{name: "double comma", data: `"title,,labels"`, want: "labels,title"},
 		{name: "wildcard", data: `"*"`, want: "*"},
 		{name: "wildcard beside other path", data: `"*,title"`, wantErr: fieldMaskWildcardCombinedError},
+		{
+			name:    "space after comma",
+			data:    `"title, labels"`,
+			wantErr: `invalid field mask path " labels": field " labels" does not exist`,
+		},
 	}
 
 	for _, testCase := range testCases {

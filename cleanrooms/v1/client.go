@@ -1055,8 +1055,8 @@ func (c *internalClient) ListCleanRoomAssetRevisions(ctx context.Context, req Li
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1168,8 +1168,8 @@ func (c *internalClient) ListCleanRoomAssets(ctx context.Context, req ListCleanR
 	pb.literal("/assets")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1283,8 +1283,8 @@ func (c *internalClient) ListCleanRoomAutoApprovalRules(ctx context.Context, req
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1394,14 +1394,14 @@ func (c *internalClient) ListCleanRoomNotebookTaskRuns(ctx context.Context, req 
 	pb.literal("/runs")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "notebook_name", wireReq.NotebookName); err != nil {
-		return nil, err
+	if wireReq.NotebookName != nil {
+		queryParams.Add("notebook_name", *wireReq.NotebookName)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1511,8 +1511,8 @@ func (c *internalClient) ListCleanRoomTaskRunsHandler(ctx context.Context, req L
 	pb.literal("/task-runs")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "name", wireReq.Name); err != nil {
-		return nil, err
+	if wireReq.Name != nil {
+		queryParams.Add("name", *wireReq.Name)
 	}
 	if wireReq.TaskType != "" {
 		if err := addQueryValue(queryParams, "task_type", wireReq.TaskType); err != nil {
@@ -1522,8 +1522,8 @@ func (c *internalClient) ListCleanRoomTaskRunsHandler(ctx context.Context, req L
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1630,8 +1630,8 @@ func (c *internalClient) ListCleanRooms(ctx context.Context, req ListCleanRoomsR
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

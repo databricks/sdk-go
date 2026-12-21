@@ -723,9 +723,10 @@ func (v *GetPublishedDashboardRequest) UnmarshalJSON(data []byte) error {
 }
 
 type getPublishedDashboardTokenInfoRequestWire struct {
-	DashboardId      *string `json:"dashboard_id,omitempty"`
-	ExternalValue    *string `json:"external_value,omitempty"`
-	ExternalViewerId *string `json:"external_viewer_id,omitempty"`
+	DashboardId        *string  `json:"dashboard_id,omitempty"`
+	ExternalValue      *string  `json:"external_value,omitempty"`
+	ExternalViewerId   *string  `json:"external_viewer_id,omitempty"`
+	ServingEndpointIds []string `json:"serving_endpoint_ids,omitempty"`
 }
 
 func getPublishedDashboardTokenInfoRequestToWire(v *GetPublishedDashboardTokenInfoRequest) (*getPublishedDashboardTokenInfoRequestWire, error) {
@@ -733,9 +734,10 @@ func getPublishedDashboardTokenInfoRequestToWire(v *GetPublishedDashboardTokenIn
 		return nil, nil
 	}
 	return &getPublishedDashboardTokenInfoRequestWire{
-		DashboardId:      v.DashboardId,
-		ExternalValue:    v.ExternalValue,
-		ExternalViewerId: v.ExternalViewerId,
+		DashboardId:        v.DashboardId,
+		ExternalValue:      v.ExternalValue,
+		ExternalViewerId:   v.ExternalViewerId,
+		ServingEndpointIds: v.ServingEndpointIds,
 	}, nil
 }
 
@@ -744,9 +746,10 @@ func getPublishedDashboardTokenInfoRequestFromWire(w *getPublishedDashboardToken
 		return nil, nil
 	}
 	return &GetPublishedDashboardTokenInfoRequest{
-		DashboardId:      w.DashboardId,
-		ExternalValue:    w.ExternalValue,
-		ExternalViewerId: w.ExternalViewerId,
+		DashboardId:        w.DashboardId,
+		ExternalValue:      w.ExternalValue,
+		ExternalViewerId:   w.ExternalViewerId,
+		ServingEndpointIds: w.ServingEndpointIds,
 	}, nil
 }
 

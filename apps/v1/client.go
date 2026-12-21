@@ -741,7 +741,7 @@ func (c *internalClient) CreateSpace(ctx context.Context, req CreateSpaceRequest
 	}
 	return &CreateSpaceOperation{
 		operation:    operation,
-		getOperation: c.getSpaceOperation,
+		getOperation: c.GetSpaceOperation,
 	}, nil
 }
 
@@ -1085,7 +1085,7 @@ func (c *internalClient) DeleteSpace(ctx context.Context, req DeleteSpaceRequest
 	}
 	return &DeleteSpaceOperation{
 		operation:    operation,
-		getOperation: c.getSpaceOperation,
+		getOperation: c.GetSpaceOperation,
 	}, nil
 }
 
@@ -1550,7 +1550,7 @@ func (c *internalClient) GetSpace(ctx context.Context, req GetSpaceRequest, opts
 }
 
 // Gets the status of an app space update operation.
-func (c *internalClient) getSpaceOperation(ctx context.Context, req GetOperationRequest, opts ...call.Option) (*Operation, error) {
+func (c *internalClient) GetSpaceOperation(ctx context.Context, req GetOperationRequest, opts ...call.Option) (*Operation, error) {
 
 	headers := http.Header{}
 	if c.workspaceID != "" {
@@ -1641,8 +1641,8 @@ func (c *internalClient) ListAppDeploymentScanFindings(ctx context.Context, req 
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1754,8 +1754,8 @@ func (c *internalClient) ListAppDeployments(ctx context.Context, req ListAppDepl
 	pb.literal("/deployments")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -1861,14 +1861,14 @@ func (c *internalClient) ListApps(ctx context.Context, req ListAppsRequest, opts
 	}
 	baseURL.Path = "/api/2.0/apps"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "space", wireReq.Space); err != nil {
-		return nil, err
+	if wireReq.Space != nil {
+		queryParams.Add("space", *wireReq.Space)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1971,8 +1971,8 @@ func (c *internalClient) ListCustomTemplates(ctx context.Context, req ListCustom
 	}
 	baseURL.Path = "/api/2.0/apps-settings/templates"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -2078,8 +2078,8 @@ func (c *internalClient) ListSpaces(ctx context.Context, req ListSpacesRequest, 
 	}
 	baseURL.Path = "/api/2.0/app-spaces"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -3089,7 +3089,7 @@ func (c *internalClient) UpdateSpace(ctx context.Context, req UpdateSpaceRequest
 	}
 	return &UpdateSpaceOperation{
 		operation:    operation,
-		getOperation: c.getSpaceOperation,
+		getOperation: c.GetSpaceOperation,
 	}, nil
 }
 

@@ -1023,8 +1023,8 @@ func (c *internalClient) DeleteMetastoreAssignment(ctx context.Context, req Dele
 	pb.literal("/metastore")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "metastore_id", wireReq.MetastoreId); err != nil {
-		return nil, err
+	if wireReq.MetastoreId != nil {
+		queryParams.Add("metastore_id", *wireReq.MetastoreId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1270,8 +1270,8 @@ func (c *internalClient) ListMetastores(ctx context.Context, req ListMetastoresR
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

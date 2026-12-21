@@ -207,6 +207,9 @@ func executeWait(ctx context.Context, operation func(context.Context) error, opt
 	)
 }
 
+// addQueryValue adds value under key in the form that its JSON gives: nothing
+// for null, one value per item of a list, and the text of any other value. The
+// generated code writes the keys of messages and maps itself.
 func addQueryValue(params url.Values, key string, value any) error {
 	data, err := json.Marshal(value)
 	if err != nil {
@@ -218,23 +221,15 @@ func addQueryValue(params url.Values, key string, value any) error {
 	if err := decoder.Decode(&decoded); err != nil {
 		return err
 	}
-	flattenQueryValue(params, key, decoded)
-	return nil
-}
-
-func flattenQueryValue(params url.Values, key string, value any) {
-	switch value := value.(type) {
+	switch decoded := decoded.(type) {
 	case nil:
 		// JSON null represents an absent query value.
-	case map[string]any:
-		for childKey, child := range value {
-			flattenQueryValue(params, key+"."+childKey, child)
-		}
 	case []any:
-		for _, item := range value {
+		for _, item := range decoded {
 			params.Add(key, fmt.Sprintf("%v", item))
 		}
 	default:
-		params.Add(key, fmt.Sprintf("%v", value))
+		params.Add(key, fmt.Sprintf("%v", decoded))
 	}
+	return nil
 }

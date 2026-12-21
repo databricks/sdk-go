@@ -308,14 +308,29 @@ func (c *internalClient) ListBudgetPolicies(ctx context.Context, req ListBudgetP
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
-	if err := addQueryValue(queryParams, "filter_by", wireReq.FilterBy); err != nil {
-		return nil, err
+	if wireReq.FilterBy != nil {
+		if wireReq.FilterBy.PolicyName != nil {
+			queryParams.Add("filter_by.policy_name", *wireReq.FilterBy.PolicyName)
+		}
+		if err := addQueryValue(queryParams, "filter_by.creator_user_id", wireReq.FilterBy.CreatorUserId); err != nil {
+			return nil, err
+		}
+		if wireReq.FilterBy.CreatorUserName != nil {
+			queryParams.Add("filter_by.creator_user_name", *wireReq.FilterBy.CreatorUserName)
+		}
 	}
-	if err := addQueryValue(queryParams, "sort_spec", wireReq.SortSpec); err != nil {
-		return nil, err
+	if wireReq.SortSpec != nil {
+		if wireReq.SortSpec.Field != "" {
+			if err := addQueryValue(queryParams, "sort_spec.field", wireReq.SortSpec.Field); err != nil {
+				return nil, err
+			}
+		}
+		if err := addQueryValue(queryParams, "sort_spec.descending", wireReq.SortSpec.Descending); err != nil {
+			return nil, err
+		}
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -435,9 +450,6 @@ func (c *internalClient) UpdateBudgetPolicy(ctx context.Context, req UpdateBudge
 	}
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "limit_config", wireReq.LimitConfig); err != nil {
-		return nil, err
-	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
 

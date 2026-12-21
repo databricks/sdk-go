@@ -397,11 +397,11 @@ func (c *internalClient) GetRuleSet(ctx context.Context, req GetRuleSetRequest, 
 	pb.literal("/access-control/rule-sets")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "name", wireReq.Name); err != nil {
-		return nil, err
+	if wireReq.Name != nil {
+		queryParams.Add("name", *wireReq.Name)
 	}
-	if err := addQueryValue(queryParams, "etag", wireReq.Etag); err != nil {
-		return nil, err
+	if wireReq.Etag != nil {
+		queryParams.Add("etag", *wireReq.Etag)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -465,14 +465,14 @@ func (c *internalClient) GetRuleSetProxy(ctx context.Context, req GetRuleSetRequ
 	}
 	baseURL.Path = "/api/2.0/preview/accounts/access-control/rule-sets"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "account_id", wireReq.AccountId); err != nil {
-		return nil, err
+	if wireReq.AccountId != nil {
+		queryParams.Add("account_id", *wireReq.AccountId)
 	}
-	if err := addQueryValue(queryParams, "name", wireReq.Name); err != nil {
-		return nil, err
+	if wireReq.Name != nil {
+		queryParams.Add("name", *wireReq.Name)
 	}
-	if err := addQueryValue(queryParams, "etag", wireReq.Etag); err != nil {
-		return nil, err
+	if wireReq.Etag != nil {
+		queryParams.Add("etag", *wireReq.Etag)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -542,8 +542,8 @@ func (c *internalClient) ListAssignableRolesForResource(ctx context.Context, req
 	pb.literal("/access-control/assignable-roles")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "resource", wireReq.Resource); err != nil {
-		return nil, err
+	if wireReq.Resource != nil {
+		queryParams.Add("resource", *wireReq.Resource)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -607,11 +607,11 @@ func (c *internalClient) ListAssignableRolesForResourceProxy(ctx context.Context
 	}
 	baseURL.Path = "/api/2.0/preview/accounts/access-control/assignable-roles"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "account_id", wireReq.AccountId); err != nil {
-		return nil, err
+	if wireReq.AccountId != nil {
+		queryParams.Add("account_id", *wireReq.AccountId)
 	}
-	if err := addQueryValue(queryParams, "resource", wireReq.Resource); err != nil {
-		return nil, err
+	if wireReq.Resource != nil {
+		queryParams.Add("resource", *wireReq.Resource)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -823,8 +823,8 @@ func (c *internalClient) CreateRestrictedSharingGroup(ctx context.Context, req C
 	}
 	baseURL.Path = "/api/2.0/access-control/restricted-sharing-groups"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "restricted_sharing_group_id", wireReq.RestrictedSharingGroupId); err != nil {
-		return nil, err
+	if wireReq.RestrictedSharingGroupId != nil {
+		queryParams.Add("restricted_sharing_group_id", *wireReq.RestrictedSharingGroupId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1008,8 +1008,8 @@ func (c *internalClient) ListRestrictedSharingGroups(ctx context.Context, req Li
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1489,24 +1489,28 @@ func (c *internalClient) CheckPolicy(ctx context.Context, req CheckPolicyRequest
 	}
 	baseURL.Path = "/api/2.0/access-control/check-policy-v2"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "actor", wireReq.Actor); err != nil {
-		return nil, err
+	if wireReq.Actor != nil {
+		if err := addQueryValue(queryParams, "actor.actor_id", wireReq.Actor.ActorId); err != nil {
+			return nil, err
+		}
 	}
-	if err := addQueryValue(queryParams, "permission", wireReq.Permission); err != nil {
-		return nil, err
+	if wireReq.Permission != nil {
+		queryParams.Add("permission", *wireReq.Permission)
 	}
-	if err := addQueryValue(queryParams, "resource", wireReq.Resource); err != nil {
-		return nil, err
+	if wireReq.Resource != nil {
+		queryParams.Add("resource", *wireReq.Resource)
 	}
-	if err := addQueryValue(queryParams, "consistency_token", wireReq.ConsistencyToken); err != nil {
-		return nil, err
+	if wireReq.ConsistencyToken != nil {
+		if wireReq.ConsistencyToken.Value != nil {
+			queryParams.Add("consistency_token.value", *wireReq.ConsistencyToken.Value)
+		}
 	}
 	if wireReq.AuthzIdentity != "" {
 		if err := addQueryValue(queryParams, "authz_identity", wireReq.AuthzIdentity); err != nil {
 			return nil, err
 		}
 	}
-	if err := addQueryValue(queryParams, "resource_info", wireReq.ResourceInfo); err != nil {
+	if err := addResourceInfoQuery(queryParams, "resource_info", wireReq.ResourceInfo); err != nil {
 		return nil, err
 	}
 	baseURL.RawQuery = queryParams.Encode()
@@ -1549,4 +1553,22 @@ func (c *internalClient) CheckPolicy(ctx context.Context, req CheckPolicyRequest
 		return nil, err
 	}
 	return resp, nil
+}
+
+// addResourceInfoQuery adds the query keys of a ResourceInfo under key. The
+// message holds itself, so its keys have no fixed depth.
+func addResourceInfoQuery(queryParams url.Values, key string, message *resourceInfoWire) error {
+	if message == nil {
+		return nil
+	}
+	if message.Id != nil {
+		queryParams.Add(key+".id", *message.Id)
+	}
+	if err := addResourceInfoQuery(queryParams, key+".parent_resource_info", message.ParentResourceInfo); err != nil {
+		return err
+	}
+	if message.LegacyAclPath != nil {
+		queryParams.Add(key+".legacy_acl_path", *message.LegacyAclPath)
+	}
+	return nil
 }

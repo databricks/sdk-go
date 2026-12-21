@@ -6,19 +6,6 @@ import (
 	"github.com/databricks/sdk-go/core/types"
 )
 
-// Where a shared asset stands in Global Distribution for a region.
-type AssetGlobalDistributionState string
-
-const (
-	AssetGlobalDistributionState_Unspecified AssetGlobalDistributionState = ""
-	// The asset has been copied to the region. `last_replicated_time` holds the
-	// completion time of the latest copy.
-	AssetGlobalDistributionState_Replicated AssetGlobalDistributionState = "REPLICATED"
-	// The asset is a view that reads no tables, so there is nothing to copy to the
-	// region for it. It never has a `last_replicated_time`.
-	AssetGlobalDistributionState_NothingToReplicate AssetGlobalDistributionState = "NOTHING_TO_REPLICATE"
-)
-
 // UC supported column types Copied from
 // https://src.dev.databricks.com/databricks/universe@23a85902bb58695ab9293adc9f327b0714b55e72/-/blob/managed-catalog/api/messages/table.proto?L68
 type ColumnTypeName string
@@ -95,6 +82,22 @@ const (
 	SharedSecurableKind_FunctionFeatureSpec     SharedSecurableKind = "FUNCTION_FEATURE_SPEC"
 )
 
+// Where a shared asset stands in Global Distribution for a region.
+type AssetGlobalDistributionStatus_State string
+
+const (
+	AssetGlobalDistributionStatus_State_Unspecified AssetGlobalDistributionStatus_State = ""
+	// The asset has been copied to the region. `last_replicated_time` holds the
+	// completion time of the latest copy.
+	AssetGlobalDistributionStatus_State_Replicated AssetGlobalDistributionStatus_State = "REPLICATED"
+	// The asset is a view that reads no tables, so there is nothing to copy to the
+	// region for it. It never has a `last_replicated_time`.
+	AssetGlobalDistributionStatus_State_NothingToReplicate AssetGlobalDistributionStatus_State = "NOTHING_TO_REPLICATE"
+	// The table can be copied to the region, but its first copy has not completed,
+	// so it cannot be read from the region yet. It has no `last_replicated_time`.
+	AssetGlobalDistributionStatus_State_Pending AssetGlobalDistributionStatus_State = "PENDING"
+)
+
 // Possible effective enablement states for SecureConnect on a provider.
 type EffectiveSecureConnectEnablement_Enum string
 
@@ -169,7 +172,7 @@ type AssetGlobalDistributionStatus struct {
 	// Type of the shared asset, for example "TABLE" or "VIEW".
 	DataObjectType *string
 	// Where the asset stands in Global Distribution for the region.
-	State AssetGlobalDistributionState
+	State AssetGlobalDistributionStatus_State
 }
 
 type CreateFederationPolicyRequest struct {
@@ -617,10 +620,10 @@ type ListProviderShareAssetGlobalDistributionStatusesRequest struct {
 // One page of asset global distribution statuses for a received share..
 type ListProviderShareAssetGlobalDistributionStatusesResponse struct {
 	// One status per table or view in the share that has been copied to the
-	// caller's region or has nothing to copy, ordered by shared_as then
-	// data_object_type. Assets not yet copied are omitted, so a page may be short
-	// or empty even with a token. Empty when the share isn't globally distributed
-	// to the region.
+	// caller's region, has nothing to copy, or is a table whose first copy is
+	// pending, ordered by shared_as then data_object_type. Other assets are
+	// omitted, so a page may be short or empty even with a token. Empty when the
+	// share isn't globally distributed to the region.
 	AssetGlobalDistributionStatuses []ProviderShareAssetGlobalDistributionStatus
 	// Token to pass as page_token to fetch the next page. Absent if there are no
 	// more pages.
@@ -1000,7 +1003,7 @@ type ProviderShareAssetGlobalDistributionStatus struct {
 	// Type of the shared asset, for example "TABLE" or "VIEW".
 	DataObjectType *string
 	// Where the asset stands in Global Distribution for the caller's region.
-	State AssetGlobalDistributionState
+	State AssetGlobalDistributionStatus_State
 }
 
 // A recipient is the party that a provider shares data with through Delta

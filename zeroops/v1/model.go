@@ -196,6 +196,10 @@ func (*IncludeAssetSelector_Selector_JobId) isIncludeAssetSelector_Selector() {}
 // Fully qualified name of a Unity Catalog schema whose tables the agent
 // monitors, in the format `catalog.schema`. Supports up to 500 schema selectors
 // per scope list.
+//
+// Newly added schemas must be accessible to the caller and have Data Quality
+// Monitoring (DQM) enabled. This API does not enable DQM. Without DQM, ZeroOps
+// cannot detect data quality issues in the schema.
 type IncludeAssetSelector_Selector_Schema struct {
 	Schema string
 }

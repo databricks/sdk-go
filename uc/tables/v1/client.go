@@ -337,8 +337,8 @@ func (c *internalClient) DeleteTableConstraint(ctx context.Context, req DeleteTa
 	pb.singleSegment(*req.FullNameArg)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "constraint_name", wireReq.ConstraintName); err != nil {
-		return nil, err
+	if wireReq.ConstraintName != nil {
+		queryParams.Add("constraint_name", *wireReq.ConstraintName)
 	}
 	if err := addQueryValue(queryParams, "cascade", wireReq.Cascade); err != nil {
 		return nil, err
@@ -493,20 +493,20 @@ func (c *internalClient) ListTableSummaries(ctx context.Context, req ListTableSu
 	}
 	baseURL.Path = "/api/2.1/unity-catalog/table-summaries"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "catalog_name", wireReq.CatalogName); err != nil {
-		return nil, err
+	if wireReq.CatalogName != nil {
+		queryParams.Add("catalog_name", *wireReq.CatalogName)
 	}
-	if err := addQueryValue(queryParams, "schema_name_pattern", wireReq.SchemaNamePattern); err != nil {
-		return nil, err
+	if wireReq.SchemaNamePattern != nil {
+		queryParams.Add("schema_name_pattern", *wireReq.SchemaNamePattern)
 	}
-	if err := addQueryValue(queryParams, "table_name_pattern", wireReq.TableNamePattern); err != nil {
-		return nil, err
+	if wireReq.TableNamePattern != nil {
+		queryParams.Add("table_name_pattern", *wireReq.TableNamePattern)
 	}
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "include_manifest_capabilities", wireReq.IncludeManifestCapabilities); err != nil {
 		return nil, err
@@ -628,17 +628,17 @@ func (c *internalClient) ListTables(ctx context.Context, req ListTablesRequest, 
 	}
 	baseURL.Path = "/api/2.1/unity-catalog/tables"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "catalog_name", wireReq.CatalogName); err != nil {
-		return nil, err
+	if wireReq.CatalogName != nil {
+		queryParams.Add("catalog_name", *wireReq.CatalogName)
 	}
-	if err := addQueryValue(queryParams, "schema_name", wireReq.SchemaName); err != nil {
-		return nil, err
+	if wireReq.SchemaName != nil {
+		queryParams.Add("schema_name", *wireReq.SchemaName)
 	}
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "omit_columns", wireReq.OmitColumns); err != nil {
 		return nil, err

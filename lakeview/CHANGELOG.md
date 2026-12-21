@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.14.0 (2026-12-21)
+
+### API Changes
+* Add `ServingEndpointIds` field for [v1.GetPublishedDashboardTokenInfoRequest](https://pkg.go.dev/github.com/databricks/sdk-go/lakeview/v1#GetPublishedDashboardTokenInfoRequest).
+
 ## Release v0.13.0 (2026-12-17)
 
 ## Release v0.12.0 (2026-12-16)
