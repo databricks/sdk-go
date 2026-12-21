@@ -383,21 +383,24 @@ func (v *App) UnmarshalJSON(data []byte) error {
 }
 
 type appDeploymentWire struct {
-	DeploymentId                 *string                     `json:"deployment_id,omitempty"`
-	SourceCodePath               *string                     `json:"source_code_path,omitempty"`
-	GitSource                    *gitSourceWire              `json:"git_source,omitempty"`
-	Mode                         AppDeployment_Mode          `json:"mode,omitempty"`
-	DeploymentArtifacts          *appDeploymentArtifactsWire `json:"deployment_artifacts,omitempty"`
-	Status                       *appDeploymentStatusWire    `json:"status,omitempty"`
-	CreateTime                   *types.Time                 `json:"create_time,omitempty"`
-	Creator                      *string                     `json:"creator,omitempty"`
-	UpdateTime                   *types.Time                 `json:"update_time,omitempty"`
-	Command                      []string                    `json:"command,omitempty"`
-	EnvVars                      []envVarWire                `json:"env_vars,omitempty"`
-	HealthCheck                  *appHealthCheckWire         `json:"health_check,omitempty"`
-	ScanStatus                   AppDeploymentScanStatus     `json:"scan_status,omitempty"`
-	ScanOmittedFindingsCount     *int                        `json:"scan_omitted_findings_count,omitempty"`
-	ScanOmittedCountIsLowerBound *bool                       `json:"scan_omitted_count_is_lower_bound,omitempty"`
+	DeploymentId                  *string                     `json:"deployment_id,omitempty"`
+	SourceCodePath                *string                     `json:"source_code_path,omitempty"`
+	GitSource                     *gitSourceWire              `json:"git_source,omitempty"`
+	Mode                          AppDeployment_Mode          `json:"mode,omitempty"`
+	DeploymentArtifacts           *appDeploymentArtifactsWire `json:"deployment_artifacts,omitempty"`
+	Status                        *appDeploymentStatusWire    `json:"status,omitempty"`
+	CreateTime                    *types.Time                 `json:"create_time,omitempty"`
+	Creator                       *string                     `json:"creator,omitempty"`
+	UpdateTime                    *types.Time                 `json:"update_time,omitempty"`
+	Command                       []string                    `json:"command,omitempty"`
+	EnvVars                       []envVarWire                `json:"env_vars,omitempty"`
+	HealthCheck                   *appHealthCheckWire         `json:"health_check,omitempty"`
+	ScanStatus                    AppDeploymentScanStatus     `json:"scan_status,omitempty"`
+	ScanOmittedFindingsCount      *int                        `json:"scan_omitted_findings_count,omitempty"`
+	ScanOmittedCountIsLowerBound  *bool                       `json:"scan_omitted_count_is_lower_bound,omitempty"`
+	ScanSuppressedFindingsCount   *int                        `json:"scan_suppressed_findings_count,omitempty"`
+	ScanIntegrityProtected        *bool                       `json:"scan_integrity_protected,omitempty"`
+	ScanVulnerabilityDbUpdateTime *types.Time                 `json:"scan_vulnerability_db_update_time,omitempty"`
 }
 
 func appDeploymentToWire(v *AppDeployment) (*appDeploymentWire, error) {
@@ -425,21 +428,24 @@ func appDeploymentToWire(v *AppDeployment) (*appDeploymentWire, error) {
 		return nil, fmt.Errorf("%s: %w", "AppDeployment.HealthCheck", err)
 	}
 	return &appDeploymentWire{
-		DeploymentId:                 v.DeploymentId,
-		SourceCodePath:               v.SourceCodePath,
-		GitSource:                    gitSourceWireValue,
-		Mode:                         v.Mode,
-		DeploymentArtifacts:          deploymentArtifactsWireValue,
-		Status:                       statusWireValue,
-		CreateTime:                   v.CreateTime,
-		Creator:                      v.Creator,
-		UpdateTime:                   v.UpdateTime,
-		Command:                      v.Command,
-		EnvVars:                      envVarsWireValue,
-		HealthCheck:                  healthCheckWireValue,
-		ScanStatus:                   v.ScanStatus,
-		ScanOmittedFindingsCount:     v.ScanOmittedFindingsCount,
-		ScanOmittedCountIsLowerBound: v.ScanOmittedCountIsLowerBound,
+		DeploymentId:                  v.DeploymentId,
+		SourceCodePath:                v.SourceCodePath,
+		GitSource:                     gitSourceWireValue,
+		Mode:                          v.Mode,
+		DeploymentArtifacts:           deploymentArtifactsWireValue,
+		Status:                        statusWireValue,
+		CreateTime:                    v.CreateTime,
+		Creator:                       v.Creator,
+		UpdateTime:                    v.UpdateTime,
+		Command:                       v.Command,
+		EnvVars:                       envVarsWireValue,
+		HealthCheck:                   healthCheckWireValue,
+		ScanStatus:                    v.ScanStatus,
+		ScanOmittedFindingsCount:      v.ScanOmittedFindingsCount,
+		ScanOmittedCountIsLowerBound:  v.ScanOmittedCountIsLowerBound,
+		ScanSuppressedFindingsCount:   v.ScanSuppressedFindingsCount,
+		ScanIntegrityProtected:        v.ScanIntegrityProtected,
+		ScanVulnerabilityDbUpdateTime: v.ScanVulnerabilityDbUpdateTime,
 	}, nil
 }
 
@@ -468,21 +474,24 @@ func appDeploymentFromWire(w *appDeploymentWire) (*AppDeployment, error) {
 		return nil, fmt.Errorf("%s: %w", "AppDeployment.HealthCheck", err)
 	}
 	return &AppDeployment{
-		DeploymentId:                 w.DeploymentId,
-		SourceCodePath:               w.SourceCodePath,
-		GitSource:                    gitSourcePublicValue,
-		Mode:                         w.Mode,
-		DeploymentArtifacts:          deploymentArtifactsPublicValue,
-		Status:                       statusPublicValue,
-		CreateTime:                   w.CreateTime,
-		Creator:                      w.Creator,
-		UpdateTime:                   w.UpdateTime,
-		Command:                      w.Command,
-		EnvVars:                      envVarsPublicValue,
-		HealthCheck:                  healthCheckPublicValue,
-		ScanStatus:                   w.ScanStatus,
-		ScanOmittedFindingsCount:     w.ScanOmittedFindingsCount,
-		ScanOmittedCountIsLowerBound: w.ScanOmittedCountIsLowerBound,
+		DeploymentId:                  w.DeploymentId,
+		SourceCodePath:                w.SourceCodePath,
+		GitSource:                     gitSourcePublicValue,
+		Mode:                          w.Mode,
+		DeploymentArtifacts:           deploymentArtifactsPublicValue,
+		Status:                        statusPublicValue,
+		CreateTime:                    w.CreateTime,
+		Creator:                       w.Creator,
+		UpdateTime:                    w.UpdateTime,
+		Command:                       w.Command,
+		EnvVars:                       envVarsPublicValue,
+		HealthCheck:                   healthCheckPublicValue,
+		ScanStatus:                    w.ScanStatus,
+		ScanOmittedFindingsCount:      w.ScanOmittedFindingsCount,
+		ScanOmittedCountIsLowerBound:  w.ScanOmittedCountIsLowerBound,
+		ScanSuppressedFindingsCount:   w.ScanSuppressedFindingsCount,
+		ScanIntegrityProtected:        w.ScanIntegrityProtected,
+		ScanVulnerabilityDbUpdateTime: w.ScanVulnerabilityDbUpdateTime,
 	}, nil
 }
 
@@ -557,15 +566,23 @@ func (v *AppDeploymentArtifacts) UnmarshalJSON(data []byte) error {
 }
 
 type appDeploymentScanFindingWire struct {
-	Name        *string                `json:"name,omitempty"`
-	Status      ScanFindingStatus      `json:"status,omitempty"`
-	FindingId   *string                `json:"finding_id,omitempty"`
-	RuleId      *string                `json:"rule_id,omitempty"`
-	FilePath    *string                `json:"file_path,omitempty"`
-	Line        *int                   `json:"line,omitempty"`
-	Message     *string                `json:"message,omitempty"`
-	Severity    ScanFindingSeverity    `json:"severity,omitempty"`
-	ScannerType ScanFindingScannerType `json:"scanner_type,omitempty"`
+	Name               *string                `json:"name,omitempty"`
+	Status             ScanFindingStatus      `json:"status,omitempty"`
+	FindingId          *string                `json:"finding_id,omitempty"`
+	RuleId             *string                `json:"rule_id,omitempty"`
+	FilePath           *string                `json:"file_path,omitempty"`
+	Line               *int                   `json:"line,omitempty"`
+	Message            *string                `json:"message,omitempty"`
+	Severity           ScanFindingSeverity    `json:"severity,omitempty"`
+	ScannerType        ScanFindingScannerType `json:"scanner_type,omitempty"`
+	SuppressedInSource *bool                  `json:"suppressed_in_source,omitempty"`
+	Aliases            []string               `json:"aliases,omitempty"`
+	Purl               *string                `json:"purl,omitempty"`
+	InstalledVersion   *string                `json:"installed_version,omitempty"`
+	FixedVersion       *string                `json:"fixed_version,omitempty"`
+	CvssScore          *float64               `json:"cvss_score,omitempty"`
+	CvssVector         *string                `json:"cvss_vector,omitempty"`
+	Category           ScanFindingCategory    `json:"category,omitempty"`
 }
 
 func appDeploymentScanFindingToWire(v *AppDeploymentScanFinding) (*appDeploymentScanFindingWire, error) {
@@ -573,15 +590,23 @@ func appDeploymentScanFindingToWire(v *AppDeploymentScanFinding) (*appDeployment
 		return nil, nil
 	}
 	return &appDeploymentScanFindingWire{
-		Name:        v.Name,
-		Status:      v.Status,
-		FindingId:   v.FindingId,
-		RuleId:      v.RuleId,
-		FilePath:    v.FilePath,
-		Line:        v.Line,
-		Message:     v.Message,
-		Severity:    v.Severity,
-		ScannerType: v.ScannerType,
+		Name:               v.Name,
+		Status:             v.Status,
+		FindingId:          v.FindingId,
+		RuleId:             v.RuleId,
+		FilePath:           v.FilePath,
+		Line:               v.Line,
+		Message:            v.Message,
+		Severity:           v.Severity,
+		ScannerType:        v.ScannerType,
+		SuppressedInSource: v.SuppressedInSource,
+		Aliases:            v.Aliases,
+		Purl:               v.Purl,
+		InstalledVersion:   v.InstalledVersion,
+		FixedVersion:       v.FixedVersion,
+		CvssScore:          v.CvssScore,
+		CvssVector:         v.CvssVector,
+		Category:           v.Category,
 	}, nil
 }
 
@@ -590,15 +615,23 @@ func appDeploymentScanFindingFromWire(w *appDeploymentScanFindingWire) (*AppDepl
 		return nil, nil
 	}
 	return &AppDeploymentScanFinding{
-		Name:        w.Name,
-		Status:      w.Status,
-		FindingId:   w.FindingId,
-		RuleId:      w.RuleId,
-		FilePath:    w.FilePath,
-		Line:        w.Line,
-		Message:     w.Message,
-		Severity:    w.Severity,
-		ScannerType: w.ScannerType,
+		Name:               w.Name,
+		Status:             w.Status,
+		FindingId:          w.FindingId,
+		RuleId:             w.RuleId,
+		FilePath:           w.FilePath,
+		Line:               w.Line,
+		Message:            w.Message,
+		Severity:           w.Severity,
+		ScannerType:        w.ScannerType,
+		SuppressedInSource: w.SuppressedInSource,
+		Aliases:            w.Aliases,
+		Purl:               w.Purl,
+		InstalledVersion:   w.InstalledVersion,
+		FixedVersion:       w.FixedVersion,
+		CvssScore:          w.CvssScore,
+		CvssVector:         w.CvssVector,
+		Category:           w.Category,
 	}, nil
 }
 

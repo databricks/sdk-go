@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.15.0 (2026-12-21)
+
+### API Changes
+* Add `EventRecoveryQueue`, `EffectiveEventRecoveryQueue`, `HealthChecks` and `EffectiveHealthChecks` fields for [v1.Datasource](https://pkg.go.dev/github.com/databricks/sdk-go/lakewatch/v1#Datasource).
+
 ## Release v0.14.0 (2026-12-17)
 
 ### API Changes

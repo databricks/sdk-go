@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.6.0 (2026-12-21)
+
+### Bug Fixes
+* `types.NewFieldMask` and `types.FieldMask.UnmarshalJSON` now skip empty paths, such as the trailing one in `display_name,`, instead of failing with `path is empty`.
+
 ## Release v0.5.0 (2026-12-17)
 
 ### Bug Fixes

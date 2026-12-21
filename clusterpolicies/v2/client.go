@@ -285,8 +285,8 @@ func (c *internalClient) GetPolicy(ctx context.Context, req GetPolicyRequest, op
 	}
 	baseURL.Path = "/api/2.0/policies/clusters/get"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "policy_id", wireReq.PolicyId); err != nil {
-		return nil, err
+	if wireReq.PolicyId != nil {
+		queryParams.Add("policy_id", *wireReq.PolicyId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -605,8 +605,8 @@ func (c *internalClient) ListComputePolicies(ctx context.Context, req ListComput
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -713,8 +713,8 @@ func (c *internalClient) ListServerlessComputes(ctx context.Context, req ListSer
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

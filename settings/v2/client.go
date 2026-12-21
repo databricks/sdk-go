@@ -313,8 +313,8 @@ func (c *internalClient) ListAccountSettingsMetadata(ctx context.Context, req Li
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -435,8 +435,8 @@ func (c *internalClient) ListAccountUserPreferencesMetadata(ctx context.Context,
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -544,8 +544,8 @@ func (c *internalClient) ListWorkspaceSettingsMetadata(ctx context.Context, req 
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

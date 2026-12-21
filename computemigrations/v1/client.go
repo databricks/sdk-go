@@ -366,8 +366,8 @@ func (c *internalClient) CreateMigration(ctx context.Context, req CreateMigratio
 	}
 	baseURL.Path = "/api/compute-migrations/v1/migrations"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "request_id", wireReq.RequestId); err != nil {
-		return nil, err
+	if wireReq.RequestId != nil {
+		queryParams.Add("request_id", *wireReq.RequestId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -447,8 +447,8 @@ func (c *internalClient) DeleteMigration(ctx context.Context, req DeleteMigratio
 	pb.singleSegment(*req.MigrationId)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "etag", wireReq.Etag); err != nil {
-		return nil, err
+	if wireReq.Etag != nil {
+		queryParams.Add("etag", *wireReq.Etag)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -585,8 +585,8 @@ func (c *internalClient) ListMigrations(ctx context.Context, req ListMigrationsR
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if wireReq.AssetType != "" {
 		if err := addQueryValue(queryParams, "asset_type", wireReq.AssetType); err != nil {

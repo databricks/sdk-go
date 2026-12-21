@@ -256,8 +256,8 @@ func (c *internalClient) CreateMemory(ctx context.Context, req CreateManagedMemo
 	pb.literal("/entries")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "managed_memory_entry_id", wireReq.ManagedMemoryEntryId); err != nil {
-		return nil, err
+	if wireReq.ManagedMemoryEntryId != nil {
+		queryParams.Add("managed_memory_entry_id", *wireReq.ManagedMemoryEntryId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -326,8 +326,8 @@ func (c *internalClient) CreateMemoryStore(ctx context.Context, req CreateManage
 	}
 	baseURL.Path = "/api/2.0/agents/memory-stores"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "managed_memory_store_id", wireReq.ManagedMemoryStoreId); err != nil {
-		return nil, err
+	if wireReq.ManagedMemoryStoreId != nil {
+		queryParams.Add("managed_memory_store_id", *wireReq.ManagedMemoryStoreId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -402,8 +402,8 @@ func (c *internalClient) CreateSession(ctx context.Context, req CreateSessionReq
 	pb.literal("/sessions")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "session_id", wireReq.SessionId); err != nil {
-		return nil, err
+	if wireReq.SessionId != nil {
+		queryParams.Add("session_id", *wireReq.SessionId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -471,8 +471,8 @@ func (c *internalClient) CreateSessionStore(ctx context.Context, req CreateSessi
 	}
 	baseURL.Path = "/api/2.0/agents/session-stores"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "session_store_id", wireReq.SessionStoreId); err != nil {
-		return nil, err
+	if wireReq.SessionStoreId != nil {
+		queryParams.Add("session_store_id", *wireReq.SessionStoreId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1455,17 +1455,17 @@ func (c *internalClient) ListMemories(ctx context.Context, req ListManagedMemory
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
-	if err := addQueryValue(queryParams, "actor_id", wireReq.ActorId); err != nil {
-		return nil, err
+	if wireReq.ActorId != nil {
+		queryParams.Add("actor_id", *wireReq.ActorId)
 	}
-	if err := addQueryValue(queryParams, "path_prefix", wireReq.PathPrefix); err != nil {
-		return nil, err
+	if wireReq.PathPrefix != nil {
+		queryParams.Add("path_prefix", *wireReq.PathPrefix)
 	}
-	if err := addQueryValue(queryParams, "session_id", wireReq.SessionId); err != nil {
-		return nil, err
+	if wireReq.SessionId != nil {
+		queryParams.Add("session_id", *wireReq.SessionId)
 	}
 	if wireReq.View != "" {
 		if err := addQueryValue(queryParams, "view", wireReq.View); err != nil {
@@ -1584,8 +1584,8 @@ func (c *internalClient) ListMemoryStorePermissions(ctx context.Context, req Lis
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1691,8 +1691,8 @@ func (c *internalClient) ListMemoryStores(ctx context.Context, req ListManagedMe
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1805,11 +1805,11 @@ func (c *internalClient) ListSessionItems(ctx context.Context, req ListSessionIt
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
-	if err := addQueryValue(queryParams, "order_by", wireReq.OrderBy); err != nil {
-		return nil, err
+	if wireReq.OrderBy != nil {
+		queryParams.Add("order_by", *wireReq.OrderBy)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1923,8 +1923,8 @@ func (c *internalClient) ListSessionStorePermissions(ctx context.Context, req Li
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -2030,8 +2030,8 @@ func (c *internalClient) ListSessionStores(ctx context.Context, req ListSessionS
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -2144,14 +2144,14 @@ func (c *internalClient) ListSessions(ctx context.Context, req ListSessionsReque
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
-	if err := addQueryValue(queryParams, "filter", wireReq.Filter); err != nil {
-		return nil, err
+	if wireReq.Filter != nil {
+		queryParams.Add("filter", *wireReq.Filter)
 	}
-	if err := addQueryValue(queryParams, "order_by", wireReq.OrderBy); err != nil {
-		return nil, err
+	if wireReq.OrderBy != nil {
+		queryParams.Add("order_by", *wireReq.OrderBy)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

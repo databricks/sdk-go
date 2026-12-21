@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.27.0 (2026-12-21)
+
+### API Changes
+* Add `PerformanceTarget_PerformanceTarget_CostOptimized` enum value for [v2.PerformanceTarget_PerformanceTarget](https://pkg.go.dev/github.com/databricks/sdk-go/jobs/v2#PerformanceTarget_PerformanceTarget).
+
 ## Release v0.26.0 (2026-12-17)
 
 ### API Changes

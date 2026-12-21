@@ -8,10 +8,12 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/databricks/databricks-sdk-go/httpclient"
-	"github.com/databricks/databricks-sdk-go/httpclient/fixtures"
 	"github.com/google/go-cmp/cmp"
 )
+
+// azureDevOpsTokenRequestURI is the path and query of the ID token request
+// for the pipeline that defaultEnv describes.
+const azureDevOpsTokenRequestURI = "/myorg/test-team-project-id/_apis/distributedtask/hubs/test-host-type/plans/test-plan-id/jobs/test-job-id/oidctoken?api-version=7.2-preview.1"
 
 // defaultEnv is the default environment variables that must be set to
 // successfully create an Azure DevOps ID token source.
@@ -88,78 +90,92 @@ func TestNewAzureDevOpsIDTokenProvider_IDToken(t *testing.T) {
 	}
 
 	testCases := []struct {
-		desc          string
-		httpTransport http.RoundTripper
-		want          *IDToken
-		wantErr       bool
+		desc     string
+		endpoint testEndpoint
+		want     *IDToken
+		wantErr  string
 	}{
 		{
 			desc: "server error response",
-			httpTransport: fixtures.MappingTransport{
-				"POST /myorg/test-team-project-id/_apis/distributedtask/hubs/test-host-type/plans/test-plan-id/jobs/test-job-id/oidctoken?api-version=7.2-preview.1": {
-					Status: http.StatusInternalServerError,
-					ExpectedHeaders: map[string]string{
-						"Authorization": "Bearer test-access-token",
-						"Accept":        "application/json",
-					},
+			endpoint: testEndpoint{
+				method:     http.MethodPost,
+				requestURI: azureDevOpsTokenRequestURI,
+				status:     http.StatusInternalServerError,
+				wantHeader: map[string]string{
+					"Authorization": "Bearer test-access-token",
+					"Accept":        "application/json",
 				},
 			},
-			wantErr: true,
+			wantErr: "failed to request ID token from Azure DevOps at \"https://dev.azure.com" + azureDevOpsTokenRequestURI + "\": http 500: ",
 		},
 		{
 			desc: "success",
-			httpTransport: fixtures.MappingTransport{
-				"POST /myorg/test-team-project-id/_apis/distributedtask/hubs/test-host-type/plans/test-plan-id/jobs/test-job-id/oidctoken?api-version=7.2-preview.1": {
-					Status: http.StatusOK,
-					ExpectedHeaders: map[string]string{
-						"Authorization": "Bearer test-access-token",
-						"Accept":        "application/json",
-					},
-					Response: `{"oidcToken": "azure-devops-id-token-42"}`,
+			endpoint: testEndpoint{
+				method:     http.MethodPost,
+				requestURI: azureDevOpsTokenRequestURI,
+				status:     http.StatusOK,
+				wantHeader: map[string]string{
+					"Authorization": "Bearer test-access-token",
+					"Accept":        "application/json",
 				},
+				response: `{"oidcToken": "azure-devops-id-token-42"}`,
 			},
 			want: &IDToken{
 				Value: "azure-devops-id-token-42",
 			},
-			wantErr: false,
+		},
+		{
+			desc: "empty response body",
+			endpoint: testEndpoint{
+				method:     http.MethodPost,
+				requestURI: azureDevOpsTokenRequestURI,
+				status:     http.StatusOK,
+				wantHeader: map[string]string{
+					"Authorization": "Bearer test-access-token",
+					"Accept":        "application/json",
+				},
+			},
+			wantErr: "empty OIDC token received from Azure DevOps",
 		},
 		{
 			desc: "empty oidc token in response",
-			httpTransport: fixtures.MappingTransport{
-				"POST /myorg/test-team-project-id/_apis/distributedtask/hubs/test-host-type/plans/test-plan-id/jobs/test-job-id/oidctoken?api-version=7.2-preview.1": {
-					Status: http.StatusOK,
-					ExpectedHeaders: map[string]string{
-						"Authorization": "Bearer test-access-token",
-						"Accept":        "application/json",
-					},
-					Response: `{"oidcToken": ""}`,
+			endpoint: testEndpoint{
+				method:     http.MethodPost,
+				requestURI: azureDevOpsTokenRequestURI,
+				status:     http.StatusOK,
+				wantHeader: map[string]string{
+					"Authorization": "Bearer test-access-token",
+					"Accept":        "application/json",
 				},
+				response: `{"oidcToken": ""}`,
 			},
-			wantErr: true,
+			wantErr: "empty OIDC token received from Azure DevOps",
 		},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
-			client := httpclient.NewApiClient(httpclient.ClientConfig{
-				Transport: tc.httpTransport,
-			})
+			client := &http.Client{Transport: newTestTransport(t, tc.endpoint)}
 
 			TokenProvider, err := NewAzureDevOpsIDTokenProvider(client)
 			if err != nil {
 				t.Fatalf("NewAzureDevOpsIDTokenProvider() failed: %v", err)
 			}
 
-			got, gotErr := TokenProvider.IDToken(context.Background(), "test-audience")
-
-			if tc.wantErr && gotErr == nil {
-				t.Errorf("IDToken(): expected error, got none")
+			token, err := TokenProvider.IDToken(context.Background(), "test-audience")
+			got := struct {
+				Token *IDToken
+				Error string
+			}{Token: token}
+			if err != nil {
+				got.Error = err.Error()
 			}
-			if !tc.wantErr && gotErr != nil {
-				t.Errorf("IDToken(): got error %q, want none", gotErr)
-			}
-			if diff := cmp.Diff(tc.want, got); diff != "" {
-				t.Errorf("IDToken(): mismatch (-want +got):\n%s", diff)
+			want := struct {
+				Token *IDToken
+				Error string
+			}{Token: tc.want, Error: tc.wantErr}
+			if diff := cmp.Diff(want, got); diff != "" {
+				t.Errorf("IDToken() mismatch (-want +got):\n%s", diff)
 			}
 		})
 	}

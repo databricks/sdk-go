@@ -235,11 +235,11 @@ func (c *internalClient) ListJobComplianceForPolicy(ctx context.Context, req Lis
 	}
 	baseURL.Path = "/api/2.0/policies/jobs/list-compliance"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "policy_id", wireReq.PolicyId); err != nil {
-		return nil, err
+	if wireReq.PolicyId != nil {
+		queryParams.Add("policy_id", *wireReq.PolicyId)
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -832,8 +832,8 @@ func (c *internalClient) GetJob(ctx context.Context, req GetJobRequest, opts ...
 	if err := addQueryValue(queryParams, "include_trigger_state", wireReq.IncludeTriggerState); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -913,8 +913,8 @@ func (c *internalClient) GetRun(ctx context.Context, req GetRunRequest, opts ...
 	if err := addQueryValue(queryParams, "include_resolved_values", wireReq.IncludeResolvedValues); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1057,11 +1057,11 @@ func (c *internalClient) ListJobs(ctx context.Context, req ListJobsRequest, opts
 	if err := addQueryValue(queryParams, "expand_tasks", wireReq.ExpandTasks); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "name", wireReq.Name); err != nil {
-		return nil, err
+	if wireReq.Name != nil {
+		queryParams.Add("name", *wireReq.Name)
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1193,8 +1193,8 @@ func (c *internalClient) ListRuns(ctx context.Context, req ListRunsRequest, opts
 	if err := addQueryValue(queryParams, "start_time_to", wireReq.StartTimeTo); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

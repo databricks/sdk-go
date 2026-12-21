@@ -343,8 +343,8 @@ func (c *internalClient) ListSoftwareArtifactVersions(ctx context.Context, req L
 	pb.literal("/versions")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -450,11 +450,11 @@ func (c *internalClient) ListSoftwareArtifacts(ctx context.Context, req ListSoft
 	}
 	baseURL.Path = "/api/2.1/unity-catalog/software-artifacts"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "parent", wireReq.Parent); err != nil {
-		return nil, err
+	if wireReq.Parent != nil {
+		queryParams.Add("parent", *wireReq.Parent)
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err

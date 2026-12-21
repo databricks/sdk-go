@@ -655,9 +655,14 @@ const (
 type PerformanceTarget_PerformanceTarget string
 
 const (
-	PerformanceTarget_PerformanceTarget_Unspecified          PerformanceTarget_PerformanceTarget = ""
+	PerformanceTarget_PerformanceTarget_Unspecified PerformanceTarget_PerformanceTarget = ""
+	// Prioritizes fast compute startup and execution times.
 	PerformanceTarget_PerformanceTarget_PerformanceOptimized PerformanceTarget_PerformanceTarget = "PERFORMANCE_OPTIMIZED"
-	PerformanceTarget_PerformanceTarget_Standard             PerformanceTarget_PerformanceTarget = "STANDARD"
+	// Prioritizes the lowest cost. Startup and execution times are longer and can
+	// vary.
+	PerformanceTarget_PerformanceTarget_CostOptimized PerformanceTarget_PerformanceTarget = "COST_OPTIMIZED"
+	// Starts in a few minutes with standard execution times.
+	PerformanceTarget_PerformanceTarget_Standard PerformanceTarget_PerformanceTarget = "STANDARD"
 )
 
 type PeriodicTriggerConfiguration_TimeUnit string
@@ -4414,7 +4419,8 @@ type Repair struct {
 }
 
 type RepairRunRequest struct {
-	// The job run ID of the run to repair. The run must not be in progress.
+	// The job run ID of the run to repair. The run must be running or terminated;
+	// on a running run, only finished tasks can be repaired.
 	RunId *int64
 	// The ID of the latest repair. This parameter is not required when repairing a
 	// run for the first time, but must be provided on subsequent requests to repair

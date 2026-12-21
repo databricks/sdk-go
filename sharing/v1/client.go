@@ -959,17 +959,17 @@ func (c *internalClient) ListAssetGlobalDistributionStatuses(ctx context.Context
 	pb.literal("/asset-global-distribution-statuses")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "cloud", wireReq.Cloud); err != nil {
-		return nil, err
+	if wireReq.Cloud != nil {
+		queryParams.Add("cloud", *wireReq.Cloud)
 	}
-	if err := addQueryValue(queryParams, "region", wireReq.Region); err != nil {
-		return nil, err
+	if wireReq.Region != nil {
+		queryParams.Add("region", *wireReq.Region)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1043,8 +1043,8 @@ func (c *internalClient) ListFederationPolicies(ctx context.Context, req ListFed
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1164,8 +1164,8 @@ func (c *internalClient) ListProviderShareAssetGlobalDistributionStatuses(ctx co
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1325,8 +1325,8 @@ func (c *internalClient) ListProviderShares(ctx context.Context, req ListProvide
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1434,14 +1434,14 @@ func (c *internalClient) ListProviders(ctx context.Context, req ListProvidersReq
 	}
 	baseURL.Path = "/api/2.1/unity-catalog/providers"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "data_provider_global_metastore_id", wireReq.DataProviderGlobalMetastoreId); err != nil {
-		return nil, err
+	if wireReq.DataProviderGlobalMetastoreId != nil {
+		queryParams.Add("data_provider_global_metastore_id", *wireReq.DataProviderGlobalMetastoreId)
 	}
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1556,8 +1556,8 @@ func (c *internalClient) ListRecipientSharePermissions(ctx context.Context, req 
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1621,17 +1621,17 @@ func (c *internalClient) ListRecipients(ctx context.Context, req ListRecipientsR
 	}
 	baseURL.Path = "/api/2.1/unity-catalog/recipients"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "data_recipient_global_metastore_id", wireReq.DataRecipientGlobalMetastoreId); err != nil {
-		return nil, err
+	if wireReq.DataRecipientGlobalMetastoreId != nil {
+		queryParams.Add("data_recipient_global_metastore_id", *wireReq.DataRecipientGlobalMetastoreId)
 	}
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
-	if err := addQueryValue(queryParams, "parent_recipient_name", wireReq.ParentRecipientName); err != nil {
-		return nil, err
+	if wireReq.ParentRecipientName != nil {
+		queryParams.Add("parent_recipient_name", *wireReq.ParentRecipientName)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1745,8 +1745,8 @@ func (c *internalClient) ListShareGlobalDistributionRegions(ctx context.Context,
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1819,8 +1819,8 @@ func (c *internalClient) ListSharePermissions(ctx context.Context, req ListShare
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1888,8 +1888,8 @@ func (c *internalClient) ListShares(ctx context.Context, req ListSharesRequest, 
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

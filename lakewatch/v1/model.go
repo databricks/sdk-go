@@ -207,12 +207,14 @@ type AutoLoader struct {
 	// Hive-style partition columns to derive from the source file paths. If unset,
 	// no partition columns are derived.
 	OverridePartitionColumns []string `fieldmask:"override_partition_columns"`
-	// Table that stores the raw data before parsers schematize it. Every Auto
-	// Loader datasource writes its raw rows to this table before any parser reads
-	// them. The table must be in the datasource's catalog and schema; an omitted
-	// `catalog_name` or `schema_name` defaults to them. Cannot be changed after
-	// creation. Reads return the value as supplied; the table the data is written
-	// to is reported in `effective_raw_table`.
+	// Table that stores the raw data before parsers schematize it. Lakewatch
+	// manages this table. Do not write to it or alter it. When
+	// `status.ingestion_pipeline` is set, this is the pipeline's streaming table.
+	// Every Auto Loader datasource writes its raw rows to this table before any
+	// parser reads them. The table must be in the datasource's catalog and schema;
+	// an omitted `catalog_name` or `schema_name` defaults to them. Cannot be
+	// changed after creation. Reads return the value as supplied; the table the
+	// data is written to is reported in `effective_raw_table`.
 	RawTable *TableName `fieldmask:"raw_table"`
 	// How to unwrap a transport envelope around the source records before parsing.
 	// Supported only for the JSON and JSONL formats. If unset, each source record
@@ -222,10 +224,7 @@ type AutoLoader struct {
 	// notifications. Set it to discover new files through the queue. If unset, new
 	// files are discovered through the file events of the source's Unity Catalog
 	// external location when it has them configured, and by directory listing
-	// otherwise. A datasource that sets `update_mode` can't set this field; one
-	// that reads content appended to files it has already ingested uses directory
-	// listing, since appends raise no file events. Cannot be changed after
-	// creation.
+	// otherwise. Cannot be changed after creation.
 	QueueUrl *string `fieldmask:"queue_url"`
 	// The table that the raw data is written to: `raw_table` in the datasource's
 	// catalog and schema, under their current Unity Catalog names. Populated on
@@ -667,6 +666,13 @@ type Datasource struct {
 	// least one parser; an Auto Loader datasource with no parsers writes only its
 	// raw table.
 	Parsers []ParserRef `fieldmask:"parsers"`
+	// Event recovery settings, returned exactly as supplied, including an omitted
+	// or empty stanza. The settings in effect are reported in
+	// `effective_event_recovery_queue`.
+	EventRecoveryQueue *EventRecoveryQueue `fieldmask:"event_recovery_queue"`
+	// Whether event recovery is in effect, and the table that retains the records
+	// the datasource cannot parse or match.
+	EffectiveEventRecoveryQueue *EffectiveEventRecoveryQueue `fieldmask:"effective_event_recovery_queue"`
 	// Schedule on which the datasource's ingestion job runs. A datasource cannot be
 	// paused, so a request that sets `schedule.enabled` to `false` is rejected.
 	// Continuous schedules are not supported for Unity Catalog connection
@@ -678,6 +684,20 @@ type Datasource struct {
 	// `default_compute_mode` of the catalog's datasource configuration applies, or
 	// `DS_COMPUTE_PERFORMANCE_OPTIMIZED` if the catalog has none.
 	ComputeMode DatasourceComputeMode `fieldmask:"compute_mode"`
+	// Health check settings for the datasource, returned exactly as supplied. Only
+	// `no_data_check` is available. A value left unset keeps its default, and
+	// `effective_health_checks` reports the settings in effect. A request that
+	// changes `no_data_check` while the no-data check is not available in the
+	// workspace is rejected. When the datasource is managed by Terraform, an apply
+	// whose configuration has no `health_checks` block resets the no-data check to
+	// its defaults, replacing settings made in the UI.
+	HealthChecks *DatasourceHealth `fieldmask:"health_checks"`
+	// The health check settings in effect for the datasource: the settings in
+	// `health_checks`, with the default filled in for each value left unset.
+	// Returned only while the no-data check is available in the workspace, and
+	// omitted otherwise. A check that is off is still returned, with `enabled`
+	// false.
+	EffectiveHealthChecks *DatasourceEffectiveHealthChecks `fieldmask:"effective_health_checks"`
 	// Runtime status of the jobs and pipelines that run this datasource.
 	Status *DatasourceStatus `fieldmask:"status"`
 	// ID of the SQL warehouse that runs the checks Lakewatch performs to validate a
@@ -739,7 +759,7 @@ type DatasourceConfig struct {
 	// resource being unchanged.
 	Etag *string `fieldmask:"etag"`
 	// Default compute mode applied to datasource ingestion jobs when the individual
-	// datasource doesn't override it. v1 `datasources.defaultComputeMode`.
+	// datasource doesn't override it.
 	DefaultComputeMode DatasourceComputeMode `fieldmask:"default_compute_mode"`
 	// Schema name of the registered folder (in this catalog) that a new datasource
 	// is placed in when the request does not specify a schema. Must name a schema
@@ -752,14 +772,70 @@ type DatasourceConfig struct {
 	EffectiveDefaultFolder *string `fieldmask:"effective_default_folder"`
 }
 
+// The health check settings in effect for a datasource..
+type DatasourceEffectiveHealthChecks struct {
+	// The no-data check settings in effect, with defaults filled in for any value
+	// `health_checks.no_data_check` leaves unset.
+	NoDataCheck *DatasourceEffectiveNoDataCheck `fieldmask:"no_data_check"`
+}
+
+// The no-data check settings in effect for the datasource: the requested
+// settings, with the default filled in for each value left unset..
+type DatasourceEffectiveNoDataCheck struct {
+	// Whether the check is on for the datasource. False when the check was turned
+	// off, is off by default for the datasource, or is not supported by it. It
+	// reports the settings in effect, not whether a check is running right now.
+	Enabled *bool `fieldmask:"enabled"`
+	// How long the datasource can go without new data before the check reports it:
+	// the requested `health_checks.no_data_check.threshold`, or 24 hours if none
+	// was requested. Always a whole number of hours.
+	Threshold *types.Duration `fieldmask:"threshold"`
+}
+
+// Health check settings for a datasource. Only the no-data check, configured in
+// `no_data_check`, is available..
+type DatasourceHealth struct {
+	// The requested no-data check settings, returned exactly as supplied. A value
+	// left unset uses the default that `effective_health_checks.no_data_check`
+	// reports.
+	NoDataCheck *DatasourceHealthNoDataCheck `fieldmask:"no_data_check"`
+}
+
+// Settings for the no-data check. The check runs every hour. It raises a
+// critical system error when the datasource has received no new data for longer
+// than `threshold`, and a medium system error when the check cannot run, for
+// example because it cannot read the datasource's tables. Returned exactly as
+// supplied; the settings in effect are reported in
+// `effective_health_checks.no_data_check`..
+type DatasourceHealthNoDataCheck struct {
+	// Whether the check runs. If unset, the datasource keeps its default: on for a
+	// supported datasource created after the check became available in its
+	// workspace, and off otherwise. Setting it to `true` on a datasource the check
+	// does not support is rejected.
+	Enabled *bool `fieldmask:"enabled"`
+	// How long the datasource can go without new data before the check reports it,
+	// measured from the later of the last data received and the datasource's
+	// creation. Must be a whole number of hours from 1 to 720 (30 days), inclusive;
+	// any other value, including one with minutes or seconds, is rejected. If
+	// unset, the threshold is 24 hours. The check reports at its first hourly run
+	// after the threshold passes.
+	Threshold *types.Duration `fieldmask:"threshold"`
+}
+
 // Read-only runtime status of a datasource, with the status of each job and
 // pipeline that runs it..
 type DatasourceStatus struct {
-	// Status of the datasource's ingestion job.
+	// Status of the datasource's ingestion job. It can be a `SYSTEM_MANAGED` Job.
+	// In that case, the datasource's creator and the identity it runs as
+	// (`effective_run_as_principal`) have view-only access, and the default Jobs
+	// list doesn't show it. Lakewatch can replace this Job, so its `job_id` can
+	// change.
 	IngestionJob *ResourceStatus `fieldmask:"ingestion_job"`
-	// Status of the managed ingestion pipeline. Populated only when
-	// `unity_catalog_connection` is set, with `pipeline_id` identifying the
-	// pipeline.
+	// Recorded status of the pipeline that runs the datasource, set once that
+	// pipeline exists. `pipeline_id` identifies it, and `lifecycle_state` and
+	// `run_state` report its state. `run_state` can be the state of the Job run
+	// that starts the pipeline, so it can be `FAILED` for a run that failed before
+	// any pipeline update started.
 	IngestionPipeline *ResourceStatus `fieldmask:"ingestion_pipeline"`
 }
 
@@ -786,6 +862,23 @@ type DeleteParserVersionRequest struct {
 type DeleteRuleRequest struct {
 	// Resource name of the rule to delete. Format: `rules/{rule_id}`.
 	Name *string
+}
+
+// Event recovery settings currently in effect for a datasource..
+type EffectiveEventRecoveryQueue struct {
+	// Whether event recovery is in effect for the datasource. False when event
+	// recovery is turned off or off by default for the datasource, or when the
+	// datasource does not support it. True for a datasource with no parsers even
+	// when it retains nothing, as described for `EventRecoveryQueue.enabled`.
+	Enabled *bool `fieldmask:"enabled"`
+	// Recovery table, assigned when event recovery is first enabled. The table and
+	// its records are retained when event recovery is disabled or the datasource is
+	// deleted. Turning event recovery on again writes to this table while the
+	// datasource stays in the same schema. Renaming the datasource does not change
+	// this table's name. Get, create and update report its catalog and schema under
+	// their current names, so they follow renames of the datasource's catalog and
+	// schema; list reports the names stored when the table was assigned.
+	Table *TableName `fieldmask:"table"`
 }
 
 // Unwraps a transport envelope from the source data so that each contained
@@ -826,6 +919,25 @@ type envelopeKindFieldMaskMetadata struct {
 	*Envelope_Kind_JsonArray
 	*Envelope_Kind_CloudWatchLogs
 	*Envelope_Kind_Cribl
+}
+
+// Settings for event recovery, which keeps the records a datasource reads but
+// cannot parse or match in a recovery table, where they can be queried and
+// recovered. The other records continue to their usual tables. Event recovery
+// retains records that no parser matched. On an Auto Loader datasource it also
+// retains malformed records in the JSON, JSONL, CSV and XML formats, and source
+// records that the configured `envelope` could not unwrap..
+type EventRecoveryQueue struct {
+	// Whether event recovery retains the records the datasource cannot parse or
+	// match. On create, an omitted value defaults to enabled for a datasource that
+	// supports event recovery, and to disabled otherwise. On update, clearing this
+	// value leaves the saved setting unchanged. A change takes effect on the next
+	// ingestion run. Turning event recovery on for a datasource that does not
+	// support it is rejected. With no parsers, only an Auto Loader datasource in
+	// the JSON, JSONL, CSV or XML format retains records: its malformed records and
+	// the records that could not be unwrapped. Any other datasource with no parsers
+	// retains nothing.
+	Enabled *bool `fieldmask:"enabled"`
 }
 
 // Uses an existing Unity Catalog Delta table or view as the datasource's
@@ -1339,21 +1451,20 @@ type Principal struct {
 
 // Read-only runtime status of one job or pipeline backing a resource.
 //
-// Shared across resources: a Rule's single job, a Datasource's main / health /
-// historical-ingestion jobs, and a Datasource's ingestion pipeline (the
-// `pipeline_id` field is set only for the pipeline). For a datasource's
-// historical ingestion, the shard count is simply the number of
-// `historical_job_statuses` entries — there is no separate count field.
+// Shared across resources: a Rule's job or pipeline, a Datasource's ingestion
+// job, health-check job or ingestion pipeline, and a data model's pipeline and
+// the job that runs it.
 //
-// Two orthogonal axes are modeled separately (v1 conflated them into a single
-// `jobStatus` enum): `lifecycle` (is it configured / does it still exist) and
-// `run_state` (what the most recent or in-flight run did).
+// Two orthogonal axes are modeled separately: `lifecycle_state` (is it
+// configured / does it still exist) and `run_state` (what the most recent or
+// in-flight run did).
 //
 // Every field that holds a `ResourceStatus` is OUTPUT_ONLY at its use site
-// (Datasource ingest/health/historical/pipeline statuses, Rule status), so the
-// inner fields don't repeat the annotation..
+// (Datasource, Rule and data model statuses), so the inner fields don't repeat
+// the annotation..
 type ResourceStatus struct {
-	// Databricks Jobs API job ID. Unset for a pure ingestion pipeline.
+	// ID of the Databricks Job behind this status. When `pipeline_id` is also set,
+	// this is the Job that starts the pipeline.
 	JobId *string `fieldmask:"job_id"`
 	// Scheduling lifecycle of the resource's underlying job/pipeline: whether it is
 	// unscheduled, scheduled, stopped, or deleted. Distinct from `run_state`, which
@@ -1369,8 +1480,7 @@ type ResourceStatus struct {
 	// When the most recent run completed. Pairs with `run_state = SUCCEEDED`.
 	LastCompleteTime     *types.Time `fieldmask:"last_complete_time"`
 	LastStatusChangeTime *types.Time `fieldmask:"last_status_change_time"`
-	// DLT ingestion-pipeline ID. Set only when this status represents the
-	// datasource's ingestion pipeline (unset for job statuses).
+	// ID of the pipeline behind this status. Unset when only a Job backs it.
 	PipelineId *string `fieldmask:"pipeline_id"`
 }
 
@@ -1765,8 +1875,17 @@ type Schedule_Timing_Continuous struct {
 func (*Schedule_Timing_Continuous) isSchedule_Timing() {}
 
 // Schedule_Timing_FileArrival selects FileArrival for Schedule.Timing.
-// Run when new files arrive at the datasource's location. Only datasource
-// schedules accept this timing.
+// Run when new files arrive at the datasource's location. Only Auto Loader
+// datasource schedules accept this timing. The source must be a Unity Catalog
+// volume or external location. The request is rejected when Lakewatch finds
+// file events unavailable on that external location. A successful request
+// doesn't prove that file events are delivered. It cannot be combined with
+// `autoloader.queue_url` or `autoloader.aws_secret_scope`. If file events stop
+// working later, the Jobs file arrival trigger lists the folder to decide when
+// to start a run, and Lakewatch raises an alert on the datasource. Exceeding
+// the folder's listing limit fails the check, so no run starts until a check
+// succeeds. Auto Loader keeps discovering files as it did when the datasource
+// was saved, so a run that reads file events can fail until they work again.
 type Schedule_Timing_FileArrival struct {
 	FileArrival FileArrivalSchedule `fieldmask:"file_arrival"`
 }
@@ -1937,7 +2056,10 @@ type UpdateRuleRequest struct {
 
 type WebhookExportConfig struct {
 	// Webhook destination the server POSTs payloads to, in plaintext. Userinfo
-	// (`user:password@`) is sent as HTTP Basic auth.
+	// (`user:password@`) is sent as HTTP Basic auth, but anyone who can read this
+	// config sees it: prefer `basic_auth_uc_secret`. Userinfo is refused when
+	// `basic_auth_uc_secret` is set, and may be refused in a workspace that no
+	// longer accepts it.
 	Url *string `fieldmask:"url"`
 	// Whether a later change to an already-exported alert is delivered too, as a
 	// second `lakewatch.alert.updated` event to the same webhook URL (a close is

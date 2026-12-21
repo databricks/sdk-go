@@ -3,9 +3,8 @@ package oidc
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"os"
-
-	"github.com/databricks/databricks-sdk-go/httpclient"
 )
 
 var (
@@ -20,7 +19,12 @@ var (
 // IDToken from an Azure DevOps environment.
 //
 // This IDTokenProvider is only valid when running in Azure DevOps Pipelines.
-func NewAzureDevOpsIDTokenProvider(client *httpclient.ApiClient) (IDTokenProvider, error) {
+//
+// Requests retry HTTP 429 and 504 responses and transient network errors for
+// up to five minutes, subject to the context. Each attempt is limited to 60
+// seconds when client is nil or its Timeout is 0. A nil client sends with Go's
+// default transport. client isn't modified.
+func NewAzureDevOpsIDTokenProvider(client *http.Client) (IDTokenProvider, error) {
 	ts := &azureDevOpsIDTokenProvider{Client: client}
 
 	// Environment variable SYSTEM_ACCESSTOKEN is treated differently from
@@ -64,7 +68,7 @@ func setFromAzureDevOpsEnv(s *string, envVar string) error {
 
 // azureDevOpsIDTokenProvider retrieves JWT Tokens from Azure DevOps Pipelines.
 type azureDevOpsIDTokenProvider struct {
-	Client                      *httpclient.ApiClient
+	Client                      *http.Client
 	AccessToken                 string
 	TeamFoundationCollectionURI string
 	PlanID                      string
@@ -88,21 +92,24 @@ func (a *azureDevOpsIDTokenProvider) IDToken(ctx context.Context, audience strin
 		a.JobID,
 	)
 
-	// Azure DevOps returns {"oidcToken":"***"}, not {"value":"***"}.
-	var azureResp struct {
-		OIDCToken string `json:"oidcToken"`
-	}
-
-	err := a.Client.Do(ctx, "POST", requestUrl,
-		httpclient.WithRequestHeader("Authorization", fmt.Sprintf("Bearer %s", a.AccessToken)),
-		httpclient.WithResponseUnmarshal(&azureResp),
-	)
+	oidcToken, err := a.fetchOIDCToken(ctx, requestUrl)
 	if err != nil {
-		return nil, fmt.Errorf("failed to request ID token from Azure DevOps: %w", err)
+		return nil, fmt.Errorf("failed to request ID token from Azure DevOps at %q: %w", requestUrl, err)
 	}
-	if azureResp.OIDCToken == "" {
+	if oidcToken == "" {
 		return nil, fmt.Errorf("empty OIDC token received from Azure DevOps")
 	}
 
-	return &IDToken{Value: azureResp.OIDCToken}, nil
+	return &IDToken{Value: oidcToken}, nil
+}
+
+// fetchOIDCToken sends the ID token request and returns its token.
+func (a *azureDevOpsIDTokenProvider) fetchOIDCToken(ctx context.Context, requestURL string) (string, error) {
+	var response struct {
+		OIDCToken string `json:"oidcToken"`
+	}
+	if err := requestIDToken(ctx, a.Client, http.MethodPost, requestURL, a.AccessToken, &response); err != nil {
+		return "", err
+	}
+	return response.OIDCToken, nil
 }

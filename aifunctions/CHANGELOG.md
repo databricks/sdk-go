@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.18.0 (2026-12-21)
+
+### API Changes
+* [Breaking] Remove `BatchStatus_Finalizing` enum value for [v1.BatchStatus](https://pkg.go.dev/github.com/databricks/sdk-go/aifunctions/v1#BatchStatus).
+
 ## Release v0.17.0 (2026-12-17)
 
 ## Release v0.16.0 (2026-12-16)

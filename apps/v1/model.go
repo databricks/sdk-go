@@ -432,6 +432,19 @@ const (
 	ErrorCode_ProviderShareNotAccessible ErrorCode = "PROVIDER_SHARE_NOT_ACCESSIBLE"
 )
 
+// The category of a scan finding.
+type ScanFindingCategory string
+
+const (
+	ScanFindingCategory_Unspecified ScanFindingCategory = ""
+	// Static analysis of the app's source code.
+	ScanFindingCategory_ScanFindingCategoryCodeAnalysis ScanFindingCategory = "SCAN_FINDING_CATEGORY_CODE_ANALYSIS"
+	// Hardcoded credentials such as tokens and keys.
+	ScanFindingCategory_ScanFindingCategorySecrets ScanFindingCategory = "SCAN_FINDING_CATEGORY_SECRETS"
+	// Known-vulnerable package versions in the app's lockfiles.
+	ScanFindingCategory_ScanFindingCategoryDependencies ScanFindingCategory = "SCAN_FINDING_CATEGORY_DEPENDENCIES"
+)
+
 // The scanner that produced a finding.
 type ScanFindingScannerType string
 
@@ -934,6 +947,18 @@ type AppDeployment struct {
 	// Whether `scan_omitted_findings_count` is a lower bound rather than an exact
 	// count, because the scanner itself stopped counting.
 	ScanOmittedCountIsLowerBound *bool `fieldmask:"scan_omitted_count_is_lower_bound"`
+	// The total number of findings the scan found suppressed inline in the app's
+	// source code, counted before the per-deployment findings cap. It can exceed
+	// the number of listed findings with `suppressed_in_source` set. Unset when
+	// suppressed findings aren't reported for the workspace.
+	ScanSuppressedFindingsCount *int `fieldmask:"scan_suppressed_findings_count"`
+	// Whether the scan ran where app code could not tamper with its results: false
+	// when the scan ran in the app's own environment (a classic app's pod), true in
+	// the secure sandbox.
+	ScanIntegrityProtected *bool `fieldmask:"scan_integrity_protected"`
+	// When the vulnerability database the dependency scan used was built. Unset
+	// when the scan did not use one.
+	ScanVulnerabilityDbUpdateTime *types.Time `fieldmask:"scan_vulnerability_db_update_time"`
 }
 
 type AppDeploymentArtifacts struct {
@@ -971,6 +996,31 @@ type AppDeploymentScanFinding struct {
 	// Deprecated: use `category`. Set to `SCAN_FINDING_SCANNER_TYPE_SEMGREP` only
 	// for code-analysis findings; unset for other categories.
 	ScannerType ScanFindingScannerType `fieldmask:"scanner_type"`
+	// Whether the app's source code suppresses this finding inline, for example
+	// with a `# noscan` or `# nosemgrep` comment. When suppressed findings are
+	// reported for the workspace, they're listed with this set so that the
+	// suppression is visible, and their `status` can still be updated like any
+	// other finding. Otherwise they aren't listed.
+	SuppressedInSource *bool `fieldmask:"suppressed_in_source"`
+	// Other IDs of the same vulnerability (for example, the GHSA for a CVE). Set
+	// only for dependency findings.
+	Aliases []string `fieldmask:"aliases"`
+	// The package URL of the vulnerable package. Set only for dependency findings.
+	Purl *string `fieldmask:"purl"`
+	// The version of the package the app locks. Set only for dependency findings.
+	InstalledVersion *string `fieldmask:"installed_version"`
+	// The first version that fixes the vulnerability, when one is known. Set only
+	// for dependency findings.
+	FixedVersion *string `fieldmask:"fixed_version"`
+	// The CVSS base score, from 0 to 10. Set only for dependency findings with a
+	// known score.
+	CvssScore *float64 `fieldmask:"cvss_score"`
+	// The CVSS base vector the score was computed from, for example
+	// `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`. Set only for dependency
+	// findings.
+	CvssVector *string `fieldmask:"cvss_vector"`
+	// The category of the finding. Unset when the category is not recognized.
+	Category ScanFindingCategory `fieldmask:"category"`
 }
 
 type AppDeploymentStatus struct {

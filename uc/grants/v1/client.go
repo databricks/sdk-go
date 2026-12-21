@@ -117,14 +117,14 @@ func (c *internalClient) GetEffectivePermissions(ctx context.Context, req GetEff
 	}
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "principal", wireReq.Principal); err != nil {
-		return nil, err
+	if wireReq.Principal != nil {
+		queryParams.Add("principal", *wireReq.Principal)
 	}
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -206,14 +206,14 @@ func (c *internalClient) GetPermissions(ctx context.Context, req GetPermissionsR
 	}
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "principal", wireReq.Principal); err != nil {
-		return nil, err
+	if wireReq.Principal != nil {
+		queryParams.Add("principal", *wireReq.Principal)
 	}
 	if err := addQueryValue(queryParams, "max_results", wireReq.MaxResults); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -287,14 +287,14 @@ func (c *internalClient) ListEffectivePrivilegeAssignments(ctx context.Context, 
 	pb.singleSegment(*req.FullName)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "principal", wireReq.Principal); err != nil {
-		return nil, err
+	if wireReq.Principal != nil {
+		queryParams.Add("principal", *wireReq.Principal)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -409,14 +409,14 @@ func (c *internalClient) ListPrivilegeAssignments(ctx context.Context, req ListP
 	pb.singleSegment(*req.FullName)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "principal", wireReq.Principal); err != nil {
-		return nil, err
+	if wireReq.Principal != nil {
+		queryParams.Add("principal", *wireReq.Principal)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

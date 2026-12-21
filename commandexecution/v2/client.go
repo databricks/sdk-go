@@ -714,14 +714,14 @@ func (c *internalClient) GetCommandStatus(ctx context.Context, req GetCommandSta
 	}
 	baseURL.Path = "/api/1.2/commands/status"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "clusterId", wireReq.ClusterId); err != nil {
-		return nil, err
+	if wireReq.ClusterId != nil {
+		queryParams.Add("clusterId", *wireReq.ClusterId)
 	}
-	if err := addQueryValue(queryParams, "contextId", wireReq.ContextId); err != nil {
-		return nil, err
+	if wireReq.ContextId != nil {
+		queryParams.Add("contextId", *wireReq.ContextId)
 	}
-	if err := addQueryValue(queryParams, "commandId", wireReq.CommandId); err != nil {
-		return nil, err
+	if wireReq.CommandId != nil {
+		queryParams.Add("commandId", *wireReq.CommandId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -787,11 +787,11 @@ func (c *internalClient) GetContextStatus(ctx context.Context, req GetContextSta
 	}
 	baseURL.Path = "/api/1.2/contexts/status"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "clusterId", wireReq.ClusterId); err != nil {
-		return nil, err
+	if wireReq.ClusterId != nil {
+		queryParams.Add("clusterId", *wireReq.ClusterId)
 	}
-	if err := addQueryValue(queryParams, "contextId", wireReq.ContextId); err != nil {
-		return nil, err
+	if wireReq.ContextId != nil {
+		queryParams.Add("contextId", *wireReq.ContextId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

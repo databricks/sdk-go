@@ -55,11 +55,11 @@ func int64FromWire(v *wireInt64) (*int64, error) {
 }
 
 type assetGlobalDistributionStatusWire struct {
-	SharedAs            *string                      `json:"shared_as,omitempty"`
-	LastReplicatedTime  *types.Time                  `json:"last_replicated_time,omitempty"`
-	ReplicaTableVersion *wireInt64                   `json:"replica_table_version,omitempty"`
-	DataObjectType      *string                      `json:"data_object_type,omitempty"`
-	State               AssetGlobalDistributionState `json:"state,omitempty"`
+	SharedAs            *string                             `json:"shared_as,omitempty"`
+	LastReplicatedTime  *types.Time                         `json:"last_replicated_time,omitempty"`
+	ReplicaTableVersion *wireInt64                          `json:"replica_table_version,omitempty"`
+	DataObjectType      *string                             `json:"data_object_type,omitempty"`
+	State               AssetGlobalDistributionStatus_State `json:"state,omitempty"`
 }
 
 func assetGlobalDistributionStatusToWire(v *AssetGlobalDistributionStatus) (*assetGlobalDistributionStatusWire, error) {
@@ -3621,10 +3621,10 @@ func (v *ProviderShare) UnmarshalJSON(data []byte) error {
 }
 
 type providerShareAssetGlobalDistributionStatusWire struct {
-	SharedAs           *string                      `json:"shared_as,omitempty"`
-	LastReplicatedTime *types.Time                  `json:"last_replicated_time,omitempty"`
-	DataObjectType     *string                      `json:"data_object_type,omitempty"`
-	State              AssetGlobalDistributionState `json:"state,omitempty"`
+	SharedAs           *string                             `json:"shared_as,omitempty"`
+	LastReplicatedTime *types.Time                         `json:"last_replicated_time,omitempty"`
+	DataObjectType     *string                             `json:"data_object_type,omitempty"`
+	State              AssetGlobalDistributionStatus_State `json:"state,omitempty"`
 }
 
 func providerShareAssetGlobalDistributionStatusToWire(v *ProviderShareAssetGlobalDistributionStatus) (*providerShareAssetGlobalDistributionStatusWire, error) {

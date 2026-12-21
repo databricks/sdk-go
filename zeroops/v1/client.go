@@ -109,8 +109,8 @@ func (c *internalClient) CreateZeroOpsAgent(ctx context.Context, req CreateZeroO
 	}
 	baseURL.Path = "/api/zero-ops/v1/agents"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "zero_ops_agent_id", wireReq.ZeroOpsAgentId); err != nil {
-		return nil, err
+	if wireReq.ZeroOpsAgentId != nil {
+		queryParams.Add("zero_ops_agent_id", *wireReq.ZeroOpsAgentId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -362,8 +362,8 @@ func (c *internalClient) ListZeroOpsAgents(ctx context.Context, req ListZeroOpsA
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

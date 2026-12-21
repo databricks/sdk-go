@@ -101,11 +101,11 @@ func (c *internalClient) CreateDashboard(ctx context.Context, req CreateDashboar
 	}
 	baseURL.Path = "/api/2.0/lakeview/dashboards"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "dataset_catalog", wireReq.DatasetCatalog); err != nil {
-		return nil, err
+	if wireReq.DatasetCatalog != nil {
+		queryParams.Add("dataset_catalog", *wireReq.DatasetCatalog)
 	}
-	if err := addQueryValue(queryParams, "dataset_schema", wireReq.DatasetSchema); err != nil {
-		return nil, err
+	if wireReq.DatasetSchema != nil {
+		queryParams.Add("dataset_schema", *wireReq.DatasetSchema)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -358,8 +358,8 @@ func (c *internalClient) DeleteSchedule(ctx context.Context, req DeleteScheduleR
 	pb.singleSegment(*req.ScheduleId)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "etag", wireReq.Etag); err != nil {
-		return err
+	if wireReq.Etag != nil {
+		queryParams.Add("etag", *wireReq.Etag)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -439,8 +439,8 @@ func (c *internalClient) DeleteSubscription(ctx context.Context, req DeleteSubsc
 	pb.singleSegment(*req.SubscriptionId)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "etag", wireReq.Etag); err != nil {
-		return err
+	if wireReq.Etag != nil {
+		queryParams.Add("etag", *wireReq.Etag)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -645,11 +645,14 @@ func (c *internalClient) GetPublishedDashboardTokenInfo(ctx context.Context, req
 	pb.literal("/published/tokeninfo")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "external_value", wireReq.ExternalValue); err != nil {
-		return nil, err
+	if wireReq.ExternalValue != nil {
+		queryParams.Add("external_value", *wireReq.ExternalValue)
 	}
-	if err := addQueryValue(queryParams, "external_viewer_id", wireReq.ExternalViewerId); err != nil {
-		return nil, err
+	if wireReq.ExternalViewerId != nil {
+		queryParams.Add("external_viewer_id", *wireReq.ExternalViewerId)
+	}
+	for _, value := range wireReq.ServingEndpointIds {
+		queryParams.Add("serving_endpoint_ids", value)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -870,8 +873,8 @@ func (c *internalClient) ListDashboards(ctx context.Context, req ListDashboardsR
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "show_trashed", wireReq.ShowTrashed); err != nil {
 		return nil, err
@@ -1000,8 +1003,8 @@ func (c *internalClient) ListSchedules(ctx context.Context, req ListSchedulesReq
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1127,8 +1130,8 @@ func (c *internalClient) ListSubscriptions(ctx context.Context, req ListSubscrip
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1579,11 +1582,11 @@ func (c *internalClient) UpdateDashboard(ctx context.Context, req UpdateDashboar
 	}
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "dataset_catalog", wireReq.DatasetCatalog); err != nil {
-		return nil, err
+	if wireReq.DatasetCatalog != nil {
+		queryParams.Add("dataset_catalog", *wireReq.DatasetCatalog)
 	}
-	if err := addQueryValue(queryParams, "dataset_schema", wireReq.DatasetSchema); err != nil {
-		return nil, err
+	if wireReq.DatasetSchema != nil {
+		queryParams.Add("dataset_schema", *wireReq.DatasetSchema)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

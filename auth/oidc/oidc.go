@@ -6,7 +6,12 @@ package oidc
 import (
 	"context"
 	"fmt"
+	"io"
+	"net/http"
 	"os"
+	"time"
+
+	"github.com/databricks/sdk-go/core/apierr"
 )
 
 // IDToken represents an OIDC ID token that can be exchanged for a Databricks
@@ -68,4 +73,90 @@ func NewFileTokenProvider(path string) IDTokenProvider {
 		}
 		return &IDToken{Value: string(t)}, nil
 	})
+}
+
+// defaultIDTokenRequestTimeout bounds an ID token request, its response body
+// included, when the caller sets no timeout, so that a stalled endpoint can't
+// block token acquisition, and the lock of a cached token provider, for good.
+const defaultIDTokenRequestTimeout = 60 * time.Second
+
+// idTokenHTTPClient returns the client that sends an ID token request: a
+// client with [defaultIDTokenRequestTimeout] when client is nil, a copy of
+// client with that timeout when client has none, and client itself otherwise.
+// client is never modified, since the caller may share it.
+func idTokenHTTPClient(client *http.Client) *http.Client {
+	if client == nil {
+		return &http.Client{Timeout: defaultIDTokenRequestTimeout}
+	}
+	if client.Timeout != 0 {
+		return client
+	}
+	withTimeout := *client
+	withTimeout.Timeout = defaultIDTokenRequestTimeout
+	return &withTimeout
+}
+
+// Bound memory consumed by oversized error response bodies.
+const maxErrorBodyBytes = 4096
+
+// responseError is a non-2xx response to an ID token request. Its message
+// holds the status and the body, which [apierr.APIError.Error] leaves out when
+// the body isn't a Databricks error, such as a GitHub or Azure DevOps error. It
+// wraps the [apierr.APIError] so that retriers can classify the status.
+type responseError struct {
+	statusCode int
+	body       []byte
+
+	// readErr is the error that stopped reading the body, if any. The body
+	// then holds only what was read before it.
+	readErr error
+
+	// apiErr is nil for a 3xx status, which [apierr.FromHTTP] doesn't treat
+	// as an error.
+	apiErr *apierr.APIError
+}
+
+// newResponseError reads the error response resp. A body that can't be read
+// in full still gives an error with the status, which retriers classify on.
+func newResponseError(ctx context.Context, resp *http.Response) *responseError {
+	body, readErr := io.ReadAll(io.LimitReader(resp.Body, maxErrorBodyBytes))
+	if ctx.Err() != nil {
+		readErr = ctx.Err()
+	}
+	in := apierr.HTTPInput{
+		Request:    resp.Request,
+		StatusCode: resp.StatusCode,
+		Header:     resp.Header,
+	}
+	// A read error may leave an incomplete body that isn't valid to parse.
+	if readErr == nil {
+		in.Body = body
+	}
+	return &responseError{
+		statusCode: resp.StatusCode,
+		body:       body,
+		readErr:    readErr,
+		apiErr:     apierr.FromHTTP(in),
+	}
+}
+
+func (e *responseError) Error() string {
+	if e.readErr != nil {
+		return fmt.Sprintf("http %d: reading response body: %v", e.statusCode, e.readErr)
+	}
+	return fmt.Sprintf("http %d: %s", e.statusCode, e.body)
+}
+
+// Unwrap returns the [apierr.APIError], for retriers, and the error that
+// stopped reading the body, so that callers can tell a canceled context or a
+// passed deadline.
+func (e *responseError) Unwrap() []error {
+	var errs []error
+	if e.apiErr != nil {
+		errs = append(errs, e.apiErr)
+	}
+	if e.readErr != nil {
+		errs = append(errs, e.readErr)
+	}
+	return errs
 }

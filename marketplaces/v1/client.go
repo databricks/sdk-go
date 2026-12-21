@@ -97,8 +97,8 @@ func (c *internalClient) BatchGetListings(ctx context.Context, req BatchGetListi
 	}
 	baseURL.Path = "/api/2.1/marketplace-consumer/listings:batchGet"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "ids", wireReq.Ids); err != nil {
-		return nil, err
+	for _, value := range wireReq.Ids {
+		queryParams.Add("ids", value)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -161,8 +161,8 @@ func (c *internalClient) BatchGetProviders(ctx context.Context, req BatchGetProv
 	}
 	baseURL.Path = "/api/2.1/marketplace-consumer/providers:batchGet"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "ids", wireReq.Ids); err != nil {
-		return nil, err
+	for _, value := range wireReq.Ids {
+		queryParams.Add("ids", value)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -306,8 +306,8 @@ func (c *internalClient) GetInstallationDetails(ctx context.Context, req GetInst
 	pb.literal("/installations")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -420,8 +420,8 @@ func (c *internalClient) GetListingContent(ctx context.Context, req GetListingCo
 	pb.literal("/content")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -792,8 +792,8 @@ func (c *internalClient) ListInstallations(ctx context.Context, req ListInstalla
 	}
 	baseURL.Path = "/api/2.1/marketplace-consumer/installations"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -910,8 +910,8 @@ func (c *internalClient) ListListingFulfillments(ctx context.Context, req ListLi
 	pb.literal("/fulfillments")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -1017,8 +1017,8 @@ func (c *internalClient) ListPersonalizationRequestsForConsumer(ctx context.Cont
 	}
 	baseURL.Path = "/api/2.1/marketplace-consumer/personalization-requests"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -1125,8 +1125,8 @@ func (c *internalClient) ListPublishedListingsForConsumer(ctx context.Context, r
 	}
 	baseURL.Path = "/api/2.1/marketplace-consumer/listings"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -1137,8 +1137,15 @@ func (c *internalClient) ListPublishedListingsForConsumer(ctx context.Context, r
 	if err := addQueryValue(queryParams, "categories", wireReq.Categories); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "tags", wireReq.Tags); err != nil {
-		return nil, err
+	if wireReq.Tags != nil {
+		if wireReq.Tags.TagName != "" {
+			if err := addQueryValue(queryParams, "tags.tag_name", wireReq.Tags.TagName); err != nil {
+				return nil, err
+			}
+		}
+		for _, value := range wireReq.Tags.TagValues {
+			queryParams.Add("tags.tag_values", value)
+		}
 	}
 	if err := addQueryValue(queryParams, "is_free", wireReq.IsFree); err != nil {
 		return nil, err
@@ -1149,8 +1156,8 @@ func (c *internalClient) ListPublishedListingsForConsumer(ctx context.Context, r
 	if err := addQueryValue(queryParams, "is_staff_pick", wireReq.IsStaffPick); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "provider_ids", wireReq.ProviderIds); err != nil {
-		return nil, err
+	for _, value := range wireReq.ProviderIds {
+		queryParams.Add("provider_ids", value)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1254,8 +1261,8 @@ func (c *internalClient) ListPublishedProvidersForConsumer(ctx context.Context, 
 	}
 	baseURL.Path = "/api/2.1/marketplace-consumer/providers"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -1366,8 +1373,8 @@ func (c *internalClient) SearchPublishedListingsForConsumer(ctx context.Context,
 	}
 	baseURL.Path = "/api/2.1/marketplace-consumer/search-listings"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "query", wireReq.Query); err != nil {
-		return nil, err
+	if wireReq.Query != nil {
+		queryParams.Add("query", *wireReq.Query)
 	}
 	if err := addQueryValue(queryParams, "is_free", wireReq.IsFree); err != nil {
 		return nil, err
@@ -1375,8 +1382,8 @@ func (c *internalClient) SearchPublishedListingsForConsumer(ctx context.Context,
 	if err := addQueryValue(queryParams, "is_private_exchange", wireReq.IsPrivateExchange); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "provider_ids", wireReq.ProviderIds); err != nil {
-		return nil, err
+	for _, value := range wireReq.ProviderIds {
+		queryParams.Add("provider_ids", value)
 	}
 	if err := addQueryValue(queryParams, "categories", wireReq.Categories); err != nil {
 		return nil, err
@@ -1384,8 +1391,8 @@ func (c *internalClient) SearchPublishedListingsForConsumer(ctx context.Context,
 	if err := addQueryValue(queryParams, "assets", wireReq.Assets); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -2634,8 +2641,8 @@ func (c *internalClient) GetPersonalizationRequestsForProvider(ctx context.Conte
 	}
 	baseURL.Path = "/api/2.0/marketplace-provider/personalization-requests"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -2803,11 +2810,11 @@ func (c *internalClient) ListExchangeFilters(ctx context.Context, req ListExchan
 	}
 	baseURL.Path = "/api/2.0/marketplace-exchange/filters"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "exchange_id", wireReq.ExchangeId); err != nil {
-		return nil, err
+	if wireReq.ExchangeId != nil {
+		queryParams.Add("exchange_id", *wireReq.ExchangeId)
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -2913,8 +2920,8 @@ func (c *internalClient) ListExchanges(ctx context.Context, req ListExchangesReq
 	}
 	baseURL.Path = "/api/2.0/marketplace-exchange/exchanges"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -3020,11 +3027,11 @@ func (c *internalClient) ListExchangesForListing(ctx context.Context, req ListEx
 	}
 	baseURL.Path = "/api/2.0/marketplace-exchange/exchanges-for-listing"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "listing_id", wireReq.ListingId); err != nil {
-		return nil, err
+	if wireReq.ListingId != nil {
+		queryParams.Add("listing_id", *wireReq.ListingId)
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -3130,11 +3137,18 @@ func (c *internalClient) ListFiles(ctx context.Context, req ListFilesRequest, op
 	}
 	baseURL.Path = "/api/2.0/marketplace-provider/files"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "file_parent", wireReq.FileParent); err != nil {
-		return nil, err
+	if wireReq.FileParent != nil {
+		if wireReq.FileParent.ParentId != nil {
+			queryParams.Add("file_parent.parent_id", *wireReq.FileParent.ParentId)
+		}
+		if wireReq.FileParent.FileParentType != "" {
+			if err := addQueryValue(queryParams, "file_parent.file_parent_type", wireReq.FileParent.FileParentType); err != nil {
+				return nil, err
+			}
+		}
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -3240,8 +3254,8 @@ func (c *internalClient) ListListings(ctx context.Context, req ListListingsReque
 	}
 	baseURL.Path = "/api/2.0/marketplace-provider/listings"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -3347,11 +3361,11 @@ func (c *internalClient) ListListingsForExchange(ctx context.Context, req ListLi
 	}
 	baseURL.Path = "/api/2.0/marketplace-exchange/listings-for-exchange"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "exchange_id", wireReq.ExchangeId); err != nil {
-		return nil, err
+	if wireReq.ExchangeId != nil {
+		queryParams.Add("exchange_id", *wireReq.ExchangeId)
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -3514,8 +3528,8 @@ func (c *internalClient) ListProviders(ctx context.Context, req ListProvidersReq
 	}
 	baseURL.Path = "/api/2.0/marketplace-provider/providers"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err

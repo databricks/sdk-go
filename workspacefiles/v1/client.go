@@ -164,8 +164,8 @@ func (c *internalClient) Export(ctx context.Context, req ExportRequest, opts ...
 	}
 	baseURL.Path = "/api/2.0/workspace/export"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "path", wireReq.Path); err != nil {
-		return nil, err
+	if wireReq.Path != nil {
+		queryParams.Add("path", *wireReq.Path)
 	}
 	if wireReq.Format != "" {
 		if err := addQueryValue(queryParams, "format", wireReq.Format); err != nil {
@@ -236,8 +236,8 @@ func (c *internalClient) GetStatus(ctx context.Context, req GetStatusRequest, op
 	}
 	baseURL.Path = "/api/2.0/workspace/get-status"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "path", wireReq.Path); err != nil {
-		return nil, err
+	if wireReq.Path != nil {
+		queryParams.Add("path", *wireReq.Path)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -366,8 +366,8 @@ func (c *internalClient) List(ctx context.Context, req ListRequest, opts ...call
 	}
 	baseURL.Path = "/api/2.0/workspace/list"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "path", wireReq.Path); err != nil {
-		return nil, err
+	if wireReq.Path != nil {
+		queryParams.Add("path", *wireReq.Path)
 	}
 	if err := addQueryValue(queryParams, "notebooks_modified_after", wireReq.NotebooksModifiedAfter); err != nil {
 		return nil, err

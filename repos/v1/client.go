@@ -291,11 +291,11 @@ func (c *internalClient) ListRepos(ctx context.Context, req ListReposRequest, op
 	}
 	baseURL.Path = "/api/2.0/repos"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "path_prefix", wireReq.PathPrefix); err != nil {
-		return nil, err
+	if wireReq.PathPrefix != nil {
+		queryParams.Add("path_prefix", *wireReq.PathPrefix)
 	}
-	if err := addQueryValue(queryParams, "next_page_token", wireReq.NextPageToken); err != nil {
-		return nil, err
+	if wireReq.NextPageToken != nil {
+		queryParams.Add("next_page_token", *wireReq.NextPageToken)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

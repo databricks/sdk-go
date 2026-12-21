@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.13.0 (2026-12-21)
+
+### Bug Fixes
+* Send the strings inside the `Tags` query parameter of `ListPublishedListingsForConsumer` and the `FileParent` query parameter of `ListFiles`, such as `ListingTag.TagValues` and `FileParent.ParentId`, with the bytes that the caller gave. Before, the SDK replaced invalid UTF-8 in them with U+FFFD.
+
 ## Release v0.12.0 (2026-12-17)
 
 ## Release v0.11.0 (2026-12-16)

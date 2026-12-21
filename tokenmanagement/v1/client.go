@@ -283,8 +283,8 @@ func (c *internalClient) ListTokens(ctx context.Context, req ListTokensRequest, 
 	if err := addQueryValue(queryParams, "created_by_id", wireReq.CreatedById); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "created_by_username", wireReq.CreatedByUsername); err != nil {
-		return nil, err
+	if wireReq.CreatedByUsername != nil {
+		queryParams.Add("created_by_username", *wireReq.CreatedByUsername)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

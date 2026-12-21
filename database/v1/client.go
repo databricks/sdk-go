@@ -342,8 +342,8 @@ func (c *internalClient) CreateDatabaseInstanceRole(ctx context.Context, req Cre
 	pb.literal("/roles")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "database_instance_name", wireReq.DatabaseInstanceName); err != nil {
-		return nil, err
+	if wireReq.DatabaseInstanceName != nil {
+		queryParams.Add("database_instance_name", *wireReq.DatabaseInstanceName)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -700,8 +700,8 @@ func (c *internalClient) DeleteDatabaseInstanceRole(ctx context.Context, req Del
 	pb.singleSegment(*req.Name)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "reassign_owned_to", wireReq.ReassignOwnedTo); err != nil {
-		return err
+	if wireReq.ReassignOwnedTo != nil {
+		queryParams.Add("reassign_owned_to", *wireReq.ReassignOwnedTo)
 	}
 	if err := addQueryValue(queryParams, "allow_missing", wireReq.AllowMissing); err != nil {
 		return err
@@ -880,8 +880,8 @@ func (c *internalClient) FindDatabaseInstanceByUid(ctx context.Context, req Find
 	}
 	baseURL.Path = "/api/2.0/database/instances:findByUid"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "uid", wireReq.Uid); err != nil {
-		return nil, err
+	if wireReq.Uid != nil {
+		queryParams.Add("uid", *wireReq.Uid)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -1371,8 +1371,8 @@ func (c *internalClient) ListDatabaseCatalogs(ctx context.Context, req ListDatab
 	pb.literal("/catalogs")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -1491,8 +1491,8 @@ func (c *internalClient) ListDatabaseInstanceRoles(ctx context.Context, req List
 	pb.literal("/roles")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -1603,8 +1603,8 @@ func (c *internalClient) ListDatabaseInstances(ctx context.Context, req ListData
 	}
 	baseURL.Path = "/api/2.0/database/instances"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
@@ -1718,8 +1718,8 @@ func (c *internalClient) ListSyncedDatabaseTables(ctx context.Context, req ListS
 	pb.literal("/synced_tables")
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err

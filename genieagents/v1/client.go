@@ -101,8 +101,8 @@ func (c *internalClient) CreateGenieAgent(ctx context.Context, req CreateGenieAg
 	}
 	baseURL.Path = "/api/2.0/genie/agents"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "genie_agent_id", wireReq.GenieAgentId); err != nil {
-		return nil, err
+	if wireReq.GenieAgentId != nil {
+		queryParams.Add("genie_agent_id", *wireReq.GenieAgentId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -171,8 +171,8 @@ func (c *internalClient) DeleteGenieAgent(ctx context.Context, req DeleteGenieAg
 	pb.singleSegment(*req.Name)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "etag", wireReq.Etag); err != nil {
-		return err
+	if wireReq.Etag != nil {
+		queryParams.Add("etag", *wireReq.Etag)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
@@ -291,8 +291,8 @@ func (c *internalClient) ListGenieAgents(ctx context.Context, req ListGenieAgent
 	if err := addQueryValue(queryParams, "page_size", wireReq.PageSize); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "page_token", wireReq.PageToken); err != nil {
-		return nil, err
+	if wireReq.PageToken != nil {
+		queryParams.Add("page_token", *wireReq.PageToken)
 	}
 	if wireReq.View != "" {
 		if err := addQueryValue(queryParams, "view", wireReq.View); err != nil {
@@ -415,8 +415,8 @@ func (c *internalClient) UpdateGenieAgent(ctx context.Context, req UpdateGenieAg
 	if err := addQueryValue(queryParams, "update_mask", wireReq.UpdateMask); err != nil {
 		return nil, err
 	}
-	if err := addQueryValue(queryParams, "etag", wireReq.Etag); err != nil {
-		return nil, err
+	if wireReq.Etag != nil {
+		queryParams.Add("etag", *wireReq.Etag)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()

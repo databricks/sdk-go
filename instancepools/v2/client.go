@@ -286,8 +286,8 @@ func (c *internalClient) GetInstancePool(ctx context.Context, req GetInstancePoo
 	}
 	baseURL.Path = "/api/2.0/instance-pools/get"
 	queryParams := url.Values{}
-	if err := addQueryValue(queryParams, "instance_pool_id", wireReq.InstancePoolId); err != nil {
-		return nil, err
+	if wireReq.InstancePoolId != nil {
+		queryParams.Add("instance_pool_id", *wireReq.InstancePoolId)
 	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
