@@ -430,7 +430,7 @@ type resilientDownload struct {
 // openDownload opens rng on the download's endpoint.
 func (e *engine) openDownload(ctx context.Context, dc *downloadContext, rng byteRange, ifUnmodifiedSince string) (*resilientDownload, error) {
 	d := &resilientDownload{e: e, ctx: ctx, dc: dc, rng: rng, ifUnmodifiedSince: ifUnmodifiedSince, offset: rng.start, total: -1}
-	resp, err := d.openAt(d.offset)
+	resp, err := d.openAt(d.offset) //nolint:bodyclose // openAt keeps resp.Body as d.body, which Close closes.
 	if err != nil {
 		return nil, err
 	}
@@ -556,7 +556,8 @@ func (d *resilientDownload) resumeAfter(breakErr error) error {
 	d.recoversWithoutProgress++
 	_ = d.body.Close()
 	d.e.c.logger.DebugContext(d.ctx, "resuming the download", "offset", d.offset, "error", breakErr)
-	if _, err := d.openAt(d.offset); err != nil {
+	_, err := d.openAt(d.offset) //nolint:bodyclose // openAt keeps the new body as d.body, which Close closes.
+	if err != nil {
 		if errors.Is(err, errDownloadClosed) {
 			return err
 		}

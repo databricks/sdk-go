@@ -6733,6 +6733,70 @@ func (v *GitSource) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type incrementalRefreshConfigWire struct {
+	RefreshWindowPeriods       *int               `json:"refresh_window_periods,omitempty"`
+	RefreshWindowGranularity   RefreshGranularity `json:"refresh_window_granularity,omitempty"`
+	ArchiveWindowPeriods       *int               `json:"archive_window_periods,omitempty"`
+	ArchiveWindowGranularity   RefreshGranularity `json:"archive_window_granularity,omitempty"`
+	OnlyRefreshCompletePeriods *bool              `json:"only_refresh_complete_periods,omitempty"`
+	Mode                       RefreshPolicyMode  `json:"mode,omitempty"`
+	DetectDataChanges          *bool              `json:"detect_data_changes,omitempty"`
+}
+
+func incrementalRefreshConfigToWire(v *IncrementalRefreshConfig) (*incrementalRefreshConfigWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &incrementalRefreshConfigWire{
+		RefreshWindowPeriods:       v.RefreshWindowPeriods,
+		RefreshWindowGranularity:   v.RefreshWindowGranularity,
+		ArchiveWindowPeriods:       v.ArchiveWindowPeriods,
+		ArchiveWindowGranularity:   v.ArchiveWindowGranularity,
+		OnlyRefreshCompletePeriods: v.OnlyRefreshCompletePeriods,
+		Mode:                       v.Mode,
+		DetectDataChanges:          v.DetectDataChanges,
+	}, nil
+}
+
+func incrementalRefreshConfigFromWire(w *incrementalRefreshConfigWire) (*IncrementalRefreshConfig, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &IncrementalRefreshConfig{
+		RefreshWindowPeriods:       w.RefreshWindowPeriods,
+		RefreshWindowGranularity:   w.RefreshWindowGranularity,
+		ArchiveWindowPeriods:       w.ArchiveWindowPeriods,
+		ArchiveWindowGranularity:   w.ArchiveWindowGranularity,
+		OnlyRefreshCompletePeriods: w.OnlyRefreshCompletePeriods,
+		Mode:                       w.Mode,
+		DetectDataChanges:          w.DetectDataChanges,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v IncrementalRefreshConfig) MarshalJSON() ([]byte, error) {
+	w, err := incrementalRefreshConfigToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *IncrementalRefreshConfig) UnmarshalJSON(data []byte) error {
+	var w incrementalRefreshConfigWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := incrementalRefreshConfigFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type initScriptInfoWire struct {
 	Dbfs      *dbfsStorageInfoWire      `json:"dbfs,omitempty"`
 	S3        *s3StorageInfoWire        `json:"s3,omitempty"`
@@ -9965,10 +10029,12 @@ func (v *PowerBiModel) UnmarshalJSON(data []byte) error {
 }
 
 type powerBiTableWire struct {
-	Name        *string     `json:"name,omitempty"`
-	Catalog     *string     `json:"catalog,omitempty"`
-	Schema      *string     `json:"schema,omitempty"`
-	StorageMode StorageMode `json:"storage_mode,omitempty"`
+	Name                             *string     `json:"name,omitempty"`
+	Catalog                          *string     `json:"catalog,omitempty"`
+	Schema                           *string     `json:"schema,omitempty"`
+	StorageMode                      StorageMode `json:"storage_mode,omitempty"`
+	IncrementalRefreshDatetimeColumn *string     `json:"incremental_refresh_datetime_column,omitempty"`
+	DetectDataChangesColumn          *string     `json:"detect_data_changes_column,omitempty"`
 }
 
 func powerBiTableToWire(v *PowerBiTable) (*powerBiTableWire, error) {
@@ -9976,10 +10042,12 @@ func powerBiTableToWire(v *PowerBiTable) (*powerBiTableWire, error) {
 		return nil, nil
 	}
 	return &powerBiTableWire{
-		Name:        v.Name,
-		Catalog:     v.Catalog,
-		Schema:      v.Schema,
-		StorageMode: v.StorageMode,
+		Name:                             v.Name,
+		Catalog:                          v.Catalog,
+		Schema:                           v.Schema,
+		StorageMode:                      v.StorageMode,
+		IncrementalRefreshDatetimeColumn: v.IncrementalRefreshDatetimeColumn,
+		DetectDataChangesColumn:          v.DetectDataChangesColumn,
 	}, nil
 }
 
@@ -9988,10 +10056,12 @@ func powerBiTableFromWire(w *powerBiTableWire) (*PowerBiTable, error) {
 		return nil, nil
 	}
 	return &PowerBiTable{
-		Name:        w.Name,
-		Catalog:     w.Catalog,
-		Schema:      w.Schema,
-		StorageMode: w.StorageMode,
+		Name:                             w.Name,
+		Catalog:                          w.Catalog,
+		Schema:                           w.Schema,
+		StorageMode:                      w.StorageMode,
+		IncrementalRefreshDatetimeColumn: w.IncrementalRefreshDatetimeColumn,
+		DetectDataChangesColumn:          w.DetectDataChangesColumn,
 	}, nil
 }
 
@@ -10020,11 +10090,12 @@ func (v *PowerBiTable) UnmarshalJSON(data []byte) error {
 }
 
 type powerBiTaskWire struct {
-	Tables                 []powerBiTableWire `json:"tables,omitempty"`
-	WarehouseId            *string            `json:"warehouse_id,omitempty"`
-	PowerBiModel           *powerBiModelWire  `json:"power_bi_model,omitempty"`
-	ConnectionResourceName *string            `json:"connection_resource_name,omitempty"`
-	RefreshAfterUpdate     *bool              `json:"refresh_after_update,omitempty"`
+	Tables                   []powerBiTableWire            `json:"tables,omitempty"`
+	WarehouseId              *string                       `json:"warehouse_id,omitempty"`
+	PowerBiModel             *powerBiModelWire             `json:"power_bi_model,omitempty"`
+	ConnectionResourceName   *string                       `json:"connection_resource_name,omitempty"`
+	RefreshAfterUpdate       *bool                         `json:"refresh_after_update,omitempty"`
+	IncrementalRefreshConfig *incrementalRefreshConfigWire `json:"incremental_refresh_config,omitempty"`
 }
 
 func powerBiTaskToWire(v *PowerBiTask) (*powerBiTaskWire, error) {
@@ -10039,12 +10110,17 @@ func powerBiTaskToWire(v *PowerBiTask) (*powerBiTaskWire, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "PowerBiTask.PowerBiModel", err)
 	}
+	incrementalRefreshConfigWireValue, err := incrementalRefreshConfigToWire(v.IncrementalRefreshConfig)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "PowerBiTask.IncrementalRefreshConfig", err)
+	}
 	return &powerBiTaskWire{
-		Tables:                 tablesWireValue,
-		WarehouseId:            v.WarehouseId,
-		PowerBiModel:           powerBiModelWireValue,
-		ConnectionResourceName: v.ConnectionResourceName,
-		RefreshAfterUpdate:     v.RefreshAfterUpdate,
+		Tables:                   tablesWireValue,
+		WarehouseId:              v.WarehouseId,
+		PowerBiModel:             powerBiModelWireValue,
+		ConnectionResourceName:   v.ConnectionResourceName,
+		RefreshAfterUpdate:       v.RefreshAfterUpdate,
+		IncrementalRefreshConfig: incrementalRefreshConfigWireValue,
 	}, nil
 }
 
@@ -10060,12 +10136,17 @@ func powerBiTaskFromWire(w *powerBiTaskWire) (*PowerBiTask, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "PowerBiTask.PowerBiModel", err)
 	}
+	incrementalRefreshConfigPublicValue, err := incrementalRefreshConfigFromWire(w.IncrementalRefreshConfig)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "PowerBiTask.IncrementalRefreshConfig", err)
+	}
 	return &PowerBiTask{
-		Tables:                 tablesPublicValue,
-		WarehouseId:            w.WarehouseId,
-		PowerBiModel:           powerBiModelPublicValue,
-		ConnectionResourceName: w.ConnectionResourceName,
-		RefreshAfterUpdate:     w.RefreshAfterUpdate,
+		Tables:                   tablesPublicValue,
+		WarehouseId:              w.WarehouseId,
+		PowerBiModel:             powerBiModelPublicValue,
+		ConnectionResourceName:   w.ConnectionResourceName,
+		RefreshAfterUpdate:       w.RefreshAfterUpdate,
+		IncrementalRefreshConfig: incrementalRefreshConfigPublicValue,
 	}, nil
 }
 

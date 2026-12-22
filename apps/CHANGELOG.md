@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.21.0 (2026-12-22)
+
+### API Changes
+* Add `ComputeType` and `EffectiveComputeType` fields for [v1.App](https://pkg.go.dev/github.com/databricks/sdk-go/apps/v1#App).
+
 ## Release v0.20.0 (2026-12-21)
 
 ### API Changes

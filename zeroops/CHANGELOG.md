@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.4.0 (2026-12-22)
+
+### API Changes
+* Change [zeroops/v1](https://pkg.go.dev/github.com/databricks/sdk-go/zeroops/v1) package from PRIVATE_PREVIEW to PUBLIC_BETA stability.
+
 ## Release v0.3.0 (2026-12-21)
 
 ### API Changes

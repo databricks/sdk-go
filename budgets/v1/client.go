@@ -291,9 +291,6 @@ func (c *internalClient) GetBudgetConfiguration(ctx context.Context, req GetBudg
 func (c *internalClient) GetBudgetSpendStatus(ctx context.Context, req GetBudgetSpendStatusRequest, opts ...call.Option) (*BudgetSpendStatus, error) {
 
 	headers := http.Header{}
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -472,9 +469,6 @@ func (c *internalClient) ListBudgetSpendStatuses(ctx context.Context, req ListBu
 	}
 
 	headers := http.Header{}
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {

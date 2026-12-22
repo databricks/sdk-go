@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.15.0 (2026-12-22)
+
+### Bug Fixes
+* Send no `X-Databricks-Workspace-Id` header on the account-level methods of [v1.Client](https://pkg.go.dev/github.com/databricks/sdk-go/disasterrecovery/v1#Client) whose path holds a resource name under an account, such as `accounts/my-account/failover-groups/my-group`: `CreateFailoverGroup`, `DeleteFailoverGroup`, `FailoverFailoverGroup`, `GetFailoverGroup`, `ListFailoverGroups`, `RefreshAssetReplicationConfig`, `UpdateFailoverGroup`, `CreateStableUrl`, `DeleteStableUrl`, `GetStableUrl`, and `ListStableUrls`. Before, a client created with a workspace ID sent that ID on these methods, so a host that serves both the account and its workspaces could route the request to the workspace instead of the account.
+
 ## Release v0.14.0 (2026-12-21)
 
 ## Release v0.13.0 (2026-12-17)

@@ -15,8 +15,8 @@ const (
 	BatchStatus_Unspecified BatchStatus = ""
 	// The batch is waiting to start. No requests have run yet.
 	BatchStatus_Pending BatchStatus = "PENDING"
-	// The service is running the requests or writing the output file.
-	// `request_counts` and `percent_complete` show the progress.
+	// The batch is being processed. `request_counts` and `percent_complete` show
+	// request progress.
 	BatchStatus_InProgress BatchStatus = "IN_PROGRESS"
 	// The batch finished and the output file is at `output_ref`. A completed batch
 	// can include requests that failed: each one has an `error` line in the output
@@ -367,9 +367,7 @@ type AiParseDocumentResponseMetadata struct {
 }
 
 // The AI Functions Asynchronous API lets you process large volumes of requests
-// as a batch in a single call. It is in Beta: a workspace admin must turn on
-// the **AI Functions Asynchronous API** preview on the workspace Previews page
-// before you can call it.
+// as a batch in a single call.
 //
 // For examples, see
 // [`ai_parse_document`](/agents/agent-bricks/document-parsing#asynchronous-api),
@@ -379,16 +377,43 @@ type Batch struct {
 	// Output only. Unique identifier of the batch, returned by create. Format:
 	// `batch_<id>`.
 	Name *string
-	// The AI function, for example `ai_parse_document`.
+	// The AI function: `ai_classify`, `ai_decide`, `ai_extract`, or
+	// `ai_parse_document`.
 	Endpoint *string
-	// Unity Catalog volume path of the JSONL input file. Each line is one request,
-	// in the form `{"custom_id": ..., "body": ...}`. The file can hold up to 50,000
-	// requests and be up to 200 MiB.
+	// Unity Catalog volume path of the JSONL input file (or a volume directory for
+	// `ai_parse_document`). Each line is one request in the form `{"custom_id":
+	// ..., "body": ...}`, up to 50,000 requests and 200 MiB.
+	//
+	// `body` holds per-request arguments under their SQL parameter names (see
+	// `params`). Inline binary and base64 media inputs are not supported; pass
+	// Unity Catalog volume paths for multimodal media (for example, documents for
+	// `ai_parse_document` and image files for `ai_decide`).
+	//
+	// For example, a line for `ai_classify` with per-row `labels`:
+	//
+	// ```json {"custom_id": "ticket-1", "body": {"content": "The mug arrived
+	// damaged.", "labels": ["refund", "support"]}} ```
+	//
+	// For example, a line for `ai_decide` with an image in a volume:
+	//
+	// ```json {"custom_id": "ticket-1", "body": {"state": [{"type": "text", "text":
+	// "The mug arrived damaged."}, {"type": "image", "file":
+	// "/Volumes/main/default/batch/ticket-1.png"}]}} ```
 	InputRef *string
-	// Parameters of the function other than its input, applied to every request in
-	// the batch, for example `schema` for `ai_extract`. Put function options, such
-	// as `version`, in a nested `options` object. For the parameters of each
-	// function, see [AI Functions](/large-language-models/ai-functions).
+	// Parameters applied to every request in the batch, using each function's SQL
+	// parameter names. Put function options, such as `version`, in a nested
+	// `options` object.
+	//
+	// Argument placement follows each function's SQL signature:
+	//
+	// - **Constant literal parameters in SQL** (for example, `schema`, `questions`,
+	// or `options`): go in `params` only. - **SQL expression parameters** (for
+	// example, `content`, `state`, or `labels`): go in every request's `body`.
+	// Non-input expression parameters (such as `labels`) can alternatively go in
+	// `params` to share one value across the batch, never in both.
+	//
+	// For each function's parameters, see the SQL docs at [AI
+	// Functions](/large-language-models/ai-functions).
 	Params map[string]json.RawMessage
 	// Unity Catalog volume path to write the JSONL output file to. If the path is a
 	// directory, the file is `<path>/<name>_output.jsonl`. Each line is the result

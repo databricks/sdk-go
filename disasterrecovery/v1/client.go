@@ -94,9 +94,6 @@ func (c *internalClient) CreateFailoverGroup(ctx context.Context, req CreateFail
 
 	headers := http.Header{}
 	headers.Set("Content-Type", "application/json")
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -178,9 +175,6 @@ func (c *internalClient) CreateStableUrl(ctx context.Context, req CreateStableUr
 
 	headers := http.Header{}
 	headers.Set("Content-Type", "application/json")
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -253,9 +247,6 @@ func (c *internalClient) DeleteFailoverGroup(ctx context.Context, req DeleteFail
 	}
 
 	headers := http.Header{}
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -310,9 +301,6 @@ func (c *internalClient) DeleteFailoverGroup(ctx context.Context, req DeleteFail
 func (c *internalClient) DeleteStableUrl(ctx context.Context, req DeleteStableUrlRequest, opts ...call.Option) error {
 
 	headers := http.Header{}
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -382,9 +370,6 @@ func (c *internalClient) FailoverFailoverGroup(ctx context.Context, req Failover
 
 	headers := http.Header{}
 	headers.Set("Content-Type", "application/json")
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -446,9 +431,6 @@ func (c *internalClient) FailoverFailoverGroup(ctx context.Context, req Failover
 func (c *internalClient) GetFailoverGroup(ctx context.Context, req GetFailoverGroupRequest, opts ...call.Option) (*FailoverGroup, error) {
 
 	headers := http.Header{}
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -508,9 +490,6 @@ func (c *internalClient) GetFailoverGroup(ctx context.Context, req GetFailoverGr
 func (c *internalClient) GetStableUrl(ctx context.Context, req GetStableUrlRequest, opts ...call.Option) (*StableUrl, error) {
 
 	headers := http.Header{}
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -578,9 +557,6 @@ func (c *internalClient) ListFailoverGroups(ctx context.Context, req ListFailove
 	}
 
 	headers := http.Header{}
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -692,9 +668,6 @@ func (c *internalClient) ListStableUrls(ctx context.Context, req ListStableUrlsR
 	}
 
 	headers := http.Header{}
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -816,9 +789,6 @@ func (c *internalClient) RefreshAssetReplicationConfig(ctx context.Context, req 
 
 	headers := http.Header{}
 	headers.Set("Content-Type", "application/json")
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -894,9 +864,6 @@ func (c *internalClient) UpdateFailoverGroup(ctx context.Context, req UpdateFail
 
 	headers := http.Header{}
 	headers.Set("Content-Type", "application/json")
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {

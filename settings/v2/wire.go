@@ -2179,6 +2179,7 @@ func (v *ReposAllowListPermissionMessage) UnmarshalJSON(data []byte) error {
 type restrictWorkspaceAdminsMessageWire struct {
 	Status                RestrictWorkspaceAdminsMessage_Status `json:"status,omitempty"`
 	DisableGovTagCreation *bool                                 `json:"disable_gov_tag_creation,omitempty"`
+	DisableDomainCreation *bool                                 `json:"disable_domain_creation,omitempty"`
 }
 
 func restrictWorkspaceAdminsMessageToWire(v *RestrictWorkspaceAdminsMessage) (*restrictWorkspaceAdminsMessageWire, error) {
@@ -2188,6 +2189,7 @@ func restrictWorkspaceAdminsMessageToWire(v *RestrictWorkspaceAdminsMessage) (*r
 	return &restrictWorkspaceAdminsMessageWire{
 		Status:                v.Status,
 		DisableGovTagCreation: v.DisableGovTagCreation,
+		DisableDomainCreation: v.DisableDomainCreation,
 	}, nil
 }
 
@@ -2198,6 +2200,7 @@ func restrictWorkspaceAdminsMessageFromWire(w *restrictWorkspaceAdminsMessageWir
 	return &RestrictWorkspaceAdminsMessage{
 		Status:                w.Status,
 		DisableGovTagCreation: w.DisableGovTagCreation,
+		DisableDomainCreation: w.DisableDomainCreation,
 	}, nil
 }
 

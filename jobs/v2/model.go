@@ -290,6 +290,33 @@ const (
 	JobsHealthOperator_GreaterThan JobsHealthOperator = "GREATER_THAN"
 )
 
+// Granularity for incremental refresh windows.
+type RefreshGranularity string
+
+const (
+	RefreshGranularity_Unspecified RefreshGranularity = ""
+	// Uses day-based refresh windows.
+	RefreshGranularity_RefreshGranularityDay RefreshGranularity = "REFRESH_GRANULARITY_DAY"
+	// Uses month-based refresh windows.
+	RefreshGranularity_RefreshGranularityMonth RefreshGranularity = "REFRESH_GRANULARITY_MONTH"
+	// Uses quarter-based refresh windows.
+	RefreshGranularity_RefreshGranularityQuarter RefreshGranularity = "REFRESH_GRANULARITY_QUARTER"
+	// Uses year-based refresh windows.
+	RefreshGranularity_RefreshGranularityYear RefreshGranularity = "REFRESH_GRANULARITY_YEAR"
+)
+
+// The refresh policy mode for incremental refresh.
+type RefreshPolicyMode string
+
+const (
+	RefreshPolicyMode_Unspecified RefreshPolicyMode = ""
+	// Uses DirectQuery for data within the refresh window and Import for archived
+	// data.
+	RefreshPolicyMode_RefreshPolicyModeHybrid RefreshPolicyMode = "REFRESH_POLICY_MODE_HYBRID"
+	// Uses Import mode for all partitions; no DirectQuery overlay.
+	RefreshPolicyMode_RefreshPolicyModeImportOnly RefreshPolicyMode = "REFRESH_POLICY_MODE_IMPORT_ONLY"
+)
+
 // The repair history item type. Indicates whether a run is the original run or
 // a repair run.
 type RepairType string
@@ -3223,6 +3250,35 @@ type GitSource_GitReference_GitCommit struct {
 
 func (*GitSource_GitReference_GitCommit) isGitSource_GitReference() {}
 
+// Configuration for Power BI incremental refresh applied to all IMPORT mode
+// tables. When set, IMPORT tables with incremental_refresh_datetime_column will
+// use date-based partitioning for incremental imports instead of full
+// refreshes. The refresh windows and mode are shared across all tables; the
+// partition column is specified per-table on PowerBiTable..
+type IncrementalRefreshConfig struct {
+	// Number of periods in the rolling refresh window. Partitions within this
+	// window are re-imported on each refresh. Default: 1
+	RefreshWindowPeriods *int
+	// Granularity for the refresh window. Default: DAY
+	RefreshWindowGranularity RefreshGranularity
+	// Number of periods in the archive window (total data retained). Must be
+	// greater than the refresh window when using the same granularity. Default: 3
+	// (with YEAR granularity = 3 years)
+	ArchiveWindowPeriods *int
+	// Granularity for the archive window. Default: MONTH
+	ArchiveWindowGranularity RefreshGranularity
+	// If true, only refresh complete periods (e.g., skip today's partial data).
+	OnlyRefreshCompletePeriods *bool
+	// The refresh policy mode. Hybrid adds a real-time DirectQuery partition for
+	// the most recent data; Import uses only batch-imported partitions. Default:
+	// HYBRID
+	Mode RefreshPolicyMode
+	// If true, Power BI will check whether data has changed in each partition
+	// before reimporting. Partitions with unchanged data are skipped, reducing
+	// refresh cost further. Uses MAX(datetime_column) as the change detector.
+	DetectDataChanges *bool
+}
+
 // Config for an individual init script.
 type InitScriptInfo struct {
 	StorageInfo isInitScriptInfo_StorageInfo
@@ -4296,6 +4352,19 @@ type PowerBiTable struct {
 	Schema *string
 	// The Power BI storage mode of the table
 	StorageMode StorageMode
+	// The datetime column used for incremental refresh partitioning on this table.
+	// e.g., "order_date", "updated_at" Only applicable when the task has
+	// incremental_refresh_config set and this table uses IMPORT storage mode.
+	IncrementalRefreshDatetimeColumn *string
+	// The column used for Power BI's "detect data changes" polling expression on
+	// this table. When the task's IncrementalRefreshConfig.detect_data_changes is
+	// true, Power BI evaluates MAX(this_column) per partition and skips partitions
+	// whose value hasn't changed since the previous refresh. Falls back to
+	// incremental_refresh_datetime_column when unset, which is fine for the common
+	// case where the partition column is also a good change-detection signal. Set
+	// this explicitly when you want to partition on one column (e.g., event_date)
+	// but detect changes on another (e.g., last_modified_at).
+	DetectDataChangesColumn *string
 }
 
 type PowerBiTask struct {
@@ -4311,6 +4380,10 @@ type PowerBiTask struct {
 	ConnectionResourceName *string
 	// Whether the model should be refreshed after the update
 	RefreshAfterUpdate *bool
+	// Incremental refresh policy applied to all IMPORT mode tables in the model.
+	// Windows and mode are shared; partition columns are set per-table on
+	// PowerBiTable.
+	IncrementalRefreshConfig *IncrementalRefreshConfig
 }
 
 type PythonOperatorTask struct {
