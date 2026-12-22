@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.14.0 (2026-12-22)
+
+### API Changes
+* Add `DisableDomainCreation` field for [v2.RestrictWorkspaceAdminsMessage](https://pkg.go.dev/github.com/databricks/sdk-go/settings/v2#RestrictWorkspaceAdminsMessage).
+
 ## Release v0.13.0 (2026-12-21)
 
 ## Release v0.12.0 (2026-12-17)

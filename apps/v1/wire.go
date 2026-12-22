@@ -147,6 +147,8 @@ type appWire struct {
 	GitSource                   *gitSourceWire                   `json:"git_source,omitempty"`
 	EffectiveResources          []appResourceWire                `json:"effective_resources,omitempty"`
 	ForwardUserAccessToken      *bool                            `json:"forward_user_access_token,omitempty"`
+	ComputeType                 App_ComputeType                  `json:"compute_type,omitempty"`
+	EffectiveComputeType        App_ComputeType                  `json:"effective_compute_type,omitempty"`
 }
 
 func appToWire(v *App) (*appWire, error) {
@@ -250,6 +252,8 @@ func appToWire(v *App) (*appWire, error) {
 		GitSource:                   deploymentSourceGitSourceWire,
 		EffectiveResources:          effectiveResourcesWireValue,
 		ForwardUserAccessToken:      v.ForwardUserAccessToken,
+		ComputeType:                 v.ComputeType,
+		EffectiveComputeType:        v.EffectiveComputeType,
 	}, nil
 }
 
@@ -354,6 +358,8 @@ func appFromWire(w *appWire) (*App, error) {
 		Space:                       w.Space,
 		EffectiveResources:          effectiveResourcesPublicValue,
 		ForwardUserAccessToken:      w.ForwardUserAccessToken,
+		ComputeType:                 w.ComputeType,
+		EffectiveComputeType:        w.EffectiveComputeType,
 		DeploymentSource:            deploymentSourceSelection,
 	}, nil
 }

@@ -57,7 +57,8 @@ type ZeroOpsAgent_AutomaticMaintenance_Mode string
 
 const (
 	ZeroOpsAgent_AutomaticMaintenance_Mode_Unspecified ZeroOpsAgent_AutomaticMaintenance_Mode = ""
-	// The agent may automatically retry transient failures.
+	// Automatic retries for transient failures are coming soon. This mode is not
+	// yet active.
 	ZeroOpsAgent_AutomaticMaintenance_Mode_BasicRetryOnly ZeroOpsAgent_AutomaticMaintenance_Mode = "BASIC_RETRY_ONLY"
 	// The agent takes no automatic maintenance actions.
 	ZeroOpsAgent_AutomaticMaintenance_Mode_NoAutomaticMaintenance ZeroOpsAgent_AutomaticMaintenance_Mode = "NO_AUTOMATIC_MAINTENANCE"
@@ -89,15 +90,15 @@ type CreateZeroOpsAgentRequest struct {
 	// ignored.
 	ZeroOpsAgent *ZeroOpsAgent
 	// Optional client-chosen ID: 1-63 lowercase ASCII letters, digits, or hyphens;
-	// for example, `daily-monitor` produces `agents/daily-monitor`. If omitted, the
-	// server generates an ID. An ID that would produce an existing resource name
-	// returns `ALREADY_EXISTS`.
+	// for example, `daily-monitor` produces `agents/daily-monitor`. If you omit the
+	// ID, the server generates one. If the ID is already in use, the API returns
+	// either `ALREADY_EXISTS` or `RESOURCE_ALREADY_EXISTS`.
 	ZeroOpsAgentId *string
 }
 
-// Request to delete a ZeroOps Agent and all insights it created..
+// Request to remove a ZeroOps Agent..
 type DeleteZeroOpsAgentRequest struct {
-	// The agent to delete, identified by its resource name:
+	// The agent to remove, identified by its resource name:
 	// `agents/{zero_ops_agent_id}`.
 	Name *string
 }
@@ -216,7 +217,7 @@ type IncludeAssetSelector_Selector_Tag struct {
 func (*IncludeAssetSelector_Selector_Tag) isIncludeAssetSelector_Selector() {}
 
 // IncludeAssetSelector_Selector_RunAs selects RunAs for IncludeAssetSelector.Selector.
-// Selects assets running as this identity. Supports up to 3 run-as selectors
+// Selects assets running as this identity. Supports up to 10 run-as selectors
 // per scope list.
 type IncludeAssetSelector_Selector_RunAs struct {
 	RunAs RunAsSelector
@@ -441,6 +442,9 @@ type ZeroOpsAgent struct {
 	// not supported.
 	CustomInstructionsPath *string `fieldmask:"custom_instructions_path"`
 	// Configures automatic maintenance. This field must be explicitly set.
+	//
+	// Automatic maintenance is coming soon. `BASIC_RETRY_ONLY` will not trigger
+	// retries yet.
 	AutomaticMaintenance *ZeroOpsAgent_AutomaticMaintenance `fieldmask:"automatic_maintenance"`
 	// Time the agent was created, in UTC.
 	CreateTime *types.Time `fieldmask:"create_time"`
@@ -452,6 +456,9 @@ type ZeroOpsAgent struct {
 type ZeroOpsAgent_AutomaticMaintenance struct {
 	// Controls which maintenance actions the agent may take automatically. This
 	// field must be explicitly set.
+	//
+	// Automatic maintenance is coming soon. `BASIC_RETRY_ONLY` will not trigger
+	// retries yet.
 	Mode ZeroOpsAgent_AutomaticMaintenance_Mode `fieldmask:"mode"`
 }
 

@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.18.0 (2026-12-22)
+
+### Bug Fixes
+* Send no `X-Databricks-Workspace-Id` header on the account-level methods of [v1.Client](https://pkg.go.dev/github.com/databricks/sdk-go/networking/v1#Client) whose path holds a resource name under an account, such as `accounts/my-account/endpoints/my-endpoint`: `CreateEndpoint`, `DeleteEndpoint`, `GetEndpoint`, `ListEndpoints`, `CreatePrivateNetworkGateway`, `DeletePrivateNetworkGateway`, `GetPrivateNetworkGateway`, `GetPrivateNetworkGatewayOperation`, `ListPrivateNetworkGateways`, and `UpdatePrivateNetworkGateway`. Before, a client created with a workspace ID sent that ID on these methods, so a host that serves both the account and its workspaces could route the request to the workspace instead of the account.
+
 ## Release v0.17.0 (2026-12-21)
 
 ### API Changes

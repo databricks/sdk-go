@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.19.0 (2026-12-22)
+
+### Bug Fixes
+* Send no `X-Databricks-Workspace-Id` header on the account-level methods of [v1.Client](https://pkg.go.dev/github.com/databricks/sdk-go/budgets/v1#Client) whose path holds a resource name under an account, such as `accounts/my-account/budget-spend-statuses/my-status`: `GetBudgetSpendStatus` and `ListBudgetSpendStatuses`. Before, a client created with a workspace ID sent that ID on these methods, so a host that serves both the account and its workspaces could route the request to the workspace instead of the account.
+
 ## Release v0.18.0 (2026-12-21)
 
 ## Release v0.17.0 (2026-12-17)

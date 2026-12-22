@@ -1,5 +1,11 @@
 # Version changelog
 
+## Release v0.28.0 (2026-12-22)
+
+### API Changes
+* Add `IncrementalRefreshDatetimeColumn` and `DetectDataChangesColumn` fields for [v2.PowerBiTable](https://pkg.go.dev/github.com/databricks/sdk-go/jobs/v2#PowerBiTable).
+* Add `IncrementalRefreshConfig` field for [v2.PowerBiTask](https://pkg.go.dev/github.com/databricks/sdk-go/jobs/v2#PowerBiTask).
+
 ## Release v0.27.0 (2026-12-21)
 
 ### API Changes

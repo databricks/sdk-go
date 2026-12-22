@@ -64,8 +64,9 @@ type Command struct {
 
 type ComputeSpec struct {
 	// Idle time after which the sandbox is automatically stopped. Unset or 0
-	// disables inactivity auto-stop. Negative values are rejected. Can be changed
-	// on an existing sandbox with UpdateSandbox.
+	// disables inactivity auto-stop. Otherwise the minimum is 30s; shorter and
+	// negative values are rejected. Can be changed on an existing sandbox with
+	// UpdateSandbox.
 	InactivityTimeout *types.Duration `fieldmask:"inactivity_timeout"`
 	// Number of vCPUs, set at creation. See [compute sizes].
 	//
@@ -195,11 +196,11 @@ type ExecuteCommandSyncRequest struct {
 	// sandbox's default environment.
 	Envs map[string]string
 	// Maximum execution duration. If omitted, the service default applies. The
-	// effective limit is bounded by the service maximum and the remaining API
-	// request budget minus response-processing headroom. Expiration returns
-	// TIMED_OUT and terminates the command. The execution limit is separate from
-	// transport deadlines and cleanup. Zero, negative or invalid durations are
-	// rejected with INVALID_ARGUMENT.
+	// whole request, including sandbox startup, is limited to 55 seconds. Larger
+	// values are not rejected. They are lowered automatically to fit the time left
+	// in that limit. Expiration returns TIMED_OUT and terminates the command. The
+	// execution limit is separate from transport deadlines and cleanup. Zero,
+	// negative or invalid durations are rejected with INVALID_ARGUMENT.
 	ExecutionTimeout *types.Duration
 }
 

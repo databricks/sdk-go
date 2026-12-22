@@ -559,9 +559,6 @@ func (c *internalClient) CreateEndpoint(ctx context.Context, req CreateEndpointR
 
 	headers := http.Header{}
 	headers.Set("Content-Type", "application/json")
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -625,9 +622,6 @@ func (c *internalClient) CreateEndpoint(ctx context.Context, req CreateEndpointR
 func (c *internalClient) DeleteEndpoint(ctx context.Context, req DeleteEndpointRequest, opts ...call.Option) error {
 
 	headers := http.Header{}
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -678,9 +672,6 @@ func (c *internalClient) DeleteEndpoint(ctx context.Context, req DeleteEndpointR
 func (c *internalClient) GetEndpoint(ctx context.Context, req GetEndpointRequest, opts ...call.Option) (*Endpoint, error) {
 
 	headers := http.Header{}
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -744,9 +735,6 @@ func (c *internalClient) ListEndpoints(ctx context.Context, req ListEndpointsReq
 	}
 
 	headers := http.Header{}
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -2529,9 +2517,6 @@ func (c *internalClient) createPrivateNetworkGatewayBase(ctx context.Context, re
 
 	headers := http.Header{}
 	headers.Set("Content-Type", "application/json")
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -2695,9 +2680,6 @@ func (o *CreatePrivateNetworkGatewayOperation) Wait(ctx context.Context, opts ..
 func (c *internalClient) DeletePrivateNetworkGateway(ctx context.Context, req DeletePrivateNetworkGatewayRequest, opts ...call.Option) error {
 
 	headers := http.Header{}
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -2748,9 +2730,6 @@ func (c *internalClient) DeletePrivateNetworkGateway(ctx context.Context, req De
 func (c *internalClient) GetPrivateNetworkGateway(ctx context.Context, req GetPrivateNetworkGatewayRequest, opts ...call.Option) (*PrivateNetworkGateway, error) {
 
 	headers := http.Header{}
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -2810,9 +2789,6 @@ func (c *internalClient) GetPrivateNetworkGateway(ctx context.Context, req GetPr
 func (c *internalClient) GetPrivateNetworkGatewayOperation(ctx context.Context, req GetOperationRequest, opts ...call.Option) (*Operation, error) {
 
 	headers := http.Header{}
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -2877,9 +2853,6 @@ func (c *internalClient) ListPrivateNetworkGateways(ctx context.Context, req Lis
 	}
 
 	headers := http.Header{}
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {
@@ -2993,9 +2966,6 @@ func (c *internalClient) UpdatePrivateNetworkGateway(ctx context.Context, req Up
 
 	headers := http.Header{}
 	headers.Set("Content-Type", "application/json")
-	if c.workspaceID != "" {
-		headers.Set("X-Databricks-Workspace-Id", c.workspaceID)
-	}
 
 	baseURL, err := url.Parse(c.host)
 	if err != nil {

@@ -502,6 +502,19 @@ const (
 	SpaceUpdateState_Failed      SpaceUpdateState = "FAILED"
 )
 
+// The kind of compute an app runs on.
+type App_ComputeType string
+
+const (
+	App_ComputeType_Unspecified App_ComputeType = ""
+	// Starts on the first request and scales to zero when unused. Has no
+	// compute_size.
+	App_ComputeType_Liquid App_ComputeType = "LIQUID"
+	// Runs on dedicated compute of the chosen compute_size while the app is
+	// started.
+	App_ComputeType_Provisioned App_ComputeType = "PROVISIONED"
+)
+
 type AppDeployment_Mode string
 
 const (
@@ -858,8 +871,18 @@ type App struct {
 	EffectiveResources []AppResource `fieldmask:"effective_resources"`
 	// Forward the user's access token to the app. Requires stopping and starting
 	// app compute to take effect.
-	ForwardUserAccessToken *bool                                   `fieldmask:"forward_user_access_token"`
-	_                      [0]appDeploymentSourceFieldMaskMetadata `fieldmask_oneof:"DeploymentSource"`
+	ForwardUserAccessToken *bool `fieldmask:"forward_user_access_token"`
+	// The kind of compute the app asks for. LIQUID requires a space. PROVISIONED is
+	// available outside a space and is the default there. Omitting this field in a
+	// space creates a micro app. The kind of compute can't change after the app is
+	// created. This field returns the last value the client set and is omitted if
+	// the client never set it; effective_compute_type has the kind of compute the
+	// app runs on.
+	ComputeType App_ComputeType `fieldmask:"compute_type"`
+	// The kind of compute the app runs on. Omitted for a micro app created without
+	// compute_type.
+	EffectiveComputeType App_ComputeType                         `fieldmask:"effective_compute_type"`
+	_                    [0]appDeploymentSourceFieldMaskMetadata `fieldmask_oneof:"DeploymentSource"`
 }
 
 type isApp_DeploymentSource interface {

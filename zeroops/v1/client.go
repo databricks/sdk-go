@@ -82,8 +82,10 @@ func NewClient(ctx context.Context, opts ...client.Option) (*Client, error) {
 // creator receives the `CAN_MANAGE` permission. New agents have no
 // notifications configured.
 //
-// Requests are not idempotent: retrying a successful request creates duplicate
-// agents.
+// To make creation idempotent, specify `zero_ops_agent_id` and reuse it on
+// retries. If an agent with that ID already exists, the request fails and
+// leaves the agent unchanged. If you omit the ID, a retry can create another
+// agent.
 //
 // The agent must run as the caller or as a service principal on which the
 // caller has the `CAN_USE` permission.
@@ -155,7 +157,7 @@ func (c *internalClient) CreateZeroOpsAgent(ctx context.Context, req CreateZeroO
 	return resp, nil
 }
 
-// Permanently deletes a ZeroOps Agent and all insights it created. Monitored
+// Removes a ZeroOps Agent. Its insights will no longer be available. Monitored
 // assets are unaffected.
 //
 // The caller must have the `CAN_MANAGE` permission on the agent to call this

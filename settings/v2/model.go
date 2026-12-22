@@ -613,6 +613,9 @@ type RestrictWorkspaceAdminsMessage struct {
 	// When true, workspace admins cannot create governance tags. ALLOW_ALL status
 	// does not override this; they are independent.
 	DisableGovTagCreation *bool
+	// When true, workspace admins cannot create discovery domains. ALLOW_ALL status
+	// does not override this; they are independent.
+	DisableDomainCreation *bool
 }
 
 // A setting and its value at the workspace or account scope. Each setting has
