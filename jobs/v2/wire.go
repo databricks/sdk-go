@@ -2846,6 +2846,7 @@ func (v *CompletedJob) UnmarshalJSON(data []byte) error {
 
 type computeWire struct {
 	HardwareAccelerator HardwareAcceleratorType `json:"hardware_accelerator,omitempty"`
+	AcceleratorPoolId   *string                 `json:"accelerator_pool_id,omitempty"`
 }
 
 func computeToWire(v *Compute) (*computeWire, error) {
@@ -2854,6 +2855,7 @@ func computeToWire(v *Compute) (*computeWire, error) {
 	}
 	return &computeWire{
 		HardwareAccelerator: v.HardwareAccelerator,
+		AcceleratorPoolId:   v.AcceleratorPoolId,
 	}, nil
 }
 
@@ -2863,6 +2865,7 @@ func computeFromWire(w *computeWire) (*Compute, error) {
 	}
 	return &Compute{
 		HardwareAccelerator: w.HardwareAccelerator,
+		AcceleratorPoolId:   w.AcceleratorPoolId,
 	}, nil
 }
 

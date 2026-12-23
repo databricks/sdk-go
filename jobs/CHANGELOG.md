@@ -1,5 +1,10 @@
 # Version changelog
 
+## Release v0.29.0 (2026-12-23)
+
+### API Changes
+* Add `AcceleratorPoolId` field for [v2.Compute](https://pkg.go.dev/github.com/databricks/sdk-go/jobs/v2#Compute).
+
 ## Release v0.28.0 (2026-12-22)
 
 ### API Changes

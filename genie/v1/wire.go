@@ -893,8 +893,9 @@ func (v *GenieCreateConversationMessageRequest) UnmarshalJSON(data []byte) error
 }
 
 type genieCreateEvalRunRequestWire struct {
-	SpaceId              *string  `json:"space_id,omitempty"`
-	BenchmarkQuestionIds []string `json:"benchmark_question_ids,omitempty"`
+	SpaceId              *string                `json:"space_id,omitempty"`
+	BenchmarkQuestionIds []string               `json:"benchmark_question_ids,omitempty"`
+	ExecutionMode        GenieEvalExecutionMode `json:"execution_mode,omitempty"`
 }
 
 func genieCreateEvalRunRequestToWire(v *GenieCreateEvalRunRequest) (*genieCreateEvalRunRequestWire, error) {
@@ -904,6 +905,7 @@ func genieCreateEvalRunRequestToWire(v *GenieCreateEvalRunRequest) (*genieCreate
 	return &genieCreateEvalRunRequestWire{
 		SpaceId:              v.SpaceId,
 		BenchmarkQuestionIds: v.BenchmarkQuestionIds,
+		ExecutionMode:        v.ExecutionMode,
 	}, nil
 }
 
@@ -914,6 +916,7 @@ func genieCreateEvalRunRequestFromWire(w *genieCreateEvalRunRequestWire) (*Genie
 	return &GenieCreateEvalRunRequest{
 		SpaceId:              w.SpaceId,
 		BenchmarkQuestionIds: w.BenchmarkQuestionIds,
+		ExecutionMode:        w.ExecutionMode,
 	}, nil
 }
 
@@ -1297,6 +1300,9 @@ type genieEvalResultDetailsWire struct {
 	AssessmentReasons   []ScoreReason           `json:"assessment_reasons,omitempty"`
 	ActualResponse      []genieEvalResponseWire `json:"actual_response,omitempty"`
 	ExpectedResponse    []genieEvalResponseWire `json:"expected_response,omitempty"`
+	EvaluationNote      *string                 `json:"evaluation_note,omitempty"`
+	ConversationId      *string                 `json:"conversation_id,omitempty"`
+	LlmJudgeReasoning   *string                 `json:"llm_judge_reasoning,omitempty"`
 }
 
 func genieEvalResultDetailsToWire(v *GenieEvalResultDetails) (*genieEvalResultDetailsWire, error) {
@@ -1321,6 +1327,9 @@ func genieEvalResultDetailsToWire(v *GenieEvalResultDetails) (*genieEvalResultDe
 		AssessmentReasons:   v.AssessmentReasons,
 		ActualResponse:      actualResponseWireValue,
 		ExpectedResponse:    expectedResponseWireValue,
+		EvaluationNote:      v.EvaluationNote,
+		ConversationId:      v.ConversationId,
+		LlmJudgeReasoning:   v.LlmJudgeReasoning,
 	}, nil
 }
 
@@ -1346,6 +1355,9 @@ func genieEvalResultDetailsFromWire(w *genieEvalResultDetailsWire) (*GenieEvalRe
 		AssessmentReasons:   w.AssessmentReasons,
 		ActualResponse:      actualResponsePublicValue,
 		ExpectedResponse:    expectedResponsePublicValue,
+		EvaluationNote:      w.EvaluationNote,
+		ConversationId:      w.ConversationId,
+		LlmJudgeReasoning:   w.LlmJudgeReasoning,
 	}, nil
 }
 
@@ -1374,15 +1386,16 @@ func (v *GenieEvalResultDetails) UnmarshalJSON(data []byte) error {
 }
 
 type genieEvalRunResponseWire struct {
-	EvalRunId            *string              `json:"eval_run_id,omitempty"`
-	EvalRunStatus        EvaluationStatusType `json:"eval_run_status,omitempty"`
-	RunByUser            *wireInt64           `json:"run_by_user,omitempty"`
-	CreatedTimestamp     *wireInt64           `json:"created_timestamp,omitempty"`
-	NumQuestions         *wireInt64           `json:"num_questions,omitempty"`
-	NumCorrect           *wireInt64           `json:"num_correct,omitempty"`
-	NumNeedsReview       *wireInt64           `json:"num_needs_review,omitempty"`
-	NumDone              *wireInt64           `json:"num_done,omitempty"`
-	LastUpdatedTimestamp *wireInt64           `json:"last_updated_timestamp,omitempty"`
+	EvalRunId            *string                `json:"eval_run_id,omitempty"`
+	EvalRunStatus        EvaluationStatusType   `json:"eval_run_status,omitempty"`
+	RunByUser            *wireInt64             `json:"run_by_user,omitempty"`
+	CreatedTimestamp     *wireInt64             `json:"created_timestamp,omitempty"`
+	NumQuestions         *wireInt64             `json:"num_questions,omitempty"`
+	NumCorrect           *wireInt64             `json:"num_correct,omitempty"`
+	NumNeedsReview       *wireInt64             `json:"num_needs_review,omitempty"`
+	NumDone              *wireInt64             `json:"num_done,omitempty"`
+	LastUpdatedTimestamp *wireInt64             `json:"last_updated_timestamp,omitempty"`
+	ExecutionMode        GenieEvalExecutionMode `json:"execution_mode,omitempty"`
 }
 
 func genieEvalRunResponseToWire(v *GenieEvalRunResponse) (*genieEvalRunResponseWire, error) {
@@ -1427,6 +1440,7 @@ func genieEvalRunResponseToWire(v *GenieEvalRunResponse) (*genieEvalRunResponseW
 		NumNeedsReview:       numNeedsReviewWireValue,
 		NumDone:              numDoneWireValue,
 		LastUpdatedTimestamp: lastUpdatedTimestampWireValue,
+		ExecutionMode:        v.ExecutionMode,
 	}, nil
 }
 
@@ -1472,6 +1486,7 @@ func genieEvalRunResponseFromWire(w *genieEvalRunResponseWire) (*GenieEvalRunRes
 		NumNeedsReview:       numNeedsReviewPublicValue,
 		NumDone:              numDonePublicValue,
 		LastUpdatedTimestamp: lastUpdatedTimestampPublicValue,
+		ExecutionMode:        w.ExecutionMode,
 	}, nil
 }
 

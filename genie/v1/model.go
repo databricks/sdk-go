@@ -478,6 +478,20 @@ const (
 	GenieEvalAssessment_NeedsReview GenieEvalAssessment = "NEEDS_REVIEW"
 )
 
+// The mode Genie uses to answer the benchmark questions in an evaluation run.
+type GenieEvalExecutionMode string
+
+const (
+	GenieEvalExecutionMode_Unspecified GenieEvalExecutionMode = ""
+	// Genie answers each question in chat mode.
+	GenieEvalExecutionMode_GenieEvalExecutionModeChat GenieEvalExecutionMode = "GENIE_EVAL_EXECUTION_MODE_CHAT"
+	// Genie answers each question in Agent mode.
+	GenieEvalExecutionMode_GenieEvalExecutionModeAgent GenieEvalExecutionMode = "GENIE_EVAL_EXECUTION_MODE_AGENT"
+	// Genie answers each question in Agent mode with Flash, which prioritizes
+	// response speed on simple tasks.
+	GenieEvalExecutionMode_GenieEvalExecutionModeFlash GenieEvalExecutionMode = "GENIE_EVAL_EXECUTION_MODE_FLASH"
+)
+
 type GenieEvalResponseType string
 
 const (
@@ -915,10 +929,12 @@ type GenieCreateEvalRunRequest struct {
 	// The ID associated with the Genie space where the evaluations will be
 	// executed.
 	SpaceId *string
-	// List of benchmark question IDs to evaluate. These questions must exist in the
-	// specified Genie space. If none are specified, then all benchmark questions
-	// are evaluated.
+	// IDs of the benchmark questions to evaluate. When empty, every benchmark
+	// question for the Agent is evaluated.
 	BenchmarkQuestionIds []string
+	// The mode Genie uses to answer the benchmark questions. The request is
+	// rejected if the requested execution mode is not available for the workspace.
+	ExecutionMode GenieEvalExecutionMode
 }
 
 type GenieCreateMessageCommentRequest struct {
@@ -968,11 +984,11 @@ type GenieDeleteConversationRequest struct {
 }
 
 type GenieEvalResponse struct {
-	// The content of this entry is the SQL statement when `response_type` is SQL,
-	// or Genie's text answer when it is TEXT.
+	// The SQL statement when `response_type` is SQL, or the text answer when it is
+	// TEXT.
 	Response *string
-	// Result of executing the SQL statement, only set when `response_type` is SQL.
-	// The value has the structure of a [Statement Execution API response].
+	// Result of running the SQL statement. Only set when `response_type` is SQL.
+	// Has the structure of a [Statement Execution API response].
 	//
 	// [Statement Execution API response]: https://docs.databricks.com/api/statement-execution/v1/get-statement-result
 	SqlExecutionResult *StatementResponse
@@ -980,9 +996,8 @@ type GenieEvalResponse struct {
 	ResponseType GenieEvalResponseType
 }
 
-// Shows summary information for an evaluation result. For detailed information
-// including SQL execution results, actual/expected responses, and assessment
-// scores, use GenieGetEvalResultDetails..
+// Summary of an evaluation result. Get the result details for its assessment
+// and responses..
 type GenieEvalResult struct {
 	// Unique identifier for this evaluation result.
 	ResultId *string
@@ -990,23 +1005,22 @@ type GenieEvalResult struct {
 	SpaceId *string
 	// The ID of the benchmark question that was evaluated.
 	BenchmarkQuestionId *string
-	// Current status of this result. NOT_STARTED and RUNNING mean the question has
-	// not finished. DONE means Genie answered and the response was assessed.
-	// EVALUATION_FAILED means Genie could not answer the question or the benchmark
-	// SQL could not run. EVALUATION_CANCELLED and EVALUATION_TIMEOUT mean the run
-	// was cancelled or its background job stopped before this question finished.
+	// Status of this result. NOT_STARTED and RUNNING mean the question has not
+	// finished. DONE means Genie answered and the response was assessed.
+	// EVALUATION_FAILED means Genie could not answer or the benchmark SQL could not
+	// run. EVALUATION_CANCELLED and EVALUATION_TIMEOUT mean the run was cancelled
+	// or its background job stopped before this question finished.
 	Status EvaluationStatusType
-	// Text of the benchmark question as it was when the run started. Later edits to
-	// the question do not change it.
+	// The benchmark question's text when the run started.
 	Question *string
-	// Benchmark SQL statement that defines the expected answer, as it was when the
-	// run started.
+	// The benchmark SQL when the run started. Empty when the benchmark has no SQL
+	// answer.
 	BenchmarkAnswer *string
-	// ID of the user who started the evaluation run.
+	// ID of the user who started the run.
 	CreatedByUser *int64
 }
 
-// Shows detailed information for an evaluation result..
+// Details of an evaluation result..
 type GenieEvalResultDetails struct {
 	// The unique identifier for the evaluation result.
 	ResultId *string
@@ -1014,21 +1028,18 @@ type GenieEvalResultDetails struct {
 	SpaceId *string
 	// The ID of the benchmark question that was evaluated.
 	BenchmarkQuestionId *string
-	// Current status of this evaluation result, not of the whole run. Once the
-	// status is DONE, the response and automatic assessment are complete. A user
-	// can still change the assessment manually.
+	// Status of this result, not of the whole run. Once DONE, the response and
+	// automatic assessment are complete. In chat mode, LLM judge reasons can still
+	// be added shortly after, and a user can change the assessment manually.
 	EvalRunStatus EvaluationStatusType
-	// Outcome of comparing Genie's response with the benchmark. GOOD means the
-	// results matched, BAD means they differed, and NEEDS_REVIEW means the
-	// comparison was inconclusive and a person should review the result. The value
-	// is only meaningful once the result status is DONE.
+	// Assessment of Genie's response against the expected answer: GOOD, BAD, or
+	// NEEDS_REVIEW when a person should review it. Only meaningful once the status
+	// is DONE.
 	Assessment GenieEvalAssessment
-	// Whether a user set the assessment manually after reviewing the result. A
-	// manual assessment replaces the automatic one and clears `assessment_reasons`.
+	// Whether a user set the assessment manually. A manual assessment replaces the
+	// automatic one and clears `assessment_reasons`.
 	ManualAssessment *bool
-	// Reasons for the assessment score.
-	//
-	// Assessment reasons describe why a Genie response was scored as BAD.
+	// Reasons Genie's response may be incorrect.
 	//
 	// Deterministic values (compared against the ground truth result): -
 	// EMPTY_RESULT: Genie's generated SQL results were empty for this benchmark
@@ -1075,51 +1086,61 @@ type GenieEvalResultDetails struct {
 	// (deprecated) - LLM_JUDGE_SYNTAX_ERROR (deprecated) - LLM_JUDGE_SEMANTIC_ERROR
 	// (deprecated)
 	AssessmentReasons []ScoreReason
-	// Genie's response to the benchmark question. A SQL entry carries the generated
-	// statement and its execution result, and a TEXT entry carries Genie's text
-	// answer. The list is empty when Genie produced no response.
+	// Genie's response. In chat mode, it contains a SQL entry with the generated
+	// statement and its result and/or a TEXT entry with Genie's text answer. In
+	// Agent mode and Flash, it contains a TEXT entry with Genie's final answer, or
+	// the SQL entry when there is no text answer. It is empty when Genie produced
+	// no response.
 	ActualResponse []GenieEvalResponse
-	// The expected answer from the benchmark question: one SQL entry with the
-	// benchmark SQL statement and its execution result.
+	// The benchmark's expected answer: one SQL entry with the benchmark SQL and its
+	// result. Empty when the benchmark has no SQL answer.
 	ExpectedResponse []GenieEvalResponse
+	// The benchmark's guidance for assessing a response, such as what a correct
+	// answer contains. Not set when the benchmark has no evaluation note.
+	EvaluationNote *string
+	// The conversation Genie answered the question in, for reading the full
+	// response: list its messages in chat mode, or its conversation items in Agent
+	// mode and Flash.
+	ConversationId *string
+	// The LLM judge's explanation of its verdict. In Agent mode and Flash the
+	// verdict sets the assessment. In chat mode it is advisory and does not change
+	// the assessment, and it can be added shortly after the result is DONE. A
+	// manual assessment does not change it.
+	LlmJudgeReasoning *string
 }
 
-// A benchmark evaluation run. A run asks Genie each selected benchmark question
-// in a Genie space, compares every response with the benchmark SQL, and records
-// one evaluation result per question. Runs execute asynchronously; poll the run
-// until its status is terminal, then list its results. All evaluation run
-// methods require CAN EDIT permission on the space. The public benchmark API
-// currently evaluates chat-mode responses..
+// A benchmark evaluation run, which records one evaluation result per benchmark
+// question. Poll the run until its status is terminal, then list its results.
+// All evaluation run methods require CAN EDIT permission on the Agent..
 type GenieEvalRunResponse struct {
 	// The unique identifier for the evaluation run.
 	EvalRunId *string
-	// Current status of the run, derived from the statuses of its results. Unless a
-	// result has timed out or the run has been cancelled, the run is RUNNING while
-	// any question has not finished. It is DONE once every question has finished,
-	// whether it was scored or failed. EVALUATION_CANCELLED means the run was
-	// cancelled before all questions finished, and EVALUATION_TIMEOUT means the
-	// background evaluation job stopped before they did. DONE, EVALUATION_CANCELLED
-	// and EVALUATION_TIMEOUT are terminal run statuses. NOT_STARTED and
-	// EVALUATION_FAILED appear only on individual results.
+	// Status of the run, derived from its results. The run is RUNNING while any
+	// question has not finished, and DONE once every question has finished, whether
+	// it was assessed or failed. EVALUATION_CANCELLED means the run was cancelled,
+	// and EVALUATION_TIMEOUT means its background job stopped, before every
+	// question finished. DONE, EVALUATION_CANCELLED and EVALUATION_TIMEOUT are
+	// terminal. NOT_STARTED and EVALUATION_FAILED appear only on results.
 	EvalRunStatus EvaluationStatusType
-	// User ID who initiated the evaluation run.
+	// ID of the user who started the run.
 	RunByUser *int64
-	// Timestamp when the evaluation run was created (milliseconds since epoch).
+	// Timestamp when the run was created, in milliseconds since the epoch.
 	CreatedTimestamp *int64
-	// Total number of questions in the evaluation run.
+	// Number of questions in the run.
 	NumQuestions *int64
 	// Number of questions whose result is assessed GOOD, including results assessed
 	// manually.
 	NumCorrect *int64
-	// Number of finished questions whose result is assessed NEEDS_REVIEW and has
-	// not been reviewed manually yet.
+	// Number of finished questions assessed NEEDS_REVIEW and not yet reviewed
+	// manually.
 	NumNeedsReview *int64
-	// Number of questions that have finished, either scored (DONE) or failed
+	// Number of finished questions, whether assessed (DONE) or failed
 	// (EVALUATION_FAILED). Cancelled and timed-out questions are not counted.
 	NumDone *int64
-	// Timestamp when the evaluation run was last updated (milliseconds since
-	// epoch).
+	// Timestamp when the run was last updated, in milliseconds since the epoch.
 	LastUpdatedTimestamp *int64
+	// The mode Genie used to answer the benchmark questions.
+	ExecutionMode GenieEvalExecutionMode
 }
 
 type GenieExecuteMessageAttachmentQueryRequest struct {
@@ -1323,14 +1344,14 @@ type GenieListEvalResultsRequest struct {
 	SpaceId *string
 	// The unique identifier for the evaluation run.
 	EvalRunId *string
-	// Maximum number of eval results to return per page.
+	// Maximum number of results to return per page.
 	PageSize *int
 	// Opaque token to retrieve the next page of results.
 	PageToken *string
 }
 
 type GenieListEvalResultsResponse struct {
-	// List of evaluation results for the specified run.
+	// The run's evaluation results.
 	EvalResults []GenieEvalResult
 	// The token to use for retrieving the next page of results.
 	NextPageToken *string

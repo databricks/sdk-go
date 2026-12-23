@@ -116,7 +116,9 @@ const (
 	IngestionSourceType_MetaMarketing     IngestionSourceType = "META_MARKETING"
 	// Google Ads advertising and reporting data, ingested through the Google Ads
 	// API.
-	IngestionSourceType_GoogleAds      IngestionSourceType = "GOOGLE_ADS"
+	IngestionSourceType_GoogleAds IngestionSourceType = "GOOGLE_ADS"
+	// TikTok Ads advertising and reporting data, ingested through the TikTok API
+	// for Business.
 	IngestionSourceType_TiktokAds      IngestionSourceType = "TIKTOK_ADS"
 	IngestionSourceType_Zendesk        IngestionSourceType = "ZENDESK"
 	IngestionSourceType_Outlook        IngestionSourceType = "OUTLOOK"
@@ -764,6 +766,8 @@ type ConnectorOptions_ConnectorOptions_GoogleAdsOptions struct {
 func (*ConnectorOptions_ConnectorOptions_GoogleAdsOptions) isConnectorOptions_ConnectorOptions() {}
 
 // ConnectorOptions_ConnectorOptions_TiktokAdsOptions selects TiktokAdsOptions for ConnectorOptions.ConnectorOptions.
+// TikTok Ads options for this object, such as the lookback window, sync start
+// date and custom report definition.
 type ConnectorOptions_ConnectorOptions_TiktokAdsOptions struct {
 	TiktokAdsOptions TikTokAdsOptions
 }
