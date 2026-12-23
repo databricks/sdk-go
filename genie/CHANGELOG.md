@@ -1,5 +1,12 @@
 # Version changelog
 
+## Release v0.18.0 (2026-12-23)
+
+### API Changes
+* Add `ExecutionMode` field for [v1.GenieCreateEvalRunRequest](https://pkg.go.dev/github.com/databricks/sdk-go/genie/v1#GenieCreateEvalRunRequest).
+* Add `EvaluationNote`, `ConversationId` and `LlmJudgeReasoning` fields for [v1.GenieEvalResultDetails](https://pkg.go.dev/github.com/databricks/sdk-go/genie/v1#GenieEvalResultDetails).
+* Add `ExecutionMode` field for [v1.GenieEvalRunResponse](https://pkg.go.dev/github.com/databricks/sdk-go/genie/v1#GenieEvalRunResponse).
+
 ## Release v0.17.0 (2026-12-21)
 
 ## Release v0.16.0 (2026-12-17)

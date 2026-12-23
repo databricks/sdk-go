@@ -497,11 +497,10 @@ func (w *GenieCreateConversationMessageWaiter) Wait(ctx context.Context, opts ..
 	return result, nil
 }
 
-// Starts a benchmark evaluation run that asks Genie each selected benchmark
-// question in a Genie space and compares every response with the benchmark SQL.
-// The run executes asynchronously: the response is the new run with its current
-// status. If it is still running, poll with the get method until the status is
-// terminal.
+// Starts a benchmark evaluation run: Genie answers each selected benchmark
+// question, and each response is assessed against the benchmark's expected
+// answer. The run executes asynchronously; poll it with [Get a benchmark
+// evaluation run](:method:genie/geniegetevalrun) until its status is terminal.
 func (c *internalClient) GenieCreateEvalRun(ctx context.Context, req GenieCreateEvalRunRequest, opts ...call.Option) (*GenieEvalRunResponse, error) {
 	wireReq, err := genieCreateEvalRunRequestToWire(&req)
 	if err != nil {
@@ -1264,10 +1263,9 @@ func (c *internalClient) GenieGetDownloadFullQueryResult(ctx context.Context, re
 	return resp, nil
 }
 
-// Gets the full result for one benchmark question in an evaluation run: its
-// assessment and the reasons for it, Genie's response with the SQL execution
-// result, and the expected response from the benchmark. The result must belong
-// to the given run.
+// Gets the full result for one benchmark question in an evaluation run: the
+// assessment and its reasons, Genie's response, and the expected response. The
+// result must belong to the given run.
 func (c *internalClient) GenieGetEvalResultDetails(ctx context.Context, req GenieGetEvalResultDetailsRequest, opts ...call.Option) (*GenieEvalResultDetails, error) {
 
 	headers := http.Header{}

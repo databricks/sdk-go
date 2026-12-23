@@ -1435,7 +1435,8 @@ type FeatureBackfillStatus struct {
 	// Status of each output date range, covering each requested range plus one
 	// window after its end; adjacent ranges with the same state and phase are
 	// merged. Failed ranges appear while the backfill is still running and turn
-	// SUCCEEDED if a retry succeeds; empty for column-selection features.
+	// SUCCEEDED if a retry succeeds; empty for column-selection features and for a
+	// feature deleted after the backfill was submitted.
 	DateStatuses []BackfillDateRangeStatus
 }
 
@@ -3412,7 +3413,8 @@ type UpdateMaterializationSetRequest struct {
 	// settings.
 	MaterializationSet *MaterializationSet
 	// The fields to update, relative to the materialization set. Supported values
-	// are `materialized_features`, `*`, and the pause-only paths
+	// are `materialized_features`, `*`, the notifications-only path
+	// `materialized_features.*.notifications`, and the pause-only paths
 	// `materialized_features.*.cron_schedule_trigger.paused` and
 	// `materialized_features.*.table_trigger.paused`.
 	//
@@ -3422,6 +3424,13 @@ type UpdateMaterializationSetRequest struct {
 	//
 	// Broad masks support changing pause and notifications together. Include every
 	// member to preserve membership. An omitted `paused` is reset to `false`.
+	//
+	// The notifications-only path updates the batch jobs for the supplied members.
+	// Identify each member by feature name, online store name (for online
+	// destinations), and streaming mode, as for pause-only paths. Omitted
+	// notifications clear them for the affected job. Omitted members stay in the
+	// set. Other fields are ignored. This path cannot be combined with broad or
+	// pause-only paths.
 	//
 	// Pause-only paths may be combined with each other, but cannot be mixed with
 	// `materialized_features` or `*`, whose omitted-member semantics differ. Each

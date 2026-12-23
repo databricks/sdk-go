@@ -2,4 +2,4 @@ package internal
 
 const ModuleName = "sdk-go-pipelines"
 
-const Version = "0.24.0"
+const Version = "0.25.0"
