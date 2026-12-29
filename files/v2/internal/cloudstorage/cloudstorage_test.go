@@ -182,6 +182,41 @@ func TestStallGuardDoesNotArmTheTimerAfterClose(t *testing.T) {
 	}
 }
 
+// The transport may close the body on one goroutine while the goroutine that
+// writes it is still reading it. The race detector (on for this target and in
+// the mirror's CI) reports unsynchronized access to the stall timer.
+func TestStallGuardedBody_readConcurrentWithClose(t *testing.T) {
+	const reads = 1000
+	const chunk = 8
+	body := stallGuardedBody(io.NopCloser(bytes.NewReader(make([]byte, reads*chunk))), time.Hour, func(error) {})
+
+	readErr := make(chan error, 1)
+	go func() {
+		buf := make([]byte, chunk)
+		for i := range reads {
+			if _, err := body.Read(buf); err != nil {
+				readErr <- fmt.Errorf("Read %d: %w", i, err)
+				return
+			}
+		}
+		readErr <- nil
+	}()
+
+	// No synchronization with the reader on purpose: the first Read creates the
+	// timer, and Close must not race with it.
+	if err := body.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	select {
+	case err := <-readErr:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("reads did not finish after Close")
+	}
+}
+
 func TestStallGuardStopsTimerOnClose(t *testing.T) {
 	var cancelled atomic.Bool
 	cancel := func(error) { cancelled.Store(true) }

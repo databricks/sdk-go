@@ -1,5 +1,7 @@
 # Version changelog
 
+## Release v0.8.0 (2026-12-29)
+
 ## Release v0.7.0 (2026-12-21)
 
 ### Breaking Changes

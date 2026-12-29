@@ -9,6 +9,9 @@
 // Databricks tools (Terraform provider, CLI, partner integrations)
 // should call [SetProduct], [SetPartner], or [AddToDefault] at startup
 // to register global metadata before any client is created.
+//
+// The product is rendered first, as in the classic Go SDK, because usage
+// telemetry attributes requests by the first segment.
 package clientinfo
 
 import (
@@ -103,16 +106,20 @@ func containsSegment(segments []segment, key, value string) bool {
 	return false
 }
 
-// base holds segments added via [AddToDefault], [SetProduct], and
-// [SetPartner]. [Default] returns a copy of this with env detection
-// appended.
+// defaultProduct matches the classic Go SDK's default.
+var defaultProduct = segment{"unknown", "0.0.0"}
+
+// product is set via [SetProduct] and always rendered first.
+var product = defaultProduct
+
+// base holds segments added via [AddToDefault] and [SetPartner].
 var base ClientInfo
 
 // Default returns a [ClientInfo] populated with SDK metadata, runtime
 // information, segments registered via [AddToDefault], and automatically
 // detected environment properties.
 func Default() ClientInfo {
-	return defaultWithEnv(os.LookupEnv)
+	return defaultWithEnv(os.LookupEnv, currentHost)
 }
 
 // lookupFunc has the same signature as [os.LookupEnv]. It is used to
@@ -124,15 +131,31 @@ func lookupNonEmpty(lookupEnv lookupFunc, name string) (string, bool) {
 	return value, ok && value != ""
 }
 
-func defaultWithEnv(lookupEnv lookupFunc) ClientInfo {
-	// 3 fixed + base segments + up to 6 environment-derived segments.
-	s := make([]segment, 0, 3+len(base.segments)+6)
+// hostInfo holds the runtime values rendered in the go/ and os/ segments.
+// It is a parameter of defaultWithEnv so tests can use fixed values.
+type hostInfo struct {
+	goVersion string
+	goos      string
+}
+
+var currentHost = hostInfo{goVersion: cachedGoVersion, goos: runtime.GOOS}
+
+func defaultWithEnv(lookupEnv lookupFunc, host hostInfo) ClientInfo {
+	// 4 fixed + base segments + up to 6 environment-derived segments.
+	s := make([]segment, 0, 4+len(base.segments)+6)
 	s = append(s,
+		product,
 		segment{internal.ModuleName, internal.Version},
-		segment{"go", cachedGoVersion},
-		segment{"os", runtime.GOOS},
+		segment{"go", host.goVersion},
+		segment{"os", host.goos},
 	)
-	s = append(s, base.segments...)
+	for _, seg := range base.segments {
+		// The product is already first; don't repeat it if it was also
+		// registered through AddToDefault.
+		if seg != product {
+			s = append(s, seg)
+		}
+	}
 	if product, version := detectUpstream(lookupEnv); product != "" {
 		s = append(s, segment{"upstream", product}, segment{"upstream-version", version})
 	}
@@ -167,15 +190,21 @@ func detectRuntimeVersion(lookupEnv lookupFunc) string {
 	return ""
 }
 
-// SetProduct sets the product name and version globally. The version must
-// be a valid semver string.
+// SetProduct sets the product name and version globally, replacing any
+// previously set product. The version must be a valid semver string.
 //
 // Must be called before any client is created. Not safe for concurrent use.
 func SetProduct(name, version string) error {
+	// Check the version first, as before SetProduct stopped delegating to
+	// AddToDefault, so the error for an invalid name and version is unchanged.
 	if !isSemVer(version) {
-		return fmt.Errorf("%w: %s", ErrInvalidVersion, version)
+		return fmt.Errorf("%w: %q", ErrInvalidVersion, version)
 	}
-	return AddToDefault(name, version)
+	if !isValidSegment(name) {
+		return fmt.Errorf("%w: %q", ErrInvalidKey, name)
+	}
+	product = segment{name, version}
+	return nil
 }
 
 // SetPartner adds a partner identifier globally. Partner attribution is

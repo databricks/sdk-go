@@ -8,8 +8,8 @@ replace (
 )
 
 require (
-	github.com/databricks/sdk-go/auth v0.7.0
-	github.com/databricks/sdk-go/core v0.6.0
+	github.com/databricks/sdk-go/auth v0.8.0
+	github.com/databricks/sdk-go/core v0.7.0
 )
 
 require (

@@ -102,8 +102,9 @@ type Profile struct {
 	// AccountID is the Databricks Account ID for Accounts API.
 	AccountID string
 
-	// GroupID is the ID of the group whose role is assumed when obtaining
-	// OAuth tokens.
+	// GroupID is the group whose role is assumed by OAuth M2M and WIF.
+	// CLI authentication trusts the CLI grant and does not bind the
+	// returned token to GroupID. Changing a CLI grant's group requires login.
 	GroupID string
 
 	// Token is the personal access token for PAT authentication.

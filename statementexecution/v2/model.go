@@ -48,6 +48,8 @@ const (
 	ColumnTypeName_Null ColumnTypeName = "NULL"
 	// A user-defined type.
 	ColumnTypeName_UserDefinedType ColumnTypeName = "USER_DEFINED_TYPE"
+	// Times of day without a date or time zone.
+	ColumnTypeName_Time ColumnTypeName = "TIME"
 )
 
 type FetchDisposition string

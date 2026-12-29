@@ -3258,11 +3258,9 @@ type GitSource_GitReference_GitCommit struct {
 
 func (*GitSource_GitReference_GitCommit) isGitSource_GitReference() {}
 
-// Configuration for Power BI incremental refresh applied to all IMPORT mode
-// tables. When set, IMPORT tables with incremental_refresh_datetime_column will
-// use date-based partitioning for incremental imports instead of full
-// refreshes. The refresh windows and mode are shared across all tables; the
-// partition column is specified per-table on PowerBiTable..
+// Configuration for Power BI incremental refresh on IMPORT mode tables. When
+// set, IMPORT tables with incremental_refresh_datetime_column will use
+// date-based partitioning for incremental imports instead of full refreshes..
 type IncrementalRefreshConfig struct {
 	// Number of periods in the rolling refresh window. Partitions within this
 	// window are re-imported on each refresh. Default: 1
@@ -4361,17 +4359,17 @@ type PowerBiTable struct {
 	// The Power BI storage mode of the table
 	StorageMode StorageMode
 	// The datetime column used for incremental refresh partitioning on this table.
-	// e.g., "order_date", "updated_at" Only applicable when the task has
-	// incremental_refresh_config set and this table uses IMPORT storage mode.
+	// e.g., "order_date", "updated_at" Only applicable when an incremental refresh
+	// policy is set and this table uses IMPORT mode.
 	IncrementalRefreshDatetimeColumn *string
 	// The column used for Power BI's "detect data changes" polling expression on
-	// this table. When the task's IncrementalRefreshConfig.detect_data_changes is
-	// true, Power BI evaluates MAX(this_column) per partition and skips partitions
-	// whose value hasn't changed since the previous refresh. Falls back to
-	// incremental_refresh_datetime_column when unset, which is fine for the common
-	// case where the partition column is also a good change-detection signal. Set
-	// this explicitly when you want to partition on one column (e.g., event_date)
-	// but detect changes on another (e.g., last_modified_at).
+	// this table. When the effective IncrementalRefreshConfig.detect_data_changes
+	// is true, Power BI evaluates MAX(this_column) per partition and skips
+	// partitions whose value hasn't changed since the previous refresh. Falls back
+	// to incremental_refresh_datetime_column when unset, which is fine for the
+	// common case where the partition column is also a good change-detection
+	// signal. Set this explicitly when you want to partition on one column (e.g.,
+	// event_date) but detect changes on another (e.g., last_modified_at).
 	DetectDataChangesColumn *string
 }
 
