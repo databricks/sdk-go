@@ -2,7 +2,6 @@ package clientinfo
 
 import (
 	"errors"
-	"runtime"
 	"strings"
 	"testing"
 
@@ -141,9 +140,16 @@ func TestClientInfo_With_noMutation(t *testing.T) {
 
 func resetBase(t *testing.T) {
 	t.Helper()
-	orig := base
-	t.Cleanup(func() { base = orig })
+	origProduct, origBase := product, base
+	t.Cleanup(func() { product, base = origProduct, origBase })
 }
+
+// testHost is a fixed host so expected user agents don't depend on the
+// machine running the tests.
+var testHost = hostInfo{goVersion: "1.22.0", goos: "plan9"}
+
+// fixedSegments are the SDK, Go, and OS segments that follow the product.
+var fixedSegments = internal.ModuleName + "/" + internal.Version + " go/1.22.0 os/plan9"
 
 // mockEnv returns a lookupFunc backed by a map. Keys not in the map
 // are treated as unset.
@@ -169,7 +175,7 @@ func TestDefault_passLookupFunc(t *testing.T) {
 }
 
 func TestDefault(t *testing.T) {
-	prefix := internal.ModuleName + "/" + internal.Version + " go/" + cachedGoVersion + " os/" + runtime.GOOS
+	prefix := "unknown/0.0.0 " + fixedSegments
 
 	testCases := []struct {
 		desc string
@@ -290,7 +296,7 @@ func TestDefault(t *testing.T) {
 		t.Run(tc.desc, func(t *testing.T) {
 			resetBase(t)
 
-			got := defaultWithEnv(mockEnv(tc.env)).String()
+			got := defaultWithEnv(mockEnv(tc.env), testHost).String()
 
 			if got != tc.want {
 				t.Errorf("defaultWithEnv() = %q, want %q", got, tc.want)
@@ -475,43 +481,109 @@ func TestDetectMetaHarness_multiple(t *testing.T) {
 
 func TestSetProduct(t *testing.T) {
 	testCases := []struct {
-		desc       string
-		name       string
-		version    string
-		wantErr    error
-		wantInBase string
+		desc     string
+		previous *segment
+		name     string
+		version  string
+		wantErr  error
+		want     string
 	}{
 		{
-			desc:       "valid product",
-			name:       "my-app",
-			version:    "1.2.3",
-			wantInBase: "my-app/1.2.3",
+			desc:    "valid product is rendered first",
+			name:    "my-app",
+			version: "1.2.3",
+			want:    "my-app/1.2.3 " + fixedSegments,
 		},
 		{
-			desc:    "invalid name with space",
+			desc:     "replaces a previously set product",
+			previous: &segment{"old-app", "0.1.0"},
+			name:     "my-app",
+			version:  "1.2.3",
+			want:     "my-app/1.2.3 " + fixedSegments,
+		},
+		{
+			desc:    "invalid name with space keeps the default product",
 			name:    "invalid name",
 			version: "1.0.0",
 			wantErr: ErrInvalidKey,
+			want:    "unknown/0.0.0 " + fixedSegments,
 		},
 		{
-			desc:    "invalid version not semver",
+			desc:    "invalid name and version reports the version",
+			name:    "invalid name",
+			version: "not-semver",
+			wantErr: ErrInvalidVersion,
+			want:    "unknown/0.0.0 " + fixedSegments,
+		},
+		{
+			desc:    "invalid version keeps the default product",
 			name:    "valid-name",
 			version: "not-semver",
 			wantErr: ErrInvalidVersion,
+			want:    "unknown/0.0.0 " + fixedSegments,
 		},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
 			resetBase(t)
+			if tc.previous != nil {
+				if err := SetProduct(tc.previous.key, tc.previous.value); err != nil {
+					t.Fatalf("setup SetProduct() error: %v", err)
+				}
+			}
 
 			gotErr := SetProduct(tc.name, tc.version)
 
 			if !errors.Is(gotErr, tc.wantErr) {
 				t.Errorf("SetProduct() error = %v, want %v", gotErr, tc.wantErr)
 			}
-			if got := base.String(); got != tc.wantInBase {
-				t.Errorf("base = %q, want %q", got, tc.wantInBase)
+			if got := defaultWithEnv(mockEnv(nil), testHost).String(); got != tc.want {
+				t.Errorf("defaultWithEnv() = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+// TestDefault_withProduct checks rendering once a product is set: the
+// classic-SDK-compatible order (product, fixed segments, global segments, then
+// env detection), and a product also added through AddToDefault rendered once.
+func TestDefault_withProduct(t *testing.T) {
+	testCases := []struct {
+		desc     string
+		segments []segment
+		env      map[string]string
+		want     string
+	}{
+		{
+			desc:     "product, fixed segments, global segments, then env detection",
+			segments: []segment{{"cmd", "fs_cp"}},
+			env:      map[string]string{"GITHUB_ACTIONS": "true"},
+			want:     "cli/1.2.3 " + fixedSegments + " cmd/fs_cp cicd/github",
+		},
+		{
+			desc:     "product also registered through AddToDefault is rendered once",
+			segments: []segment{{"cli", "1.2.3"}},
+			want:     "cli/1.2.3 " + fixedSegments,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.desc, func(t *testing.T) {
+			resetBase(t)
+			if err := SetProduct("cli", "1.2.3"); err != nil {
+				t.Fatalf("SetProduct() error: %v", err)
+			}
+			for _, seg := range tc.segments {
+				if err := AddToDefault(seg.key, seg.value); err != nil {
+					t.Fatalf("AddToDefault() error: %v", err)
+				}
+			}
+
+			got := defaultWithEnv(mockEnv(tc.env), testHost).String()
+
+			if got != tc.want {
+				t.Errorf("defaultWithEnv() = %q, want %q", got, tc.want)
 			}
 		})
 	}

@@ -147,7 +147,26 @@ const (
 	envFakeExpiry  = "TEST_FAKE_CLI_EXPIRY"
 	envFakeToken   = "TEST_FAKE_CLI_TOKEN"
 	envFakeCLIArgs = "TEST_FAKE_CLI_ARGS"
+	envFakeCLILog  = "TEST_FAKE_CLI_LOG"
 )
+
+func recordFakeCLIArgs() {
+	logPath := os.Getenv(envFakeCLILog)
+	if logPath == "" {
+		return
+	}
+	f, err := os.OpenFile(logPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	_, err = fmt.Fprintln(f, strings.Join(os.Args[1:], " "))
+	closeErr := f.Close()
+	if err != nil || closeErr != nil {
+		fmt.Fprintf(os.Stderr, "recording CLI arguments: %v, closing: %v\n", err, closeErr)
+		os.Exit(1)
+	}
+}
 
 func validateFakeCLIArgs() {
 	want := os.Getenv(envFakeCLIArgs)
@@ -168,6 +187,7 @@ func TestMain(m *testing.M) {
 	if mode == "" {
 		os.Exit(m.Run())
 	}
+	recordFakeCLIArgs()
 	switch mode {
 	case "ok":
 		validateFakeCLIArgs()
@@ -193,9 +213,13 @@ func TestMain(m *testing.M) {
 		}
 		// Fall through and behave like "ok" for the --host invocation.
 		validateFakeCLIArgs()
+		expiry := os.Getenv(envFakeExpiry)
+		if expiry == "" {
+			expiry = time.Now().Add(1 * time.Hour).UTC().Format(time.RFC3339)
+		}
 		fmt.Fprintf(os.Stdout,
 			`{"access_token":"fallback-token","token_type":"Bearer","expiry":%q}`,
-			time.Now().Add(1*time.Hour).UTC().Format(time.RFC3339))
+			expiry)
 		os.Exit(0)
 	case "error":
 		fmt.Fprintln(os.Stderr, "Error: something broke")

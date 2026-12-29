@@ -1,5 +1,11 @@
 # Version changelog
 
+## Release v0.16.0 (2026-12-29)
+
+### API Changes
+* Add `ColumnTypeName_Time` enum value for [v1.ColumnTypeName](https://pkg.go.dev/github.com/databricks/sdk-go/statementexecution/v1#ColumnTypeName).
+* Add `ColumnTypeName_Time` enum value for [v2.ColumnTypeName](https://pkg.go.dev/github.com/databricks/sdk-go/statementexecution/v2#ColumnTypeName).
+
 ## Release v0.15.0 (2026-12-21)
 
 ## Release v0.14.0 (2026-12-17)

@@ -29,6 +29,7 @@ const (
 	ColumnTypeName_Char            ColumnTypeName = "CHAR"
 	ColumnTypeName_Null            ColumnTypeName = "NULL"
 	ColumnTypeName_UserDefinedType ColumnTypeName = "USER_DEFINED_TYPE"
+	ColumnTypeName_Time            ColumnTypeName = "TIME"
 )
 
 type Disposition string

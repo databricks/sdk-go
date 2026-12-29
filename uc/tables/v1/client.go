@@ -719,6 +719,10 @@ func (c *internalClient) ListTablesIter(ctx context.Context, req ListTablesReque
 		// Keep pagination state local to this traversal so reusing the iterator starts
 		// from the original request. Reference-bearing fields remain shared and read-only.
 		pageReq := req
+		// Some lists return every item in one response when the page size is unset.
+		if pageReq.MaxResults == nil {
+			pageReq.MaxResults = new(0)
+		}
 		for {
 			resp, err := c.ListTables(ctx, pageReq, opts...)
 			if err != nil {

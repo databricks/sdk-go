@@ -1392,6 +1392,10 @@ func (c *internalClient) ListProviderSharesIter(ctx context.Context, req ListPro
 		// Keep pagination state local to this traversal so reusing the iterator starts
 		// from the original request. Reference-bearing fields remain shared and read-only.
 		pageReq := req
+		// Some lists return every item in one response when the page size is unset.
+		if pageReq.MaxResults == nil {
+			pageReq.MaxResults = new(0)
+		}
 		for {
 			resp, err := c.ListProviderShares(ctx, pageReq, opts...)
 			if err != nil {
@@ -1507,6 +1511,10 @@ func (c *internalClient) ListProvidersIter(ctx context.Context, req ListProvider
 		// Keep pagination state local to this traversal so reusing the iterator starts
 		// from the original request. Reference-bearing fields remain shared and read-only.
 		pageReq := req
+		// Some lists return every item in one response when the page size is unset.
+		if pageReq.MaxResults == nil {
+			pageReq.MaxResults = new(0)
+		}
 		for {
 			resp, err := c.ListProviders(ctx, pageReq, opts...)
 			if err != nil {
@@ -1697,6 +1705,10 @@ func (c *internalClient) ListRecipientsIter(ctx context.Context, req ListRecipie
 		// Keep pagination state local to this traversal so reusing the iterator starts
 		// from the original request. Reference-bearing fields remain shared and read-only.
 		pageReq := req
+		// Some lists return every item in one response when the page size is unset.
+		if pageReq.MaxResults == nil {
+			pageReq.MaxResults = new(0)
+		}
 		for {
 			resp, err := c.ListRecipients(ctx, pageReq, opts...)
 			if err != nil {
@@ -1955,6 +1967,10 @@ func (c *internalClient) ListSharesIter(ctx context.Context, req ListSharesReque
 		// Keep pagination state local to this traversal so reusing the iterator starts
 		// from the original request. Reference-bearing fields remain shared and read-only.
 		pageReq := req
+		// Some lists return every item in one response when the page size is unset.
+		if pageReq.MaxResults == nil {
+			pageReq.MaxResults = new(0)
+		}
 		for {
 			resp, err := c.ListShares(ctx, pageReq, opts...)
 			if err != nil {

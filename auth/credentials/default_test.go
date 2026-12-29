@@ -399,17 +399,21 @@ func TestDefaultCredentials_GroupedChainExhaustionReturnsNoAuthConfigured(t *tes
 	}
 }
 
-// TestDefaultCredentials_BuiltInUnsupportedStrategiesRejectGroup verifies that
-// the built-in PAT and CLI strategies reject explicit grouped authentication.
-func TestDefaultCredentials_BuiltInUnsupportedStrategiesRejectGroup(t *testing.T) {
+func TestDefaultCredentials_BuiltInGroupSupport(t *testing.T) {
+	type result struct {
+		Error       string
+		CLINotFound bool
+	}
 	testCases := []struct {
 		name     string
 		authType string
 		profile  profiles.Profile
+		want     result
 	}{
 		{
 			name:     "PAT",
 			authType: "pat",
+			want:     result{Error: `auth type "pat" does not support group role assumption. Use OAuth M2M or Workload Identity Federation`},
 			profile: profiles.Profile{
 				Host:  testHost,
 				Token: "dapi-normal-access",
@@ -418,6 +422,7 @@ func TestDefaultCredentials_BuiltInUnsupportedStrategiesRejectGroup(t *testing.T
 		{
 			name:     "Databricks CLI",
 			authType: "databricks-cli",
+			want:     result{Error: "databricks CLI not found", CLINotFound: true},
 			profile: profiles.Profile{
 				Name:              "DEFAULT",
 				Host:              testHost,
@@ -434,9 +439,16 @@ func TestDefaultCredentials_BuiltInUnsupportedStrategiesRejectGroup(t *testing.T
 
 			creds := NewDefaultCredentials(DefaultCredentialsOptions{Profile: &profile})
 
-			_, err := creds.AuthHeaders(context.Background())
-			if err == nil || !strings.Contains(err.Error(), "does not support group role assumption") {
-				t.Fatalf("AuthHeaders() error = %v", err)
+			_, err := creds.AuthHeaders(t.Context())
+			got := result{CLINotFound: errors.Is(err, errCLINotFound)}
+			if err != nil {
+				got.Error = err.Error()
+			}
+			if got.CLINotFound {
+				got.Error = errCLINotFound.Error()
+			}
+			if diff := cmp.Diff(tc.want, got); diff != "" {
+				t.Errorf("group support mismatch (-want +got):\n%s", diff)
 			}
 		})
 	}

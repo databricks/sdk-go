@@ -1772,8 +1772,9 @@ type GenerateDatabaseCredentialRequest struct {
 	Endpoint *string
 	// The display name of a `<Databricks>` workspace group. When set, the returned
 	// credential is scoped to this group, so the caller connects directly as the
-	// group's Postgres role. The caller must be a member of the group. When
-	// omitted, the credential is scoped to the caller's own identity.
+	// group's Postgres role, and the role's Postgres grants apply. The caller must
+	// be a member of the group. When omitted, the credential is scoped to the
+	// caller's own identity.
 	GroupName *string
 	// Expiration information for the credential. Users can specify either
 	// expire_time or ttl. If unspecified, maximum allowed duration (1 hour) is

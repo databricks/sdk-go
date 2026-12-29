@@ -157,7 +157,9 @@ func (c *internalClient) CancelIssueDetectionRun(ctx context.Context, req Cancel
 	return resp, nil
 }
 
-// Creates an issue in an experiment.
+// Creates an issue in an experiment. An experiment can have at most 500 Issues,
+// of any status; creating one more fails with RESOURCE_EXHAUSTED, and deleting
+// Issues makes room.
 func (c *internalClient) CreateIssue(ctx context.Context, req CreateIssueRequest, opts ...call.Option) (*Issue, error) {
 	wireReq, err := createIssueRequestToWire(&req)
 	if err != nil {

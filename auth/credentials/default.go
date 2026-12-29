@@ -52,8 +52,9 @@ func defaultStrategies() []strategy {
 			configure:               configureM2M,
 		},
 		{
-			name:      "databricks-cli",
-			configure: configureU2M,
+			name:                    "databricks-cli",
+			supportsGroupAssumption: true,
+			configure:               configureU2M,
 		},
 		{
 			name:                    "env-oidc",
