@@ -1,5 +1,14 @@
 # Version changelog
 
+## Release v0.36.0 (2026-12-30)
+
+### API Changes
+* Add `RangeMode` field for [v1.BackfillFeaturesRequest](https://pkg.go.dev/github.com/databricks/sdk-go/features/v1#BackfillFeaturesRequest).
+* Add `View` field for [v1.GetMaterializationSetRequest](https://pkg.go.dev/github.com/databricks/sdk-go/features/v1#GetMaterializationSetRequest).
+* Add `View` field for [v1.GetMaterializedFeatureRequest](https://pkg.go.dev/github.com/databricks/sdk-go/features/v1#GetMaterializedFeatureRequest).
+* Add `Readiness` and `ActiveOperation` fields for [v1.MaterializationSet](https://pkg.go.dev/github.com/databricks/sdk-go/features/v1#MaterializationSet).
+* Add `Readiness` field for [v1.MaterializedFeature](https://pkg.go.dev/github.com/databricks/sdk-go/features/v1#MaterializedFeature).
+
 ## Release v0.35.0 (2026-12-29)
 
 ## Release v0.34.0 (2026-12-23)
