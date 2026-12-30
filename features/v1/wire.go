@@ -831,6 +831,7 @@ type backfillFeaturesRequestWire struct {
 	RequestId        *string             `json:"request_id,omitempty"`
 	Tags             map[string]string   `json:"tags,omitempty"`
 	BudgetPolicyId   *string             `json:"budget_policy_id,omitempty"`
+	RangeMode        BackfillRangeMode   `json:"range_mode,omitempty"`
 }
 
 func backfillFeaturesRequestToWire(v *BackfillFeaturesRequest) (*backfillFeaturesRequestWire, error) {
@@ -847,6 +848,7 @@ func backfillFeaturesRequestToWire(v *BackfillFeaturesRequest) (*backfillFeature
 		RequestId:        v.RequestId,
 		Tags:             v.Tags,
 		BudgetPolicyId:   v.BudgetPolicyId,
+		RangeMode:        v.RangeMode,
 	}, nil
 }
 
@@ -864,6 +866,7 @@ func backfillFeaturesRequestFromWire(w *backfillFeaturesRequestWire) (*BackfillF
 		RequestId:        w.RequestId,
 		Tags:             w.Tags,
 		BudgetPolicyId:   w.BudgetPolicyId,
+		RangeMode:        w.RangeMode,
 	}, nil
 }
 
@@ -941,6 +944,7 @@ type backfillOperationMetadataWire struct {
 	LastProgressTime   *types.Time                     `json:"last_progress_time,omitempty"`
 	PercentComplete    *float64                        `json:"percent_complete,omitempty"`
 	EstimatedEndTime   *types.Time                     `json:"estimated_end_time,omitempty"`
+	RangeMode          BackfillRangeMode               `json:"range_mode,omitempty"`
 	OfflineRowsWritten *wireInt64                      `json:"offline_rows_written,omitempty"`
 }
 
@@ -969,6 +973,7 @@ func backfillOperationMetadataToWire(v *BackfillOperationMetadata) (*backfillOpe
 		LastProgressTime:   v.LastProgressTime,
 		PercentComplete:    v.PercentComplete,
 		EstimatedEndTime:   v.EstimatedEndTime,
+		RangeMode:          v.RangeMode,
 		OfflineRowsWritten: offlineRowsWrittenWireValue,
 	}, nil
 }
@@ -998,6 +1003,7 @@ func backfillOperationMetadataFromWire(w *backfillOperationMetadataWire) (*Backf
 		LastProgressTime:   w.LastProgressTime,
 		PercentComplete:    w.PercentComplete,
 		EstimatedEndTime:   w.EstimatedEndTime,
+		RangeMode:          w.RangeMode,
 		OfflineRowsWritten: offlineRowsWrittenPublicValue,
 	}, nil
 }
@@ -4282,7 +4288,8 @@ func (v *GetKafkaConfigRequest) UnmarshalJSON(data []byte) error {
 }
 
 type getMaterializationSetRequestWire struct {
-	MaterializationSetId *string `json:"materialization_set_id,omitempty"`
+	MaterializationSetId *string             `json:"materialization_set_id,omitempty"`
+	View                 MaterializationView `json:"view,omitempty"`
 }
 
 func getMaterializationSetRequestToWire(v *GetMaterializationSetRequest) (*getMaterializationSetRequestWire, error) {
@@ -4291,6 +4298,7 @@ func getMaterializationSetRequestToWire(v *GetMaterializationSetRequest) (*getMa
 	}
 	return &getMaterializationSetRequestWire{
 		MaterializationSetId: v.MaterializationSetId,
+		View:                 v.View,
 	}, nil
 }
 
@@ -4300,6 +4308,7 @@ func getMaterializationSetRequestFromWire(w *getMaterializationSetRequestWire) (
 	}
 	return &GetMaterializationSetRequest{
 		MaterializationSetId: w.MaterializationSetId,
+		View:                 w.View,
 	}, nil
 }
 
@@ -4328,7 +4337,8 @@ func (v *GetMaterializationSetRequest) UnmarshalJSON(data []byte) error {
 }
 
 type getMaterializedFeatureRequestWire struct {
-	MaterializedFeatureId *string `json:"materialized_feature_id,omitempty"`
+	MaterializedFeatureId *string             `json:"materialized_feature_id,omitempty"`
+	View                  MaterializationView `json:"view,omitempty"`
 }
 
 func getMaterializedFeatureRequestToWire(v *GetMaterializedFeatureRequest) (*getMaterializedFeatureRequestWire, error) {
@@ -4337,6 +4347,7 @@ func getMaterializedFeatureRequestToWire(v *GetMaterializedFeatureRequest) (*get
 	}
 	return &getMaterializedFeatureRequestWire{
 		MaterializedFeatureId: v.MaterializedFeatureId,
+		View:                  v.View,
 	}, nil
 }
 
@@ -4346,6 +4357,7 @@ func getMaterializedFeatureRequestFromWire(w *getMaterializedFeatureRequestWire)
 	}
 	return &GetMaterializedFeatureRequest{
 		MaterializedFeatureId: w.MaterializedFeatureId,
+		View:                  w.View,
 	}, nil
 }
 
@@ -6249,6 +6261,55 @@ func (v *MaterializationNotifications) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type materializationReadinessWire struct {
+	State   MaterializationReadiness_State `json:"state,omitempty"`
+	Message *string                        `json:"message,omitempty"`
+}
+
+func materializationReadinessToWire(v *MaterializationReadiness) (*materializationReadinessWire, error) {
+	if v == nil {
+		return nil, nil
+	}
+	return &materializationReadinessWire{
+		State:   v.State,
+		Message: v.Message,
+	}, nil
+}
+
+func materializationReadinessFromWire(w *materializationReadinessWire) (*MaterializationReadiness, error) {
+	if w == nil {
+		return nil, nil
+	}
+	return &MaterializationReadiness{
+		State:   w.State,
+		Message: w.Message,
+	}, nil
+}
+
+// MarshalJSON returns the JSON form that the API uses for this message, with
+// fields that a request sends in the URL path or query as regular fields.
+func (v MaterializationReadiness) MarshalJSON() ([]byte, error) {
+	w, err := materializationReadinessToWire(&v)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(w)
+}
+
+// UnmarshalJSON sets the message from the JSON that MarshalJSON writes.
+func (v *MaterializationReadiness) UnmarshalJSON(data []byte) error {
+	var w materializationReadinessWire
+	if err := json.Unmarshal(data, &w); err != nil {
+		return err
+	}
+	decoded, err := materializationReadinessFromWire(&w)
+	if err != nil {
+		return err
+	}
+	*v = *decoded
+	return nil
+}
+
 type materializationRunProgressWire struct {
 	MaterializedFeatureIds []string                         `json:"materialized_feature_ids,omitempty"`
 	State                  MaterializationRunProgress_State `json:"state,omitempty"`
@@ -6310,8 +6371,10 @@ func (v *MaterializationRunProgress) UnmarshalJSON(data []byte) error {
 }
 
 type materializationSetWire struct {
-	MaterializationSetId *string                   `json:"materialization_set_id,omitempty"`
-	MaterializedFeatures []materializedFeatureWire `json:"materialized_features,omitempty"`
+	MaterializationSetId *string                       `json:"materialization_set_id,omitempty"`
+	MaterializedFeatures []materializedFeatureWire     `json:"materialized_features,omitempty"`
+	Readiness            *materializationReadinessWire `json:"readiness,omitempty"`
+	ActiveOperation      *string                       `json:"active_operation,omitempty"`
 }
 
 func materializationSetToWire(v *MaterializationSet) (*materializationSetWire, error) {
@@ -6322,9 +6385,15 @@ func materializationSetToWire(v *MaterializationSet) (*materializationSetWire, e
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "MaterializationSet.MaterializedFeatures", err)
 	}
+	readinessWireValue, err := materializationReadinessToWire(v.Readiness)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "MaterializationSet.Readiness", err)
+	}
 	return &materializationSetWire{
 		MaterializationSetId: v.MaterializationSetId,
 		MaterializedFeatures: materializedFeaturesWireValue,
+		Readiness:            readinessWireValue,
+		ActiveOperation:      v.ActiveOperation,
 	}, nil
 }
 
@@ -6336,9 +6405,15 @@ func materializationSetFromWire(w *materializationSetWire) (*MaterializationSet,
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "MaterializationSet.MaterializedFeatures", err)
 	}
+	readinessPublicValue, err := materializationReadinessFromWire(w.Readiness)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "MaterializationSet.Readiness", err)
+	}
 	return &MaterializationSet{
 		MaterializationSetId: w.MaterializationSetId,
 		MaterializedFeatures: materializedFeaturesPublicValue,
+		Readiness:            readinessPublicValue,
+		ActiveOperation:      w.ActiveOperation,
 	}, nil
 }
 
@@ -6739,6 +6814,7 @@ type materializedFeatureWire struct {
 	Notifications           *materializationNotificationsWire         `json:"notifications,omitempty"`
 	MaterializationSetId    *string                                   `json:"materialization_set_id,omitempty"`
 	Operations              *materializedFeatureOperationsWire        `json:"operations,omitempty"`
+	Readiness               *materializationReadinessWire             `json:"readiness,omitempty"`
 }
 
 func materializedFeatureToWire(v *MaterializedFeature) (*materializedFeatureWire, error) {
@@ -6756,6 +6832,10 @@ func materializedFeatureToWire(v *MaterializedFeature) (*materializedFeatureWire
 	operationsWireValue, err := materializedFeatureOperationsToWire(v.Operations)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "MaterializedFeature.Operations", err)
+	}
+	readinessWireValue, err := materializationReadinessToWire(v.Readiness)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "MaterializedFeature.Readiness", err)
 	}
 	var destinationOfflineStoreConfigWire *offlineStoreConfigWire
 	var destinationOnlineStoreConfigWire *onlineStoreConfigWire
@@ -6843,6 +6923,7 @@ func materializedFeatureToWire(v *MaterializedFeature) (*materializedFeatureWire
 		Notifications:           notificationsWireValue,
 		MaterializationSetId:    v.MaterializationSetId,
 		Operations:              operationsWireValue,
+		Readiness:               readinessWireValue,
 	}, nil
 }
 
@@ -6887,6 +6968,10 @@ func materializedFeatureFromWire(w *materializedFeatureWire) (*MaterializedFeatu
 	operationsPublicValue, err := materializedFeatureOperationsFromWire(w.Operations)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", "MaterializedFeature.Operations", err)
+	}
+	readinessPublicValue, err := materializationReadinessFromWire(w.Readiness)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", "MaterializedFeature.Readiness", err)
 	}
 	var destinationSelection isMaterializedFeature_Destination
 	switch {
@@ -6946,6 +7031,7 @@ func materializedFeatureFromWire(w *materializedFeatureWire) (*MaterializedFeatu
 		Notifications:           notificationsPublicValue,
 		MaterializationSetId:    w.MaterializationSetId,
 		Operations:              operationsPublicValue,
+		Readiness:               readinessPublicValue,
 		Destination:             destinationSelection,
 		Trigger:                 triggerSelection,
 	}, nil

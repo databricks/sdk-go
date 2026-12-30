@@ -1093,7 +1093,8 @@ type CancelPendingClusterEnforcementRequest struct {
 	// The ID of the cluster to cancel the pending enforcement for.
 	ClusterId *string
 	// If true and no pending enforcement exists, the request will succeed but no
-	// action will be taken.
+	// action will be taken. If false (the default) and no pending enforcement
+	// exists, the request fails.
 	AllowMissing *bool
 }
 

@@ -9,6 +9,20 @@ import (
 	"github.com/databricks/sdk-go/core/types"
 )
 
+// How a backfill reads its requested time ranges.
+type BackfillRangeMode string
+
+const (
+	BackfillRangeMode_Unspecified BackfillRangeMode = ""
+	// Each range is a range of source data. The backfill rewrites every feature
+	// value computed from that data: values from the range start through one window
+	// past the range end.
+	BackfillRangeMode_SourceRange BackfillRangeMode = "SOURCE_RANGE"
+	// Each range is a range of feature value times. The backfill rewrites only the
+	// values in the range, so a re-run of failed dates rewrites just those dates.
+	BackfillRangeMode_OutputRange BackfillRangeMode = "OUTPUT_RANGE"
+)
+
 // Error codes returned by Databricks APIs to indicate specific failure
 // conditions.
 type ErrorCode string
@@ -424,6 +438,18 @@ const (
 	FunctionFunctionType_VarSamp             FunctionFunctionType = "VAR_SAMP"
 )
 
+// Controls which readiness details are returned.
+type MaterializationView string
+
+const (
+	MaterializationView_Unspecified MaterializationView = ""
+	// Returns readiness states and, for a FAILED set, the names of its failed
+	// members.
+	MaterializationView_MaterializationViewBasic MaterializationView = "MATERIALIZATION_VIEW_BASIC"
+	// Also returns each FAILED materialized feature's error message.
+	MaterializationView_MaterializationViewFull MaterializationView = "MATERIALIZATION_VIEW_FULL"
+)
+
 // Scalar data types for request-time field definitions. Only flat (non-nested)
 // types are supported.
 type ScalarDataType string
@@ -504,6 +530,19 @@ const (
 	// expected to have all arrived. The caller leaves cron_expression empty; the
 	// derived expression is filled in on the response.
 	CronSchedule_Mode_Derived CronSchedule_Mode = "DERIVED"
+)
+
+// Readiness state of a materialized feature or materialization set.
+type MaterializationReadiness_State string
+
+const (
+	MaterializationReadiness_State_Unspecified MaterializationReadiness_State = ""
+	// Materialization hasn't run yet.
+	MaterializationReadiness_State_Pending MaterializationReadiness_State = "PENDING"
+	// Materialization has run.
+	MaterializationReadiness_State_Ready MaterializationReadiness_State = "READY"
+	// Materialization failed. `message` says why.
+	MaterializationReadiness_State_Failed MaterializationReadiness_State = "FAILED"
 )
 
 // Lifecycle state of a requested materialization run.
@@ -899,7 +938,8 @@ type BackfillFeaturesRequest struct {
 	// slide_duration of a sliding window or the window_duration of a tumbling
 	// window.
 	FeatureFullNames []string
-	// Time ranges of source data to backfill. Ranges must not overlap.
+	// Time ranges to backfill: ranges of source data, or of feature value times
+	// when range_mode is OUTPUT_RANGE. Ranges must not overlap.
 	BackfillRanges []BackfillRange
 	// Idempotency token for the request.
 	RequestId *string
@@ -915,6 +955,8 @@ type BackfillFeaturesRequest struct {
 	// compute cost of this backfill. If not specified, a default budget policy may
 	// be applied.
 	BudgetPolicyId *string
+	// How to read backfill_ranges. Defaults to SOURCE_RANGE.
+	RangeMode BackfillRangeMode
 }
 
 // Result of a completed backfill..
@@ -928,7 +970,8 @@ type BackfillOperationMetadata struct {
 	// The requested time ranges, each aligned outward to the boundaries at which
 	// the features emit values. Ranges that overlap after alignment are combined
 	// into one. The backfill stops at the most recent materialized values, so a
-	// range may extend past the values that it recomputed.
+	// range may extend past the values that it recomputed. With range_mode
+	// OUTPUT_RANGE, these are ranges of feature value times instead of source data.
 	BackfillRanges []BackfillRange
 	// Current state of the backfill.
 	State BackfillOperationMetadata_State
@@ -949,17 +992,21 @@ type BackfillOperationMetadata struct {
 	// progress is made, after offline computation finishes, once the backfill ends,
 	// or when feature_statuses is empty or the total amount of work is unknown.
 	EstimatedEndTime *types.Time
+	// How backfill_ranges are read.
+	RangeMode BackfillRangeMode
 	// Rows written to offline tables so far, summed over all offline table writes.
 	// Unset until an offline write succeeds or when feature_statuses is empty.
 	OfflineRowsWritten *int64
 }
 
-// A time range of source data for a backfill. The range is aligned outward to
-// the boundaries at which the feature emits values: every slide_duration for a
-// sliding window or every window_duration for a tumbling window, shifted by
-// offset. Feature values up to one window_duration after the aligned end may
-// change. The backfill stops at the most recent materialized values and leaves
-// later values to materialization..
+// A time range for a backfill. The range is aligned outward to the boundaries
+// at which the feature emits values: every slide_duration for a sliding window
+// or every window_duration for a tumbling window, shifted by offset. By default
+// it is a range of source data, and feature values up to one window_duration
+// after the aligned end may change. With BackfillFeaturesRequest.range_mode
+// OUTPUT_RANGE, it is a range of feature value times instead, and only the
+// values inside it change. The backfill stops at the most recent materialized
+// values and leaves later values to materialization..
 type BackfillRange struct {
 	// Start of the backfill range, inclusive. If unset, defaults to the earliest
 	// source timestamp of the feature.
@@ -1432,11 +1479,12 @@ type featureOutputDataTypeFieldMaskMetadata struct {
 type FeatureBackfillStatus struct {
 	// Full name of the feature.
 	FeatureFullName *string
-	// Status of each output date range, covering each requested range plus one
-	// window after its end; adjacent ranges with the same state and phase are
-	// merged. Failed ranges appear while the backfill is still running and turn
-	// SUCCEEDED if a retry succeeds; empty for column-selection features and for a
-	// feature deleted after the backfill was submitted.
+	// Status of each output date range. The statuses cover each requested range
+	// plus one window after its end, or only the requested ranges when range_mode
+	// is OUTPUT_RANGE. Adjacent ranges with the same state and phase are merged.
+	// Failed ranges appear while the backfill is still running and turn SUCCEEDED
+	// if a retry succeeds; empty for column-selection features and for a feature
+	// deleted after the backfill was submitted.
 	DateStatuses []BackfillDateRangeStatus
 }
 
@@ -1691,11 +1739,15 @@ type GetKafkaConfigRequest struct {
 type GetMaterializationSetRequest struct {
 	// The ID of the materialization set.
 	MaterializationSetId *string
+	// Which readiness details to return.
+	View MaterializationView
 }
 
 type GetMaterializedFeatureRequest struct {
 	// The ID of the materialized feature.
 	MaterializedFeatureId *string
+	// Which readiness details to return.
+	View MaterializationView
 }
 
 // The request message for `GetOperation` method..
@@ -2176,6 +2228,14 @@ type MaterializationNotifications struct {
 	OnDurationWarning *MaterializationDurationWarningNotification `fieldmask:"on_duration_warning"`
 }
 
+// Readiness of a materialized feature or materialization set..
+type MaterializationReadiness struct {
+	// The readiness state.
+	State MaterializationReadiness_State `fieldmask:"state"`
+	// Why the state is FAILED.
+	Message *string `fieldmask:"message"`
+}
+
 // Progress of a requested run, which may materialize multiple members of the
 // set..
 type MaterializationRunProgress struct {
@@ -2197,6 +2257,11 @@ type MaterializationSet struct {
 	// `UpdateMaterializationSet` request with `materialized_features` or `*` in its
 	// update mask deletes omitted materialized features.
 	MaterializedFeatures []MaterializedFeature `fieldmask:"materialized_features"`
+	// The set's readiness, from its members' readiness and its active operation.
+	Readiness *MaterializationReadiness `fieldmask:"readiness"`
+	// Name of the set's active operation, if any. Format:
+	// operations/{operation_id}.
+	ActiveOperation *string `fieldmask:"active_operation"`
 }
 
 // What a partly failed DeleteMaterializationSet got through, attached to the
@@ -2349,9 +2414,12 @@ type MaterializedFeature struct {
 	// for a materialized feature that is not part of a set.
 	MaterializationSetId *string `fieldmask:"materialization_set_id"`
 	// Operations associated with this materialized feature.
-	Operations *MaterializedFeatureOperations                     `fieldmask:"operations"`
-	_          [0]materializedFeatureDestinationFieldMaskMetadata `fieldmask_oneof:"Destination"`
-	_          [0]materializedFeatureTriggerFieldMaskMetadata     `fieldmask_oneof:"Trigger"`
+	Operations *MaterializedFeatureOperations `fieldmask:"operations"`
+	// Whether the materialization job or pipeline of the materialized feature has
+	// run. ListMaterializedFeatures leaves it unset.
+	Readiness *MaterializationReadiness                          `fieldmask:"readiness"`
+	_         [0]materializedFeatureDestinationFieldMaskMetadata `fieldmask_oneof:"Destination"`
+	_         [0]materializedFeatureTriggerFieldMaskMetadata     `fieldmask_oneof:"Trigger"`
 }
 
 type isMaterializedFeature_Destination interface {

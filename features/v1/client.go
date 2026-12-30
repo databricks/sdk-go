@@ -1519,6 +1519,10 @@ func (c *internalClient) GetKafkaConfig(ctx context.Context, req GetKafkaConfigR
 // materialized feature members have all been deleted is returned with an empty
 // member list.
 func (c *internalClient) GetMaterializationSet(ctx context.Context, req GetMaterializationSetRequest, opts ...call.Option) (*MaterializationSet, error) {
+	wireReq, err := getMaterializationSetRequestToWire(&req)
+	if err != nil {
+		return nil, err
+	}
 
 	headers := http.Header{}
 	if c.workspaceID != "" {
@@ -1537,6 +1541,11 @@ func (c *internalClient) GetMaterializationSet(ctx context.Context, req GetMater
 	pb.singleSegment(*req.MaterializationSetId)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
+	if wireReq.View != "" {
+		if err := addQueryValue(queryParams, "view", wireReq.View); err != nil {
+			return nil, err
+		}
+	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
 
@@ -1581,6 +1590,10 @@ func (c *internalClient) GetMaterializationSet(ctx context.Context, req GetMater
 
 // Get a materialized feature.
 func (c *internalClient) GetMaterializedFeature(ctx context.Context, req GetMaterializedFeatureRequest, opts ...call.Option) (*MaterializedFeature, error) {
+	wireReq, err := getMaterializedFeatureRequestToWire(&req)
+	if err != nil {
+		return nil, err
+	}
 
 	headers := http.Header{}
 	if c.workspaceID != "" {
@@ -1599,6 +1612,11 @@ func (c *internalClient) GetMaterializedFeature(ctx context.Context, req GetMate
 	pb.singleSegment(*req.MaterializedFeatureId)
 	baseURL.Path, baseURL.RawPath = pb.build()
 	queryParams := url.Values{}
+	if wireReq.View != "" {
+		if err := addQueryValue(queryParams, "view", wireReq.View); err != nil {
+			return nil, err
+		}
+	}
 	baseURL.RawQuery = queryParams.Encode()
 	urlStr := baseURL.String()
 
